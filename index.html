@@ -52,7 +52,7 @@ window.BAYHILL = {
         { date: "2026-11-24", name: "Harry",            tag: "",                        file: "spotlights/08_harry.mp4" },
         { date: "2026-11-25", name: "Kevin",            tag: "The star of the show", file: "spotlights/09_kevin.mp4" },
         { date: "2026-11-26", name: "Opening Night",    tag: "Our 4th season starts tonight!", file: "spotlights/10_opening_night.mp4" },
-        { date: "2026-11-27", name: "Kevin's Wish",     tag: "Parade of Homes · Sunday, Nov 29", file: "spotlights/11_kevins_wish.mp4" }
+        { date: "2026-11-27", name: "Kevin's Wish",     tag: "One request for Santa", file: "spotlights/11_kevins_wish.mp4" }
     ],
 
     /* Characters people can vote for, and "teams" for giving */
@@ -322,17 +322,7 @@ window.BAYHILL.send = function (payload) {
 <body>
 <div class="container">
     <!-- 📰 LATEST NEWS: newest on top; swap or remove when it's no longer new -->
-    <!-- data-until: this bar hides itself after that date -->
-    <a class="newsbar" data-until="2026-11-29" href="https://wl.donorperfect.net/weblink/WebLink.aspx?name=E365969&amp;id=7" target="_blank" rel="noopener" data-track="click_parade_tickets">
-        <span class="tag ev">SUNDAY</span>
-        <span class="txt"><b>Parade of Homes, Nov 29:</b> step inside our Home Alone apartment &amp; meet Santa. Benefits the Faulkner County Animal Shelter</span>
-        <span class="go">Tickets ›</span>
-    </a>
-    <a class="newsbar" data-until="2026-11-29" href="spotlights.html#2026-11-27" data-track="click_kevins_wish_video">
-        <span class="tag">NEW</span>
-        <span class="txt"><b>Kevin's Wish:</b> one request for Santa, and the shelter pets still waiting for theirs</span>
-        <span class="go">Watch ›</span>
-    </a>
+    <!-- add data-until="YYYY-MM-DD" to a bar to have it hide itself after that date -->
     <a class="newsbar" href="interview.html" data-track="click_katv_interview">
         <span class="tag tv">ON TV</span>
         <span class="txt">Angie on <b>KATV Channel 7</b>: the story behind the display</span>
