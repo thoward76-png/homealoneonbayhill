@@ -832,18 +832,23 @@ const ITEMS = [ { k: 'paint', n: 'Paint can', y: 'BONK!' }, { k: 'cars', n: 'Toy
 let N = null;
 let D = null;   // (old chapter 3 state, kept so shared cleanup code still works)
 const BNAME = { harry: 'Harry', marv: 'Marv' };
+const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 function introC3() {
   $('iKick').textContent = 'CHAPTER 3 OF 3';
   $('iTitle').textContent = 'Hold Out Till 9:20';
+  const how = TOUCH ? `
+      <li>👆 <b>Tap anywhere in the house</b> and Kevin runs there, even to another floor.</li>
+      <li>🔴 The big <b>red button</b> uses the stairs, hides Kevin, or drops a trap. It tells you which.</li>`
+    : `
+      <li>⬅️➡️ <b>Arrow keys</b> to run (or click anywhere in the house).</li>
+      <li>⬆️⬇️ / <b>Space</b> uses the stairs, hides Kevin, or drops a trap.</li>`;
   $('iBody').innerHTML = `
-    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">It's 9:00 PM. Harry's at the front door and Marv's coming through the basement. The police get here at <b>9:20</b>. Don't get caught before then!</p>
-    <ul class="rules" style="margin-top:12px">
-      <li><b>Tap anywhere in the house</b> and Kevin runs there, even upstairs or down. Or use <b>◀ ▶</b>.</li>
-      <li>The big <b>ACTION</b> button does whatever fits where Kevin is standing:</li>
-      <li>⬆⬇ take the <b>stairs</b> · 🎄 <b>hide</b> behind the tree, the bed or the furnace · 🪤 <b>drop a trap</b></li>
-      <li>Grab the glowing trap boxes. A bandit who steps on a trap is knocked silly for a few seconds.</li>
-      <li>You have 3 lives. Make it to 9:20 with all 3 for ★★★.</li>
-    </ul>`;
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">Harry and Marv are breaking in. The police arrive at <b>9:20</b>. Don't get caught before then!</p>
+    <ul class="rules" style="margin-top:12px">${how}
+      <li>🎁 Grab the glowing boxes. Drop them in the bandits' path: CLANG!</li>
+      <li>🎄 Hide behind the tree, Buzz's bed or the furnace when they get close.</li>
+    </ul>
+    <p class="note" style="margin-top:8px">About 90 seconds · 3 lives · keep all 3 for ★★★</p>`;
   $('iGo').onclick = () => startC3();
   show('sIntro');
 }
@@ -852,8 +857,8 @@ function startC3() {
   const cv = $('nes'); cv.width = NW; cv.height = NH;
   N = { ctx: cv.getContext('2d'), t: 0, last: 0, raf: 0, iv: 0, over: false, started: false,
         k: { x: 100, f: 1, dir: 1, climb: null, hidden: 0, hideCd: 0, inv: 0, safe: 0, run: 0 },
-        bandits: [ { who: 'harry', x: 262, f: 1, dir: -1, enter: 2.0, climb: null, stun: 0, wander: null, wt: 0, hits: 0 },
-                   { who: 'marv',  x: -6,  f: 2, dir: 1,  enter: 5.0, climb: null, stun: 0, wander: null, wt: 0, hits: 0 } ],
+        bandits: [ { who: 'harry', x: 262, f: 1, dir: -1, enter: store.get('bhh_c3seen', 0) ? 2.5 : 5.0, climb: null, stun: 0, wander: null, wt: 0, hits: 0 },
+                   { who: 'marv',  x: -6,  f: 2, dir: 1,  enter: store.get('bhh_c3seen', 0) ? 6.0 : 9.0, climb: null, stun: 0, wander: null, wt: 0, hits: 0 } ],
         items: [], traps: [], pops: [], nextItem: 1.0, lives: 3, score: 0, hits: 0, held: { l: false, r: false }, cops: 0, msg: '' };
   N.ctx.imageSmoothingEnabled = false;
   show('sNes'); hudN(); drawN();
@@ -863,7 +868,7 @@ function startC3() {
   N.iv = setInterval(() => {
     if (!N) return; n--;
     if (n > 0) { cd.textContent = n; beep(440, .1); }
-    else { clearInterval(N.iv); cd.classList.remove('on'); beep(880, .18); N.started = true; $('nMsg').textContent = 'Kevin is the kid under the gold YOU arrow. Tap where you want him to run!'; N.last = performance.now(); N.raf = requestAnimationFrame(loopN); }
+    else { clearInterval(N.iv); cd.classList.remove('on'); beep(880, .18); N.started = true; store.set('bhh_c3seen', 1); $('nMsg').textContent = TOUCH ? 'You are the kid under the gold YOU arrow. Tap where you want him to run!' : 'You are the kid under the gold YOU arrow. Use the arrow keys to run!'; N.last = performance.now(); N.raf = requestAnimationFrame(loopN); }
   }, 700);
 }
 const clock = () => { const m = Math.min(20, Math.floor(N.t / SURVIVE * 20)); return `9:${String(m).padStart(2, '0')} PM`; };
@@ -929,7 +934,7 @@ function loopN(now) {
         if (mv && Math.abs(dx) < 64 * dt) { k.x = gx; k.dir = mv; mv = 0; }
       }
     }
-    if (mv) { k.dir = mv; k.x = Math.max(8, Math.min(248, k.x + mv * 64 * dt)); k.run += dt; }
+    if (mv) { k.dir = mv; k.x = Math.max(8, Math.min(248, k.x + mv * 64 * dt)); k.run += dt; N.moved = true; }
   }
   // items
   if (N.t >= N.nextItem && N.items.length < 2) {
@@ -942,7 +947,7 @@ function loopN(now) {
     return true;
   });
   // bandits
-  const speed = 30 + 24 * p;
+  const speed = (30 + 24 * p) * (TOUCH ? .87 : 1);
   N.bandits.forEach(b => {
     if (N.t < b.enter) return;
     if (!b.in) { b.in = true; b.x = b.who === 'harry' ? 244 : 12; $('nMsg').textContent = b.who === 'harry' ? 'Harry just broke in the front door!' : 'Marv is coming up from the basement!'; beep(220, .2, 'sawtooth', .06); }
@@ -1088,6 +1093,13 @@ function drawN() {
     px(k.x - 4, kfy - 22, 3, 3, '#fff'); px(k.x + 1, kfy - 22, 3, 3, '#fff'); px(k.x - 3, kfy - 21, 1, 1, '#000'); px(k.x + 2, kfy - 21, 1, 1, '#000');
     px(k.x - 10, kfy - 36, 20, 3, '#000'); px(k.x - 10, kfy - 36, 20 * k.hidden / 3.5, 3, '#ffd34d');
     youMarker(k.x, kfy - 38);
+  }
+  if (N.t < 6 && !N.moved) {
+    const a = .55 + .45 * Math.sin(N.t * 6), c2 = N.ctx;
+    c2.globalAlpha = a; c2.font = 'bold 11px monospace'; c2.textAlign = 'center';
+    const msg = TOUCH ? 'TAP ANYWHERE TO RUN!' : 'USE ← → TO RUN!';
+    px(NW / 2 - 70, 40, 140, 16, '#000'); c2.fillStyle = '#ffd34d'; c2.fillText(msg, NW / 2, 52); c2.globalAlpha = 1;
+    if (TOUCH) { const hx = 200 + Math.sin(N.t * 2) * 10, hy = FLOORS[2] - 18; px(hx - 2, hy, 5, 9, '#fff'); px(hx - 4, hy + 6, 9, 6, '#fff'); px(hx - 1, hy - 3, 3, 3, '#fff'); }
   }
   if (N.tapMark && N.k.goal) { const m = N.tapMark; px(m.x - 3, FLOORS[m.f] - 1, 6, 2, '#ffd34d'); px(m.x - 1, FLOORS[m.f] - 5, 2, 3, '#ffd34d'); }
   // pops
