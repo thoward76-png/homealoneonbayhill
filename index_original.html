@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home Alone on Bay Hill - 2026</title>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#12462c">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: url('AdobeStock_375652874.jpeg') no-repeat center center fixed;
+            background-size: cover;
+            color: black;
+            text-align: center;
+        }
+        .container {
+            max-width: 720px;
+            margin: 22px auto;
+            padding: 22px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+        }
+
+        /* 🎄 VOTE BANNER STYLE (chasing lights) */
+        .vote-banner {
+            background: #fff8e6;
+            border: 2px solid #d62828;
+            padding: 14px;
+            border-radius: 10px;
+            margin: 20px 0 30px 0;
+            font-size: 18px;
+            font-weight: bold;
+            color: #b30000;
+            position: relative;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.25);
+        }
+
+        .vote-banner::before,
+        .vote-banner::after {
+            content: "";
+            position: absolute;
+            left: 6%;
+            right: 6%;
+            height: 6px;
+            background-size: 160px 6px;
+            background-image: repeating-linear-gradient(
+                90deg,
+                #ff4d4d 0 10px,
+                #32cd32 10px 20px,
+                #ffd700 20px 30px,
+                #1e90ff 30px 40px
+            );
+            border-radius: 4px;
+            animation: chaseLights 2.4s linear infinite;
+        }
+
+        .vote-banner::before { top: -10px; }
+        .vote-banner::after  { bottom: -10px; }
+
+        @keyframes chaseLights {
+            0%   { background-position: 0 0; }
+            100% { background-position: 160px 0; }
+        }
+
+        .vote-button {
+            display: inline-block;
+            margin-top: 8px;
+            padding: 10px 18px;
+            background: darkgreen;
+            color: white;
+            font-size: 17px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+        .vote-button:hover {
+            background: #b30000;
+        }
+
+        .logo img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 5px;
+        }
+        h1 {
+            color: darkred;
+            font-size: 34px;
+            margin-top: 0;
+        }
+        .verse {
+            font-style: italic;
+            font-size: 18px;
+            color: #333;
+            margin: 10px 0 20px 0;
+        }
+        .section-title {
+            font-weight: bold;
+            font-size: 22px;
+            color: darkred;
+            margin-top: 35px;
+            border-bottom: 2px solid darkgreen;
+            padding-bottom: 5px;
+        }
+        .link-button {
+            display: block;
+            margin: 12px auto;
+            padding: 14px 20px;
+            width: 92%;
+            max-width: 420px;
+            background-color: darkgreen;
+            color: white;
+            border-radius: 6px;
+            font-size: 19px;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .link-button:hover {
+            background-color: darkred;
+        }
+
+        /* (Your page uses this; restoring so it renders correctly) */
+        .new-badge {
+            font-weight: bold;
+            color: yellow;
+            margin-left: 6px;
+            font-size: 16px;
+        }
+
+        .donation-box {
+            background: rgba(255,255,255,0.95);
+            border: 2px solid darkgreen;
+            padding: 15px;
+            margin-top: 25px;
+            border-radius: 10px;
+        }
+
+        /* (Your page uses donation-buttons; restoring so it renders correctly) */
+        .donation-buttons a {
+            display: inline-block;
+            margin: 10px;
+            padding: 10px 18px;
+            background: darkred;
+            color: white;
+            font-size: 18px;
+            border-radius: 6px;
+            text-decoration: none;
+        }
+        .donation-buttons a:hover {
+            background: #990000;
+        }
+
+        #stats-box {
+            margin-top: 30px;
+            font-size: 18px;
+        }
+        footer {
+            margin-top: 15px;
+            font-size: 14px;
+            color: #333;
+        }
+        .intro { font-size: 17px; line-height: 1.5; margin: 8px auto 18px; max-width: 580px; }
+        .games { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin: 18px 0; text-align: left; }
+        .game-card { display: flex; flex-direction: column; justify-content: center; gap: 6px; background: #14542a; color: white; padding: 18px; border-radius: 10px; text-decoration: none; min-height: 112px; box-shadow: 0 3px 7px #0002; }
+        .game-card:hover,.game-card:focus-visible { background: #8b1717; outline-offset: 3px; }
+        .game-card strong { font-size: 20px; }
+        .game-card small { font-size: 14px; line-height: 1.4; color: #f5f5ed; }
+        .game-card .tag { font-size: 12px; text-transform: uppercase; font-weight: bold; letter-spacing: .06em; color: #ffe6a3; }
+        .media-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .media-links .link-button { width: auto; margin: 0; max-width: none; font-size: 15px; padding: 12px; }
+        .stats-note {font-size: 12px; color: #555; line-height: 1.4; margin: 8px 0;}
+        @media(max-width:560px) { .container { margin: 10px; padding: 15px; } h1 {font-size: 27px;} .games,.media-links {grid-template-columns: 1fr;} .game-card {min-height: 74px; padding: 14px;} .section-title {font-size: 21px;} }
+        @media(prefers-reduced-motion:reduce) { .vote-banner::before,.vote-banner::after {animation:none;} }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="logo">
+        <img src="IMG_5930.PNG" alt="Home Alone on Bay Hill">
+    </div>
+
+    <h1>Home Alone on Bay Hill – 2026</h1>
+
+    <div class="verse">
+        “For unto us a child is born…” — Isaiah 9:6 <br>
+        Merry Christmas from our family to yours!
+    </div>
+
+    <!-- <div class="vote-banner">
+        ⭐ WE'VE BEEN NOMINATED! ⭐<br>
+        Help us shine in the Conway Light Up Contest!<br>
+        <a href="https://www.surveymonkey.com/r/LightUpConwayVote2025"
+           target="_blank"
+           onclick="track('click_vote')"
+           class="vote-button">
+            CLICK HERE TO CAST YOUR VOTE
+        </a>
+    </div> -->
+
+    <p class="intro">Welcome to our family's Home Alone-inspired Christmas display! Explore the decorations, test your movie knowledge, and try our interactive adventures. All games are free to play.</p>
+    <div class="section-title" id="games">🎮 Play the Games</div>
+    <div class="games">
+        <a class="game-card" href="homealoneonbayhill_findit_1.html" data-track="play_scavenger"><span class="tag">Classic · Around the house</span><strong>🔎 Search & Find</strong><small>Spot the decorations, check them off, and collect 100 points.</small></a>
+        <a class="game-card" href="homealoneonbayhill_findit_2.html" data-track="play_trivia"><span class="tag">Classic · Movie trivia</span><strong>🎄 Home Alone Trivia</strong><small>Answer 10 questions. Miss one? Try just the ones you missed.</small></a>
+        <a class="game-card" href="https://thoward76-png.github.io/home_alone_wet_bandits_game/" data-track="play_wetbandits"><span class="tag">Interactive adventure</span><strong>🪤 Wet Bandits Return</strong><small>Make your choices and help stop the Wet Bandits.</small></a>
+        <a class="game-card" href="https://thoward76-png.github.io/home-alone-bay-hill-drive-game/" data-track="play_heist"><span class="tag">Kids & challenge modes</span><strong>🚐 Bay Hill Drive Heist</strong><small>Choose your difficulty and see how the story ends.</small></a>
+    </div>
+
+    <!-- ✅ NEW STRUCTURE -->
+    <div class="section-title">📰 News & Media</div>
+    <div class="media-links">
+
+    <!-- Facebook stays in Latest -->
+    <a class="link-button" href="https://www.facebook.com/share/1CsF7r5wZN/" target="_blank" onclick="track('click_facebook')">
+        Visit Our Facebook Page
+    </a>
+
+    <!-- https://www.tiktok.com/@juan_awesome77/video/7584246934089583886?_r=1&_t=ZP-92GAkS5uNLS -->
+    <!-- TikTok Juan Awesome video -->
+    <a class="link-button" href="https://www.tiktok.com/@juan_awesome77/video/7584246934089583886?_r=1&_t=ZP-92GAkS5uNLS" target="_blank" onclick="track('click_tiktok')">
+        TikTok Juan Awesome Video
+    </a>
+
+    <!-- New links requested -->
+    <a class="link-button" href="https://www.youtube.com/watch?v=S943S5fzK_I"
+       target="_blank" onclick="track('click_channel5_501 Life')">
+        Conway Channel 5 - 501 Life Magazine Interview
+    </a>
+    
+    <!-- New links requested -->
+    <a class="link-button" href="https://www.instagram.com/reel/DSNuzzfjhCd/?igsh=MW1nMWdjZ2tpbHhkYg%3D%3D"
+       target="_blank" onclick="track('click_uca_channel6_instagram')">
+        UCA Channel 6 Interview (Instagram)
+    </a>
+
+    <a class="link-button" href="https://501lifemag.com/conways-home-alone-home-starring-tim-and-angie-howard/"
+       target="_blank" onclick="track('click_501life')">
+        501Life Magazine Feature
+    </a>
+
+    <a class="link-button" href="https://aymag.com/conway-home-alone-house/"
+       target="_blank" onclick="track('click_aymag')">
+        AY Magazine Feature
+    </a>
+
+    <a class="link-button" href="https://www.tiktok.com/t/ZP8UyaDDa/"
+       target="_blank" onclick="track('click_scheduling_adventures_tiktok')">
+        Scheduling Adventures (TikTok)
+    </a>
+
+    </div>
+    <div class="section-title">📺 More Coverage</div>
+    <div class="media-links">
+
+    <a class="link-button" href="https://www.thv11.com/video/life/holidays/this-home-alone-inspired-house-turns-into-christmas-destination/91-d48a7e87-3a20-40ea-9069-0f427773aaca"
+       target="_blank" onclick="track('click_kthv')">
+        KTHV Interview
+    </a>
+
+    <a class="link-button" href="https://katv.com/community/little-rock-arc/conway-family-transforms-home-into-home-alone-holiday-wonderland-angie-howard-talks-with-little-rock-arc-about-the-display-tiktok#"
+       target="_blank" onclick="track('click_katv')">
+        KATV Interview
+    </a>
+
+    <a class="link-button" href="https://www.fox16.com/video/%e2%80%98home-alone%e2%80%99-house-in-conway-brings-movie-fans-to-central-arkansas/10320795/"
+       target="_blank" onclick="track('click_fox16')">
+        Fox 16 News Interview
+    </a>
+
+    </div>
+    <div class="donation-box">
+        <h2 style="color:darkred;margin-bottom:10px;">❤️ Support a Local Cause</h2>
+        <p style="margin:0 10px 10px 10px;">
+            Many visitors have asked how they could honor our efforts —
+            if you feel led, please consider giving to:
+            <br><strong>Compass Academy</strong>
+            A school supporting amazing kids with special needs.
+        </p>
+
+        <div class="donation-buttons">
+            <a href="https://account.venmo.com/u/Compass-Academy" target="_blank" onclick="track('support_venmo')">Venmo</a>
+            <a href="https://cash.app/$EmandChan?qr=1" target="_blank" onclick="track('support_cashapp')">Cash App</a>
+        </div>
+    </div>
+
+    <div id="stats-box">
+        🎯 Visitors Tonight: <span id="visitorsTonight">0</span><br>
+        ⭐ Season Total: <span id="totalVisitors">0</span><br>
+        🕹 Total Game Plays: <span id="totalGamePlays">0</span><br>
+        💚 Supporters: <span id="supporters">0</span><br>
+        🗳️ Voting Link Clicks (historical): <span id="voteClicks">0</span>
+        <p class="stats-note">Counts come from our site tracker and may include link clicks rather than unique visitors or completed games.</p>
+    </div>
+
+    <footer>
+        — The Howard Family —<br>
+        Bay Hill Drive · Conway, Arkansas
+    </footer>
+
+</div>
+
+<script>
+//const scriptURL = "https://script.google.com/macros/s/AKfycbwksAKDDe9cUQ1tfuMjtC46MYklu4S8UgZgfs4ybPNd_mxcX48ZFSBqnESOR9eB364/exec";
+const scriptURL = "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec";
+
+function track(eventName) {
+    fetch(scriptURL, {
+        method: "POST",
+        body: JSON.stringify({ event: eventName }),
+    }).catch(console.error);
+}
+
+/* Restoring this so game links work + track */
+document.querySelectorAll('a[data-track]').forEach(link => {
+    link.addEventListener('click', () => track(link.dataset.track));
+});
+
+function updateStats() {
+    fetch(scriptURL)
+        .then(r => r.json())
+        .then(d => {
+            document.getElementById("visitorsTonight").innerText = d.visitorsTonight ?? "—";
+            document.getElementById("totalVisitors").innerText = d.totalVisitors ?? "—";
+            document.getElementById("totalGamePlays").innerText = d.totalGamePlays ?? 0;
+            document.getElementById("supporters").innerText = d.supporters ?? 0;
+            document.getElementById("voteClicks").innerText = d.voteClicks ?? 0;
+        }).catch(console.error);
+}
+
+if (!sessionStorage.getItem("visited_homepage")) {
+    track("visit_homepage");
+    sessionStorage.setItem("visited_homepage", "true");
+}
+
+updateStats();
+setInterval(updateStats, 15000);
+</script>
+
+</body>
+</html>
