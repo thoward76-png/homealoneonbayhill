@@ -52,7 +52,8 @@ window.BAYHILL = {
         { date: "2026-11-24", name: "Harry",            tag: "",                        file: "spotlights/08_harry.mp4" },
         { date: "2026-11-25", name: "Kevin",            tag: "The star of the show", file: "spotlights/09_kevin.mp4" },
         { date: "2026-11-26", name: "Opening Night",    tag: "Our 4th season starts tonight!", file: "spotlights/10_opening_night.mp4" },
-        { date: "2026-11-27", name: "Kevin's Wish",     tag: "One request for Santa", file: "spotlights/11_kevins_wish.mp4" }
+        { date: "2026-11-27", name: "Kevin's Wish",     tag: "One request for Santa", file: "spotlights/11_kevins_wish.mp4" },
+        { date: "2026-12-01", name: "Step Inside",      tag: "A peek inside the house", file: "spotlights/12_step_inside.mp4" }
     ],
 
     /* Characters people can vote for, and "teams" for giving */
@@ -322,7 +323,12 @@ window.BAYHILL.send = function (payload) {
 <body>
 <div class="container">
     <!-- 📰 LATEST NEWS: newest on top; swap or remove when it's no longer new -->
-    <!-- add data-until="YYYY-MM-DD" to a bar to have it hide itself after that date -->
+    <!-- data-from / data-until="YYYY-MM-DD": a bar shows only between those dates -->
+    <a class="newsbar" data-from="2026-12-01" data-until="2026-12-10" href="spotlights.html#2026-12-01" data-track="click_step_inside_video">
+        <span class="tag">NEW</span>
+        <span class="txt"><b>Step Inside:</b> the fun doesn't stop at the front lawn. Take a peek inside the house</span>
+        <span class="go">Watch ›</span>
+    </a>
     <a class="newsbar" href="interview.html" data-track="click_katv_interview">
         <span class="tag tv">ON TV</span>
         <span class="txt">Angie on <b>KATV Channel 7</b>: the story behind the display</span>
@@ -486,7 +492,7 @@ window.BAYHILL.send = function (payload) {
 <script>
 /* hide news bars whose data-until date has passed */
 (function () { const t = window.BAYHILL.now().ymd;
-  document.querySelectorAll('[data-until]').forEach(e => { if (t > e.dataset.until) e.remove(); }); })();
+  document.querySelectorAll('[data-until],[data-from]').forEach(e => { if ((e.dataset.until && t > e.dataset.until) || (e.dataset.from && t < e.dataset.from)) e.remove(); }); })();
 </script>
 <script>
 /* ===================== ❤️ GIVING NUMBERS — EDIT HERE =====================

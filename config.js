@@ -32,7 +32,8 @@ window.BAYHILL = {
         { date: "2026-11-24", name: "Harry",            tag: "Case file: the Wet Bandits",                      file: "spotlights/08_harry.mp4" },
         { date: "2026-11-25", name: "Kevin",            tag: "The star of the show", file: "spotlights/09_kevin.mp4" },
         { date: "2026-11-26", name: "Opening Night",    tag: "Our 4th season starts tonight!", file: "spotlights/10_opening_night.mp4" },
-        { date: "2026-11-27", name: "Kevin's Wish",     tag: "One request for Santa", file: "spotlights/11_kevins_wish.mp4" }
+        { date: "2026-11-27", name: "Kevin's Wish",     tag: "One request for Santa", file: "spotlights/11_kevins_wish.mp4" },
+        { date: "2026-12-01", name: "Step Inside",      tag: "A peek inside the house", file: "spotlights/12_step_inside.mp4" }
     ],
 
     /* Characters people can vote for, and "teams" for giving */
