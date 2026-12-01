@@ -1,0 +1,1773 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1220">
+<title>The Bay Hill Drive Heist · Home Alone on Bay Hill</title>
+<style>
+@font-face { font-family: Cinzel; src: url(assets/Cinzel.ttf); font-weight: 400 900; font-display: swap; }
+:root { --gold: #e8ba5c; --cream: #f6ecd6; --red: #c41e2e; --ink: #0a1220; --panel: #121c2c; --line: #2c3c52; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--ink); color: var(--cream); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+body { min-height: 100dvh; background: radial-gradient(ellipse at 50% -10%, #23324a, var(--ink) 65%); }
+button { font: inherit; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.app { max-width: 720px; margin: 0 auto; padding: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 2px 2px 10px; }
+.brand { font-family: Cinzel, serif; font-weight: 800; letter-spacing: .06em; font-size: clamp(15px, 4.2vw, 22px); color: var(--cream); line-height: 1.1; }
+.brand small { display: block; font-family: system-ui, sans-serif; font-weight: 700; font-size: 10.5px; letter-spacing: .18em; color: var(--gold); margin-top: 3px; }
+.iconbtn { border: 1px solid var(--line); background: #17263a; color: var(--cream); border-radius: 12px; padding: 9px 11px; font-weight: 700; font-size: 14px; }
+.screen { display: none; }
+.screen.on { display: block; animation: fadein .35s ease; }
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } }
+
+/* title */
+.hero { position: relative; border-radius: 18px; overflow: hidden; aspect-ratio: 1.2; background: #000 url(assets/house.jpg) 70% 50% / cover; box-shadow: 0 14px 34px #0008; }
+.hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#0000 30%, #050a14ee 88%); }
+.hero .txt { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 18px; text-align: center; }
+.kicker { font-size: 11px; font-weight: 800; letter-spacing: .22em; color: var(--gold); }
+h1, h2, h3 { font-family: Cinzel, serif; font-weight: 800; margin: 0; letter-spacing: .03em; }
+.hero h1 { font-size: clamp(28px, 8vw, 46px); line-height: 1.05; margin: 6px 0 8px; text-shadow: 0 3px 12px #000; }
+.hero p { margin: 0 auto 14px; max-width: 420px; color: #e5dccb; font-size: 15px; line-height: 1.45; }
+.primary { display: block; width: 100%; border: 0; border-radius: 14px; padding: 15px; font-weight: 900; font-size: 17px; letter-spacing: .04em; color: #1a1205; background: linear-gradient(#f5cd75, #dca443); box-shadow: 0 4px 0 #8c5f1c, 0 10px 24px #0006; }
+.primary:active { transform: translateY(2px); box-shadow: 0 2px 0 #8c5f1c; }
+.ghost { display: block; width: 100%; border: 1px solid var(--line); border-radius: 14px; padding: 13px; font-weight: 800; color: var(--cream); background: #16243a; }
+.note { text-align: center; color: #9fb0c2; font-size: 12.5px; margin: 12px 4px 0; line-height: 1.5; }
+
+/* map */
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; box-shadow: 0 12px 30px #0006; }
+.card + .card { margin-top: 12px; }
+.chlist { display: grid; gap: 9px; margin-top: 12px; }
+.ch { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; border: 1px solid var(--line); background: #172538; color: var(--cream); border-radius: 14px; padding: 11px 12px; }
+.ch .num { flex: none; width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font-family: Cinzel, serif; font-weight: 900; font-size: 18px; background: #0d1828; border: 2px solid var(--gold); color: var(--gold); }
+.ch .nm { flex: 1; font-weight: 800; font-size: 15.5px; }
+.ch .nm small { display: block; font-weight: 500; color: #a8b7c7; font-size: 12.5px; margin-top: 2px; }
+.ch .st { flex: none; font-size: 15px; letter-spacing: 1px; color: var(--gold); }
+.ch[disabled] { opacity: .55; }
+.ch[disabled] .num { border-color: #556; color: #889; }
+.yard { display: flex; gap: 10px; align-items: center; }
+.yard .big { font-size: 30px; }
+.yard b { color: var(--gold); }
+.dots { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.dots span { font-size: 12px; padding: 4px 8px; border-radius: 20px; background: #0d1828; border: 1px solid var(--line); color: #8fa0b2; }
+.dots span.got { border-color: var(--gold); color: var(--gold); }
+
+/* chapter intro */
+.legend { display: flex; justify-content: center; gap: 10px; margin: 14px 0 6px; }
+.legend figure { margin: 0; text-align: center; width: 30%; max-width: 120px; }
+.legend img { width: 100%; aspect-ratio: 26/30; object-fit: cover; border-radius: 8px; border: 4px solid #efe9dc; box-shadow: 0 0 18px #ffa53c66; }
+.legend figcaption { font-size: 12.5px; font-weight: 800; margin-top: 5px; }
+.legend .bad img { border-color: #e44; box-shadow: 0 0 18px #e4444466; }
+.legend .bad figcaption { color: #ff8d8d; }
+.rules { margin: 10px 0 14px; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14.5px; color: #dfe6ee; }
+.rules li::before { content: "✦ "; color: var(--gold); }
+.bonus { border: 1px dashed var(--gold); border-radius: 12px; padding: 10px 12px; font-size: 13.5px; color: #f3e3bd; margin-bottom: 14px; }
+.bonus.locked { border-color: #556b84; color: #a9b8c8; }
+
+/* play */
+.hud { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-weight: 800; font-size: 14px; }
+.hud .pill { background: #16243a; border: 1px solid var(--line); border-radius: 30px; padding: 6px 11px; white-space: nowrap; }
+.hud .pill b { color: var(--gold); }
+.timebar { height: 6px; border-radius: 6px; background: #223349; overflow: hidden; margin-bottom: 8px; }
+.timebar div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); transform-origin: left; }
+.stage { position: relative; overflow: hidden; border-radius: 16px; aspect-ratio: 1; background: #000; touch-action: manipulation; user-select: none; -webkit-user-select: none; box-shadow: 0 12px 30px #0008; }
+@media (min-width: 560px) { .stage { aspect-ratio: 1.55; } }
+.stage > img.bg { position: absolute; max-width: none; pointer-events: none; }
+.stage .dim { position: absolute; inset: 0; background: #0005; pointer-events: none; }
+.win { position: absolute; transform-origin: 50% 100%; transform: scale(.2); opacity: 0; transition: transform .16s cubic-bezier(.3,1.6,.6,1), opacity .12s; border: 0; padding: 0; background: none; }
+.win.up { transform: scale(1); opacity: 1; }
+.win img { display: block; width: 100%; height: 100%; object-fit: cover; border: 4px solid #efe9dc; border-radius: 6px; box-shadow: 0 0 22px 6px #ff9d3a88; pointer-events: none; }
+.win.gold img { filter: sepia(1) saturate(4) hue-rotate(5deg) brightness(1.15); box-shadow: 0 0 28px 10px #ffd34dcc; border-color: #ffd34d; }
+.win.hit { transform: scale(1.1) rotate(-8deg); opacity: 0; transition: transform .25s, opacity .3s .1s; }
+.pop { position: absolute; pointer-events: none; font-family: Cinzel, serif; font-weight: 900; font-size: clamp(18px, 5vw, 28px); color: #fff; text-shadow: 0 0 6px #000, 0 2px 0 var(--red); animation: rise .7s forwards; white-space: nowrap; transform: translate(-50%, -50%); }
+.pop.bad { color: #ff9a9a; }
+@keyframes rise { 0% { opacity: 0; margin-top: 10px; } 20% { opacity: 1; } 100% { opacity: 0; margin-top: -40px; } }
+.stage.shake { animation: shake .3s; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.count { position: absolute; inset: 0; display: grid; place-items: center; font-family: Cinzel, serif; font-weight: 900; font-size: 80px; color: var(--gold); text-shadow: 0 4px 20px #000; background: #000a; pointer-events: none; }
+.msg { text-align: center; min-height: 22px; margin-top: 9px; font-weight: 700; color: #f2dfb4; font-size: 14.5px; }
+
+/* result */
+.result { text-align: center; }
+.stars { font-size: 46px; letter-spacing: 6px; margin: 10px 0 4px; color: #3a4a60; }
+.stars .lit { color: var(--gold); text-shadow: 0 0 16px #ffc85588; }
+.score { font-size: 15px; color: #c6d2de; margin-bottom: 14px; }
+.score b { font-size: 26px; color: var(--cream); display: block; font-family: Cinzel, serif; }
+.btns { display: grid; gap: 9px; }
+.toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: #1d2f47; border: 1px solid var(--gold); color: var(--cream); padding: 12px 16px; border-radius: 14px; font-weight: 700; font-size: 14px; box-shadow: 0 10px 30px #000a; z-index: 50; max-width: 92vw; text-align: center; }
+.foot { text-align: center; color: #8697aa; font-size: 12px; margin-top: 14px; }
+.foot a { color: var(--gold); }
+
+/* chapter 2: battle plan */
+@font-face { font-family: Marker; src: url(assets/PermanentMarker.ttf); font-display: swap; }
+.paper { position: relative; border-radius: 14px; overflow: hidden; background: #f5edd9; box-shadow: 0 12px 30px #0008, inset 0 0 40px #c9b48a66;
+  background-image: linear-gradient(#a9c6e822 1px, transparent 1px), linear-gradient(90deg, #a9c6e822 1px, transparent 1px); background-size: 18px 18px; }
+.paper svg { display: block; width: 100%; height: auto; }
+.paper .ttl { position: absolute; left: 12px; top: 8px; font-family: Marker, cursive; color: #b3202c; font-size: clamp(18px, 5vw, 26px); transform: rotate(-3deg); pointer-events: none; }
+.spot { cursor: pointer; }
+.spot .ring { fill: #fff9; stroke: #1d3b8a; stroke-width: 2.5; stroke-dasharray: 5 4; }
+.spot.cur .ring { fill: #ffe08a; stroke: #b3202c; stroke-dasharray: none; stroke-width: 3.5; animation: throb 1s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.spot.ok .ring { fill: #d9f2d0; stroke: #2e7d32; stroke-dasharray: none; }
+@keyframes throb { to { transform: scale(1.12); } }
+.spot text { font-family: Marker, cursive; fill: #1d3b8a; font-size: 13px; pointer-events: none; }
+.spot .lt { font-size: 15px; fill: #1d3b8a; }
+.clue { margin-top: 10px; background: #fffaf0; color: #2a2418; border-radius: 14px; padding: 12px 14px; box-shadow: 0 8px 22px #0007; border-left: 6px solid #b3202c; }
+.clue .where { font-family: Marker, cursive; color: #b3202c; font-size: 17px; }
+.clue .what { font-size: 16px; line-height: 1.45; margin-top: 3px; font-weight: 600; }
+.clue .ask { font-size: 12.5px; color: #6b5e47; margin-top: 6px; }
+.tray { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 10px; }
+.trap { border: 2px solid #3a4c66; background: #f5edd9; color: #1d3b8a; border-radius: 14px; padding: 8px 4px 7px; min-height: 84px; display: flex; flex-direction: column; align-items: center; gap: 3px; box-shadow: 0 4px 0 #0005; }
+.trap svg { width: 42px; height: 42px; }
+.trap span { font-family: Marker, cursive; font-size: 13px; line-height: 1.1; text-align: center; }
+.trap.used { opacity: .3; pointer-events: none; }
+.trap.no { animation: nope .35s; border-color: #c41e2e; }
+@keyframes nope { 25% { transform: translateX(-5px) rotate(-3deg); } 75% { transform: translateX(5px) rotate(3deg); } }
+.trap:active { transform: translateY(2px); box-shadow: 0 2px 0 #0005; }
+.planpop { position: absolute; transform: translate(-50%, -50%); font-family: Marker, cursive; font-size: clamp(18px, 5vw, 26px); color: #b3202c; pointer-events: none; animation: rise .9s forwards; white-space: nowrap; text-shadow: 0 1px 0 #fff; }
+.bonusq { display: grid; gap: 8px; margin-top: 10px; }
+.bonusq button { border: 2px solid #3a4c66; background: #f5edd9; color: #2a2418; border-radius: 12px; padding: 12px; font-weight: 700; text-align: left; }
+
+
+/* chapter 3: defend the house */
+.lanes { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; height: min(56vh, 470px); min-height: 330px; }
+.lane { position: relative; overflow: hidden; border-radius: 12px; background: linear-gradient(#1b2940, #34435c 55%, #7a5230); border: 1px solid #2c3c52; }
+.lane .zone { position: absolute; left: 4px; right: 4px; top: 66%; height: 20%; border: 2px dashed #e8ba5c99; border-radius: 10px; background: #e8ba5c14; }
+.lane .zone::after { content: "TRAP"; position: absolute; right: 6px; top: 4px; font-size: 9.5px; font-weight: 900; letter-spacing: .15em; color: #e8ba5caa; }
+.lane .door { position: absolute; left: 22%; right: 22%; bottom: 0; height: 12%; background: linear-gradient(#7a2b25, #4c1915); border: 3px solid #efe9dc; border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: 0 0 24px #ffb35555; }
+.lane .door::after { content: ""; position: absolute; right: 14%; top: 45%; width: 7px; height: 7px; border-radius: 50%; background: #f5cd75; }
+.lane .name { position: absolute; left: 0; right: 0; top: 6px; text-align: center; font-size: 11px; font-weight: 800; letter-spacing: .1em; color: #8fa0b2; text-transform: uppercase; }
+.lane.breach { animation: breach .45s; }
+@keyframes breach { 30% { background: #7a1620; } }
+.lane .zone.hot { border-color: #ffd34d; background: #ffd34d33; box-shadow: 0 0 18px #ffd34d66 inset; }
+.bandit { position: absolute; left: 50%; width: 74%; transform: translateX(-50%); pointer-events: none; filter: drop-shadow(0 0 6px #ffb35588) drop-shadow(0 6px 4px #0009); }
+.bandit img { display: block; width: 100%; animation: walk .5s ease-in-out infinite alternate; }
+@keyframes walk { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-5px) rotate(2deg); } }
+.bandit.down img { animation: none; }
+.bandit.down { transition: transform .5s, opacity .5s .2s; transform: translateX(-50%) translateY(-30px) rotate(-25deg) scale(.9); opacity: 0; }
+.dbtns { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+.dbtn { border: 2px solid #e8ba5c; background: linear-gradient(#24364f, #16243a); color: var(--cream); border-radius: 14px; padding: 8px 4px; min-height: 86px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; box-shadow: 0 4px 0 #0008; }
+.dbtn svg { width: 36px; height: 36px; color: #f5cd75; }
+.dbtn span { font-weight: 800; font-size: 13px; line-height: 1.15; text-align: center; }
+.dbtn:active, .dbtn.fire { transform: translateY(3px); box-shadow: 0 1px 0 #0008; background: #3a5274; }
+.dbtn.cool { opacity: .45; border-color: #556b84; }
+.lanepop { position: absolute; left: 50%; transform: translateX(-50%); font-family: Cinzel, serif; font-weight: 900; font-size: clamp(14px, 4vw, 20px); color: #fff; text-shadow: 0 0 6px #000, 0 2px 0 var(--red); white-space: nowrap; pointer-events: none; animation: rise .8s forwards; z-index: 3; }
+.lanepop.bad { color: #ff9a9a; }
+
+
+/* chapter 3: the battle (turn-based) */
+.battlebox { position: relative; }
+.battlebox svg { touch-action: manipulation; }
+.halls line { stroke: #1d3b8a; stroke-width: 2.5; stroke-dasharray: 3 6; opacity: .45; stroke-linecap: round; }
+.rm .hit { fill: transparent; }
+.rm .ring { fill: #fffaf0; stroke: #1d3b8a; stroke-width: 2.5; }
+.rm.yard .ring { fill: #e7dcc2; stroke-dasharray: 3 3; }
+.rm .nm { font-family: Marker, cursive; font-size: 12px; paint-order: stroke; stroke: #f5edd9; stroke-width: 3px; fill: #1d3b8a; pointer-events: none; }
+.rm .tic { pointer-events: none; }
+.rm .tic.armed { stroke: #b3202c; }
+.rm .tic.used { stroke: #9aa6b8; opacity: .5; }
+.rm.goal .ring { fill: #fff1c9; stroke: #c99a2e; stroke-width: 3; stroke-dasharray: 4 3; }
+.rm.goal.open .ring { fill: #ffe08a; stroke: #b07c10; stroke-dasharray: none; stroke-width: 4; animation: throb .8s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.rm .gl { font-size: 14px; pointer-events: none; }
+.rm.can { cursor: pointer; }
+.rm.can .ring { stroke: #2e7d32; stroke-width: 4; fill: #e3f5dc; }
+.rm.can .hit { fill: #2e7d3214; }
+.rm.shoot { cursor: pointer; }
+.rm.shoot .ring { stroke: #e07b00; stroke-width: 4; fill: #ffe7c2; animation: throb .5s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+.rm.hinted .ring { stroke: #1e88e5; stroke-width: 5; fill: #d6ebff; }
+.ar { stroke: #c41e2e; stroke-width: 3; stroke-dasharray: 5 3; }
+.tok { pointer-events: none; }
+.tok image { filter: drop-shadow(0 2px 2px #0006); }
+.tok.kevin image { filter: drop-shadow(0 0 4px #2e7d32) drop-shadow(0 2px 2px #0006); }
+.tok.ko image { opacity: .75; }
+.tok .kl, .tok .bl { font: 900 7.5px Montserrat, Arial, sans-serif; letter-spacing: .08em; }
+.tok .kl { fill: #2e7d32; } .tok .bl { fill: #b3202c; }
+.tok .bd { font-size: 11px; font-weight: 900; fill: #1d3b8a; }
+.tok .hits { font-size: 9px; font-weight: 900; fill: #b3202c; }
+.planpop.bad { color: #c41e2e; }
+.bmsg { margin-top: 10px; background: #fffaf0; color: #2a2418; border-radius: 14px; padding: 11px 14px; min-height: 48px; font-size: 15px; line-height: 1.4; font-weight: 600; box-shadow: 0 8px 22px #0007; border-left: 6px solid #1d3b8a; }
+.bmsg.good { border-left-color: #2e7d32; } .bmsg.bad { border-left-color: #c41e2e; background: #fff0ef; }
+.bmsg.warn { border-left-color: #e07b00; } .bmsg.hint { border-left-color: #1e88e5; background: #eef6ff; }
+.bbtns { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-top: 8px; }
+.bbtns .dbtn { min-height: 52px; padding: 6px 2px; }
+.bbtns .dbtn span { font-size: 12.5px; }
+.bbtns .dbtn:disabled { opacity: .4; }
+.bbtns .dbtn.arm { background: #7a4a12; border-color: #ffb347; }
+.wavecard { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 18px; background: #0b1626ee; color: var(--cream); border-radius: 14px; }
+.wavecard.on { display: flex; }
+.wavecard .wtime { font-family: Cinzel, serif; font-weight: 900; font-size: clamp(34px, 11vw, 52px); color: var(--gold); line-height: 1; }
+.wavecard .wtitle { font-family: Marker, cursive; font-size: clamp(19px, 5.5vw, 26px); color: #fff; }
+.wavecard .wquote { font-style: italic; color: #f2dfb4; font-size: 14px; max-width: 30ch; }
+.wavecard .wtip { font-size: 13.5px; color: #c9d4e0; max-width: 36ch; line-height: 1.4; }
+.wavecard .primary { margin-top: 6px; }
+
+.route { fill: none; stroke: #2e7d32; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.rm.inpath .ring { fill: #e3f5dc; stroke: #2e7d32; stroke-width: 3; }
+.rm.caught .ring { fill: #ffe7a8; stroke: #b3202c; stroke-width: 3.5; }
+.rm .num circle { fill: #2e7d32; } .rm .num text { fill: #fff; font: 800 10px Montserrat, Arial, sans-serif; pointer-events: none; }
+.tok.waiting { opacity: .9; }
+.runbtn { width: 100%; margin-top: 8px; font-size: 18px; padding: 14px; }
+.runbtn:disabled { opacity: .4; filter: grayscale(.6); }
+.runbtn.ready { animation: runglow .9s ease-in-out infinite alternate; }
+@keyframes runglow { from { box-shadow: 0 4px 0 #0008, 0 0 0 #ffd34d00; } to { box-shadow: 0 4px 0 #0008, 0 0 22px #ffd34dcc; } }
+
+/* chapter 3 on the house photo */
+#battle .halls line { stroke: #fff; stroke-width: 5; stroke-dasharray: 2 12; opacity: .55; }
+#battle .route { stroke: #ffd34d; stroke-width: 16; opacity: .8; filter: drop-shadow(0 0 6px #ffb300); }
+#battle .rm .ring { fill: #ffffff2e; stroke: #fff; stroke-width: 4; }
+#battle .rm .tic.armed { stroke: #ff5a5a; } #battle .rm .tic.used { stroke: #cfd6e0; opacity: .6; }
+#battle .rm.hasTrap .ring, #battle .rm .tic.armed ~ .ring { fill: #fff; }
+#battle .rm.can .ring { stroke: #4cff7a; stroke-width: 7; fill: #4cff7a40; }
+#battle .rm.inpath .ring { fill: #ffd34d55; stroke: #ffd34d; stroke-width: 5; }
+#battle .rm.caught .ring { fill: #fff3c4; stroke: #ff5a5a; stroke-width: 6; }
+#battle .rm.goal .ring { fill: #ffd34d33; stroke: #ffd34d; stroke-width: 6; stroke-dasharray: 8 6; }
+#battle .rm.hinted .ring { stroke: #5fb3ff; stroke-width: 9; fill: #5fb3ff55; }
+#battle .rm .nm { font: 800 24px Montserrat, Arial, sans-serif; fill: #fff; stroke: #0a1020; stroke-width: 7px; paint-order: stroke; letter-spacing: .02em; }
+#battle .rm .gl { font-size: 30px; }
+#battle .rm .num circle { fill: #2e7d32; stroke: #fff; stroke-width: 3; } #battle .rm .num text { font: 900 20px Montserrat, Arial, sans-serif; }
+#battle .tok .kl, #battle .tok .bl { font: 900 17px Montserrat, Arial, sans-serif; stroke: #0a1020; stroke-width: 5px; paint-order: stroke; }
+#battle .tok .kl { fill: #6dff8f; } #battle .tok .bl { fill: #ff8a8a; }
+#battle .tok image { filter: drop-shadow(0 0 6px #ffb35599) drop-shadow(0 3px 3px #000a); }
+.battlebox { background: #0a1020; }
+#battleBox .bscroll { position: relative; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#battleBox .bscroll::-webkit-scrollbar { display: none; }
+#battleBox .bscroll svg { display: block; width: max(100%, 760px); max-width: none; height: auto; }
+#battle .tok.waiting .bl { opacity: 0; }
+/* chapter 3: 8-bit survival */
+.nesbox { position: relative; border-radius: 10px; overflow: hidden; border: 4px solid #2a2a3a; box-shadow: 0 0 0 3px #0005, 0 14px 30px #0009; background: #000; }
+.nesbox canvas { touch-action: none; cursor: pointer; display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
+.ncount { position: absolute; inset: 0; display: none; place-items: center; font: 900 64px monospace; color: #ffd34d; text-shadow: 0 4px 0 #000; background: #0008; }
+.ncount.on { display: grid; }
+#sNes .msg { font-family: monospace; font-size: 14px; min-height: 38px; }
+.npad { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 8px; margin-top: 6px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.nbtn { border: 3px solid #e8ba5c; background: linear-gradient(#2b3d5a, #16243a); color: #fff; border-radius: 16px; min-height: 74px; font: 900 30px monospace; box-shadow: 0 5px 0 #0009; touch-action: none; -webkit-touch-callout: none; }
+.nbtn.down, .nbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0009; background: #3a5274; }
+.nact { background: linear-gradient(#c41e2e, #861420); font-size: 14px; letter-spacing: .04em; line-height: 1.15; padding: 4px; }
+.nact:disabled { background: #2a2a38; border-color: #555; color: #888; }
+/* chapter 4: Marley */
+.mstage { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 4 / 3; max-height: 62vh; width: 100%; background: #05080f; touch-action: manipulation; user-select: none; }
+.mstage .mbg { position: absolute; top: 0; max-width: none; pointer-events: none; }
+.mvan { position: absolute; left: 6px; bottom: 8px; font: 900 11px Montserrat, Arial, sans-serif; letter-spacing: .08em; color: #fff; background: #c41e2ecc; padding: 4px 8px; border-radius: 8px; pointer-events: none; }
+.mvan.shake { animation: nope .4s; }
+.mband { position: absolute; cursor: pointer; filter: drop-shadow(0 0 8px #ffb355aa) drop-shadow(0 6px 4px #000a); transition: opacity .3s; padding: 0; }
+.mband::before { content: ""; position: absolute; inset: -18px -14px; }
+.mband img { width: 100%; height: 100%; object-fit: contain; object-position: bottom; pointer-events: none; animation: walk .3s ease-in-out infinite alternate; }
+.mband.flip img { transform: scaleX(-1); }
+.mband.peek { opacity: .55; }
+.mband.down { pointer-events: none; transition: transform .5s, opacity .5s .2s; transform: translateY(-20px) rotate(-30deg) scale(.9); opacity: 0; }
+.mband.down img { animation: none; }
+.marley { position: absolute; pointer-events: none; animation: swing .55s ease-in forwards; transform-origin: 20% 90%; }
+.marley svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 3px #000); }
+@keyframes swing { 0% { transform: rotate(-80deg); opacity: 0; } 25% { opacity: 1; } 55% { transform: rotate(25deg); } 100% { transform: rotate(15deg); opacity: 0; } }
+
+/* chapter 4: paint can swing */
+.cv4 { display: block; width: 100%; aspect-ratio: 1; border-radius: 16px; background: #0b1424; box-shadow: 0 12px 30px #0008; touch-action: manipulation; }
+@media (min-width: 560px) { .cv4 { aspect-ratio: 1.3; } }
+.swingbtn { display: block; width: 100%; margin-top: 10px; border: 0; border-radius: 16px; padding: 18px; font-family: Cinzel, serif; font-weight: 900; font-size: 22px; letter-spacing: .06em; color: #1a1205; background: linear-gradient(#f5cd75, #dca443); box-shadow: 0 5px 0 #8c5f1c, 0 10px 24px #0006; }
+.swingbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #8c5f1c; }
+.swingbtn[disabled] { opacity: .5; }
+
+
+/* chapter 5 + badge */
+.badge5 { margin: 6px auto 14px; width: 210px; height: 210px; border-radius: 50%; display: grid; place-items: center; text-align: center;
+  background: radial-gradient(circle at 50% 35%, #f7d77e, #d29a2e 70%, #8c5f1c); box-shadow: 0 0 0 6px #b3202c, 0 0 0 10px #f6ecd6, 0 14px 30px #0009; color: #2a1606; }
+.badge5 b { display: block; font-family: Cinzel, serif; font-weight: 900; font-size: 25px; line-height: 1.05; }
+.badge5 small { display: block; font-size: 11px; font-weight: 800; letter-spacing: .14em; margin-top: 6px; }
+.badge5 .em { font-size: 34px; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .win.up { transform: none; } }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="brand">Home Alone on Bay Hill<small>THE BAY HILL DRIVE HEIST</small></div>
+    <button class="iconbtn" id="soundBtn" aria-pressed="false">🔇 Sound</button>
+  </header>
+
+  <!-- TITLE -->
+  <section class="screen on" id="sTitle">
+    <div class="hero">
+      <div class="txt">
+        <div class="kicker">CHRISTMAS ON BAY HILL DRIVE</div>
+        <h1>The Wet Bandits<br>Are Back.</h1>
+        <p>Harry and Marv have their eyes on our house. Help Kevin defend it in three chapters.</p>
+        <button class="primary" id="playBtn">PLAY ▶</button>
+      </div>
+    </div>
+    <p class="note">Free to play. No typing, no sign-up.<br>Standing out front? Look up: Chapter 1 is played on <b>our house</b>.</p>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="sMap">
+    <div class="card">
+      <div class="kicker">KEVIN'S BATTLE PLAN</div>
+      <h2 style="font-size:22px;margin-top:4px">Choose a Chapter</h2>
+      <div class="chlist" id="chList"></div>
+    </div>
+  </section>
+
+  <!-- CHAPTER INTRO -->
+  <section class="screen" id="sIntro">
+    <div class="card">
+      <div class="kicker" id="iKick">CHAPTER 1</div>
+      <h2 id="iTitle" style="font-size:24px;margin-top:4px">Spot the Bandits</h2>
+      <div id="iBody"></div>
+      <button class="primary" id="iGo">START ▶</button>
+      <button class="ghost" style="margin-top:9px" data-go="map">Back to chapters</button>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section class="screen" id="sPlay">
+    <div class="hud">
+      <span class="pill">🦹 <b id="hCaught">0</b>/<span id="hGoal">10</span></span>
+      <span class="pill">⭐ <b id="hScore">0</b></span>
+      <span class="pill" id="hHearts">❤️❤️❤️</span>
+    </div>
+    <div class="timebar"><div id="hTime"></div></div>
+    <div class="stage" id="stage"><img class="bg" id="bg" src="assets/house.jpg" alt="Our house on Bay Hill Drive at night"><div class="dim"></div></div>
+    <div class="msg" id="msg" aria-live="polite"></div>
+  </section>
+
+
+  <!-- PLAY: chapter 2 -->
+  <section class="screen" id="sPlan">
+    <div class="hud">
+      <span class="pill">✏️ <b id="pDone">0</b>/6</span>
+      <span class="pill">⏱ <b id="pTime">0</b>s</span>
+      <span class="pill">⭐ <b id="pScore">0</b></span>
+      <span class="pill" id="pHearts">❤️❤️❤️</span>
+    </div>
+    <div class="paper" id="paper"><div class="ttl">Battle Plan</div><svg id="plan" viewBox="0 0 400 350" aria-label="Kevin's hand-drawn plan of the house"></svg></div>
+    <div class="clue" id="clue"></div>
+    <div class="tray" id="tray"></div>
+  </section>
+
+
+  <!-- PLAY: chapter 3 (8-bit survival) -->
+  <section class="screen" id="sNes">
+    <div class="hud">
+      <span class="pill">🕘 <b id="nClock">9:00 PM</b></span>
+      <span class="pill">🪤 <b id="nInv">0</b></span>
+      <span class="pill">⭐ <b id="nScore">0</b></span>
+      <span class="pill" id="nLives">❤️❤️❤️</span>
+    </div>
+    <div class="nesbox"><canvas id="nes" width="256" height="224" aria-label="8-bit view of the house"></canvas><div class="ncount" id="nCount"></div></div>
+    <div class="msg" id="nMsg" aria-live="polite"></div>
+    <div class="npad">
+      <button class="nbtn" id="nLeft" aria-label="Run left">◀</button>
+      <button class="nbtn nact" id="nAct">ACTION</button>
+      <button class="nbtn" id="nRight" aria-label="Run right">▶</button>
+    </div>
+  </section>
+
+  <!-- PLAY: chapter 4 (Marley) -->
+  <section class="screen" id="sMarley">
+    <div class="hud">
+      <span class="pill">🦹 <b id="mStop">0</b>/<span id="mGoal">12</span></span>
+      <span class="pill">⭐ <b id="mScore">0</b></span>
+      <span class="pill" id="mHearts">❤️❤️❤️</span>
+    </div>
+    <div class="timebar"><div id="mTime"></div></div>
+    <div class="mstage" id="mStage"><img class="mbg" id="mBg" src="assets/house.jpg" alt="Our front yard"><div class="mvan" id="mVan">🚐 GETAWAY VAN</div></div>
+    <div class="msg" id="mMsg" aria-live="polite"></div>
+  </section>
+
+  <!-- PLAY: chapter 4 -->
+  <section class="screen" id="sSwing">
+    <div class="hud">
+      <span class="pill">🎨 <b id="wHit">0</b>/<span id="wGoal">10</span></span>
+      <span class="pill">⭐ <b id="wScore">0</b></span>
+      <span class="pill" id="wHearts">❤️❤️❤️</span>
+    </div>
+    <canvas class="cv4" id="cv4" aria-label="Paint cans swinging over the basement stairs"></canvas>
+    <button class="swingbtn" id="swingBtn">LET IT SWING!</button>
+    <div class="msg" id="wMsg" aria-live="polite"></div>
+  </section>
+
+
+  <!-- PLAY: chapter 5 -->
+  <section class="screen" id="sEsc">
+    <div class="hud">
+      <span class="pill" id="eStage">1/3 Zip line</span>
+      <span class="pill">⭐ <b id="eScore">0</b></span>
+      <span class="pill" id="eHearts">❤️❤️❤️</span>
+    </div>
+    <canvas class="cv4" id="cv5" aria-label="Kevin's escape from the house to Old Man Marley"></canvas>
+    <button class="swingbtn" id="escBtn">CUT THE ROPE!</button>
+    <div class="msg" id="eMsg" aria-live="polite"></div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="sResult">
+    <div class="card result">
+      <div class="kicker" id="rKick">CHAPTER 1 COMPLETE</div>
+      <h2 id="rTitle" style="font-size:26px;margin-top:4px">Nice work!</h2>
+      <div class="stars" id="rStars"></div>
+      <div class="score" id="rScore"></div>
+      <div class="btns" id="rBtns"></div>
+    </div>
+  </section>
+
+  <div class="foot">Made with ❤️ by the Howard family · Bay Hill Drive, Conway, AR<br><a href="https://www.facebook.com/people/Home-Alone-House-on-Bay-Hill/61571107664335/" target="_blank" rel="noopener">Follow us on Facebook</a></div>
+</main>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------------- yard QR bonuses ----------------
+   Each sign's QR code opens this page with ?yard=CODE  (e.g. .../heist/?yard=VAN7)  */
+const YARD = [
+  { code: 'VAN7',    name: 'Wet Bandits van', chapter: 0 },
+  { code: 'PAINT3',  name: 'Paint cans',      chapter: 3 },
+  { code: 'NERO9',   name: "Little Nero's",   chapter: 1 },
+  { code: 'TICKET2', name: 'Plane ticket',    chapter: 2 },
+  { code: 'MARLEY5', name: 'Old Man Marley',  chapter: 4 }
+];
+let found = store.get('bhh_yard', []);
+const hasYard = c => false;   // yard QR bonuses are switched off for now
+(function readCode() {
+  const q = new URLSearchParams(location.search).get('yard');
+  if (!q) return;
+  const y = YARD.find(v => v.code === q.toUpperCase());
+  history.replaceState(null, '', location.pathname);
+  if (!y) return;
+  if (!found.includes(y.code)) { found.push(y.code); store.set('bhh_yard', found); toast(`📍 You found the ${y.name}! Bonus unlocked.`); }
+  else toast(`📍 ${y.name} bonus already unlocked.`);
+})();
+
+/* ---------------- sound ---------------- */
+let soundOn = store.get('bhh_sound', false), actx = null;
+function syncSound() { $('soundBtn').textContent = soundOn ? '🔊 Sound' : '🔇 Sound'; $('soundBtn').setAttribute('aria-pressed', soundOn); }
+$('soundBtn').onclick = () => { soundOn = !soundOn; store.set('bhh_sound', soundOn); syncSound(); beep(660, .08); };
+syncSound();
+function beep(f, d = .12, type = 'triangle', vol = .08) {
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * .6, t + d);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + .02);
+  } catch (e) {}
+}
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+
+/* ---------------- chapters ---------------- */
+const CHAPTERS = [
+  { name: 'Spot the Bandits',      sub: 'Catch them in the windows',         ready: true },
+  { name: "Kevin's Battle Plan",   sub: 'Set the traps, room by room',       ready: true },
+  { name: 'Hold Out Till 9:20',    sub: 'Run, hide and trap them, 8-bit style', ready: true },
+  { name: 'Marley Saves the Day',  sub: 'One swing of the shovel',           ready: false }
+];
+let stars = store.get('bhh_stars', [0, 0, 0, 0, 0]);
+let best = store.get('bhh_best', [0, 0, 0, 0, 0]);
+
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g && g.dataset.go === 'map') { stopGame(); drawMap(); show('sMap'); } });
+$('playBtn').onclick = () => { drawMap(); show('sMap'); beep(520, .1); };
+
+function drawMap() {
+  $('chList').innerHTML = CHAPTERS.map((c, i) => {
+    const unlocked = i === 0 || stars[i - 1] > 0;
+    const can = c.ready && unlocked;
+    const right = !c.ready ? '<span style="font-size:11px;color:#8fa0b2">COMING SOON</span>'
+      : !unlocked ? '🔒' : '★'.repeat(stars[i]) + '<span style="color:#3a4a60">' + '★'.repeat(3 - stars[i]) + '</span>';
+    return `<button class="ch" data-ch="${i}" ${can ? '' : 'disabled'}><span class="num">${i + 1}</span><span class="nm">${c.name}<small>${c.sub}</small></span><span class="st">${right}</span></button>`;
+  }).join('');
+  $('chList').querySelectorAll('.ch').forEach(b => b.onclick = () => intro(+b.dataset.ch));
+}
+
+/* ---------------- chapter 1: Spot the Bandits ---------------- */
+const IMG = { w: 1600, h: 863, focusX: 0.72 };
+// window centres as % of the photo (x, y)
+const SPOTS = [
+  [41.8, 16.5], [53.3, 16], [60.8, 18], [67.8, 18.5], [84.5, 23],        // dormers
+  [13.2, 44], [21.2, 44], [36.4, 41], [46.8, 41], [80.3, 45], [88.8, 45], // upstairs
+  [36.0, 72], [80.2, 75], [88.8, 75], [16.5, 72]                          // downstairs + side door
+];
+const SPRITES = {
+  harry: ['harry1', 'harry2', 'harry3'], marv: ['marv1', 'marv2', 'marv3'], kevin: ['kevin1', 'kevin2']
+};
+Object.values(SPRITES).flat().forEach(n => { const i = new Image(); i.src = `assets/${n}.jpg`; });
+const C1 = { time: 35, goal: 10, two: 16, three: 24, hearts: 3 };
+
+function intro(ch) {
+  if (ch === 1) return introC2();
+  if (ch === 2) return introC3();
+  if (ch === 3) return;
+  if (ch !== 0) return;
+  $('iKick').textContent = 'CHAPTER 1 OF 3';
+  $('iTitle').textContent = 'Spot the Bandits';
+  $('iBody').innerHTML = `
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">Harry and Marv are casing the house, peeking out of the windows. Tap them before they duck out of sight.</p>
+    <div class="legend">
+      <figure><img src="assets/harry1.jpg" alt="Harry silhouette"><figcaption>Harry ✓</figcaption></figure>
+      <figure><img src="assets/marv1.jpg" alt="Marv silhouette"><figcaption>Marv ✓</figcaption></figure>
+      <figure class="bad"><img src="assets/kevin1.jpg" alt="Kevin silhouette"><figcaption>Kevin ✗ Don't tap!</figcaption></figure>
+    </div>
+    <ul class="rules">
+      <li>Catch <b>${C1.goal}</b> bandits in ${C1.time} seconds to clear the chapter.</li>
+      <li>Catch ${C1.two} for ★★, ${C1.three} for ★★★. Quick taps in a row build a combo.</li>
+      <li>Tap Kevin and you lose a ❤️. Lose all 3 and the bandits win.</li>
+    </ul>`;
+  $('iGo').onclick = () => startC1();
+  show('sIntro');
+}
+
+let G = null;
+function layout() {
+  const st = $('stage'), W = st.clientWidth, H = st.clientHeight;
+  const s = Math.max(W / IMG.w, H / IMG.h), iw = IMG.w * s, ih = IMG.h * s;
+  const ox = iw > W ? (W - iw) * IMG.focusX : (W - iw) / 2, oy = (H - ih) / 2;
+  const bg = $('bg'); bg.style.width = iw + 'px'; bg.style.height = ih + 'px'; bg.style.left = ox + 'px'; bg.style.top = oy + 'px';
+  const tw = Math.round(Math.min(W * .19, H * .22)), th = Math.round(tw * 1.15);
+  const pts = SPOTS.map(([px, py]) => ({ x: ox + iw * px / 100, y: oy + ih * py / 100 }))
+    .filter(p => p.x > tw * .55 && p.x < W - tw * .55);
+  return { W, H, tw, th, pts };
+}
+function startC1() {
+  stopGame();
+  show('sPlay');
+  const L = layout();
+  G = { L, t: 0, last: 0, caught: 0, score: 0, hearts: C1.hearts, combo: 0, lastHit: -9, nextSpawn: 1.2, live: [], busy: new Set(), raf: 0, over: false, gold: hasYard('VAN7'), goldShown: 0 };
+  $('hGoal').textContent = C1.goal; hud();
+  $('msg').textContent = 'Get ready…';
+  const st = $('stage'); st.querySelectorAll('.win,.pop,.count').forEach(n => n.remove());
+  const cd = document.createElement('div'); cd.className = 'count'; st.appendChild(cd);
+  let n = 3; cd.textContent = n; beep(440, .1);
+  const iv = setInterval(() => {
+    n--; if (!G) { clearInterval(iv); return; }
+    if (n > 0) { cd.textContent = n; beep(440, .1); }
+    else { clearInterval(iv); cd.remove(); beep(880, .18); $('msg').textContent = 'Tap Harry and Marv. Not Kevin!'; G.last = performance.now(); G.raf = requestAnimationFrame(loop); }
+  }, 700);
+  G.iv = iv;
+}
+function stopGame() { if (N) { cancelAnimationFrame(N.raf); clearInterval(N.iv); N = null; } if (MZ) { cancelAnimationFrame(MZ.raf); clearInterval(MZ.iv); (MZ.live || []).forEach(b => b.el.remove()); MZ = null; } if (E) { cancelAnimationFrame(E.raf); clearInterval(E.iv); E = null; } if (K) { cancelAnimationFrame(K.raf); clearInterval(K.iv); K = null; } if (D) { cancelAnimationFrame(D.raf); clearInterval(D.iv); D = null; } if (P) { clearInterval(P.iv); P = null; } if (G) { cancelAnimationFrame(G.raf); clearInterval(G.iv); G.live.forEach(w => w.el.remove()); } G = null; }
+function hud() {
+  $('hCaught').textContent = G.caught; $('hScore').textContent = G.score;
+  $('hHearts').textContent = '❤️'.repeat(G.hearts) + '🤍'.repeat(C1.hearts - G.hearts);
+  $('hTime').style.transform = `scaleX(${Math.max(0, 1 - G.t / C1.time)})`;
+}
+function loop(now) {
+  if (!G || G.over) return;
+  const dt = Math.min(.1, (now - G.last) / 1000); G.last = now; G.t += dt;
+  const p = Math.min(1, G.t / C1.time);                     // 0 → 1 over the round
+  // retire windows whose time is up
+  G.live.slice().forEach(w => { if (G.t > w.until && !w.done) retire(w, w.kind !== 'kevin'); });
+  // spawn
+  if (G.t >= G.nextSpawn) {
+    const maxLive = p < .35 ? 1 : p < .7 ? 2 : 3;
+    if (G.live.length < maxLive) spawn(p);
+    G.nextSpawn = G.t + (0.95 - 0.5 * p) * (0.75 + Math.random() * 0.5);
+  }
+  hud();
+  if (G.t >= C1.time) return end(true);
+  G.raf = requestAnimationFrame(loop);
+}
+function spawn(p) {
+  const L = G.L, free = L.pts.map((_, i) => i).filter(i => !G.busy.has(i));
+  if (!free.length) return;
+  const idx = free[Math.floor(Math.random() * free.length)], pt = L.pts[idx];
+  let kind = Math.random() < 0.22 + 0.08 * p ? 'kevin' : (Math.random() < .5 ? 'harry' : 'marv');
+  const golden = G.gold && kind !== 'kevin' && G.goldShown < 2 && G.t > 8 && Math.random() < .1;
+  if (golden) G.goldShown++;
+  const list = SPRITES[kind], img = list[Math.floor(Math.random() * list.length)];
+  const el = document.createElement('button');
+  el.className = 'win' + (golden ? ' gold' : '');
+  el.style.width = L.tw + 'px'; el.style.height = L.th + 'px';
+  el.style.left = (pt.x - L.tw / 2) + 'px'; el.style.top = (pt.y - L.th * .62) + 'px';
+  el.innerHTML = `<img src="assets/${img}.jpg" alt="">`;
+  el.setAttribute('aria-label', kind === 'kevin' ? 'Kevin' : kind === 'harry' ? 'Harry' : 'Marv');
+  const stay = (kind === 'kevin' ? 1.5 : 1.35 - 0.6 * p) * (golden ? .75 : 1);
+  const w = { el, idx, kind, golden, until: G.t + stay, done: false };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); tap(w); });
+  $('stage').appendChild(el); G.live.push(w); G.busy.add(idx);
+  requestAnimationFrame(() => el.classList.add('up'));
+}
+function retire(w, escaped) {
+  w.done = true; w.el.classList.remove('up');
+  if (escaped) G.combo = 0;
+  setTimeout(() => w.el.remove(), 200);
+  G.live = G.live.filter(x => x !== w); G.busy.delete(w.idx);
+}
+function pop(text, x, y, bad) {
+  const d = document.createElement('div'); d.className = 'pop' + (bad ? ' bad' : ''); d.textContent = text;
+  d.style.left = x + 'px'; d.style.top = y + 'px'; $('stage').appendChild(d); setTimeout(() => d.remove(), 750);
+}
+const HITS = ['BONK!', 'WHAM!', 'GOTCHA!', 'POW!', 'KA-THUNK!'];
+function tap(w) {
+  if (!G || G.over || w.done) return;
+  const r = w.el.getBoundingClientRect(), sr = $('stage').getBoundingClientRect();
+  const x = r.left - sr.left + r.width / 2, y = r.top - sr.top + r.height * .3;
+  if (w.kind === 'kevin') {
+    w.done = true; G.hearts--; G.combo = 0; retire(w, false);
+    pop("That's Kevin!", x, y, true); beep(160, .25, 'sawtooth', .07); buzz(120);
+    $('stage').classList.remove('shake'); void $('stage').offsetWidth; $('stage').classList.add('shake');
+    $('msg').textContent = G.hearts > 0 ? 'Careful! Only tap Harry and Marv.' : '';
+    hud(); if (G.hearts <= 0) end(false);
+    return;
+  }
+  G.combo = (G.t - G.lastHit < 1.6) ? Math.min(G.combo + 1, 5) : 1; G.lastHit = G.t;
+  const pts = w.golden ? 500 : 100 * Math.min(G.combo, 3);
+  G.caught++; G.score += pts;
+  w.el.classList.add('hit'); w.done = true;
+  setTimeout(() => { w.el.remove(); }, 380);
+  G.live = G.live.filter(x => x !== w); G.busy.delete(w.idx);
+  pop(w.golden ? 'GOLDEN! +500' : (G.combo >= 2 ? `${HITS[G.caught % HITS.length]} x${Math.min(G.combo, 3)}` : HITS[G.caught % HITS.length]), x, y);
+  beep(w.golden ? 990 : 600 + 60 * Math.min(G.combo, 5), .12); buzz(25);
+  if (G.caught === C1.goal) $('msg').textContent = 'Chapter cleared! Keep going for more stars ★';
+  else if (G.caught < C1.goal) $('msg').textContent = `${C1.goal - G.caught} more to clear the chapter`;
+  hud();
+}
+function end(timeUp) {
+  G.over = true; cancelAnimationFrame(G.raf);
+  G.live.forEach(w => w.el.classList.remove('up'));
+  const won = G.hearts > 0 && G.caught >= C1.goal;
+  const s = !won ? 0 : G.caught >= C1.three ? 3 : G.caught >= C1.two ? 2 : 1;
+  if (s > stars[0]) { stars[0] = s; store.set('bhh_stars', stars); }
+  const newBest = G.score > best[0]; if (newBest) { best[0] = G.score; store.set('bhh_best', best); }
+  const caught = G.caught, score = G.score, hearts = G.hearts;
+  setTimeout(() => showResult({ ch: 0, won, s, score, newBest,
+    title: won ? (s === 3 ? 'Wet Bandits Busted!' : 'Nice work, Kevin!') : (hearts <= 0 ? 'Oops, that was Kevin!' : 'They got away!'),
+    detail: `${caught} bandits caught${won && s < 3 ? `<br>Catch ${s === 1 ? C1.two : C1.three} for the next star.` : ''}${!won && hearts > 0 ? `<br>You need ${C1.goal} to clear the chapter.` : ''}`,
+    retry: startC1, shareText: `I caught ${caught} Wet Bandits (${score} points) in the Bay Hill Drive Heist! 🎄` }), 650);
+}
+function showResult(o) {
+  const n = o.ch + 1, next = CHAPTERS[o.ch + 1], nextReady = next && next.ready;
+  $('rKick').textContent = o.won ? `CHAPTER ${n} COMPLETE` : `CHAPTER ${n}`;
+  $('rTitle').textContent = o.title;
+  $('rStars').innerHTML = [1, 2, 3].map(i => `<span class="${i <= o.s ? 'lit' : ''}">★</span>`).join('');
+  $('rScore').innerHTML = (o.badge ? o.badge : '') + `<b>${o.score.toLocaleString()}</b>${o.detail}${o.newBest && o.score ? '<br>New best score!' : ''}`;
+  $('rBtns').innerHTML = (o.won && nextReady ? '<button class="primary" id="rNext">NEXT CHAPTER ▶</button>' : '')
+    + `<button class="${o.won && nextReady ? 'ghost' : 'primary'}" id="rRetry">${o.won ? 'PLAY AGAIN ↻' : 'TRY AGAIN ↻'}</button>`
+    + '<button class="ghost" data-go="map">Chapters</button>'
+    + (o.won ? '<button class="ghost" id="rShare">Share my score</button>' : '')
+    + (o.won && next && !nextReady ? '<p class="note" style="margin-top:4px">The next chapter is on the way. Check back soon!</p>' : '');
+  $('rRetry').onclick = () => o.retry();
+  if ($('rNext')) $('rNext').onclick = () => intro(o.ch + 1);
+  if ($('rShare')) $('rShare').onclick = share(o.shareText);
+  beep(o.won ? 784 : 220, .3);
+  show('sResult');
+}
+
+/* ---------------- chapter 2: Kevin's Battle Plan ---------------- */
+const ICON = {
+  ice:     '<rect x="5" y="19" width="19" height="19" rx="3"/><rect x="21" y="9" width="20" height="20" rx="3"/><path d="M9 24l4-1M26 14l5-1"/>',
+  starter: '<circle cx="24" cy="31" r="8"/><path d="M24 39v6M15 45h18"/><path d="M14 17c3-3 0-6 0-9M24 15c3-3 0-6 0-9M34 17c3-3 0-6 0-9"/>',
+  cars:    '<path d="M5 31h38v-6l-6-8H17l-6 8H5z"/><circle cx="14" cy="34" r="4"/><circle cx="34" cy="34" r="4"/><path d="M19 18v7M29 18v7"/>',
+  iron:    '<path d="M6 35h34c0-12-7-20-19-20h-8z"/><path d="M15 15c0-6 15-6 17 1"/><path d="M12 29h22"/>',
+  torch:   '<rect x="6" y="17" width="14" height="25" rx="5"/><path d="M20 24h11M13 17v-5h4"/><path d="M31 24c4-6 11-5 12 0-1 5-8 6-12 0z"/>',
+  spider:  '<ellipse cx="24" cy="29" rx="7" ry="6"/><circle cx="24" cy="19" r="4"/><path d="M18 26l-8-6-4 3M18 29l-9-1-3 4M18 32l-7 5-1 5M19 34l-4 8M30 26l8-6 4 3M30 29l9-1 3 4M30 32l7 5 1 5M29 34l4 8"/>'
+};
+const TRAPS = [
+  { id: 'ice',     name: 'Bucket of water' },
+  { id: 'starter', name: 'Charcoal starter' },
+  { id: 'cars',    name: 'Toy cars' },
+  { id: 'iron',    name: 'Clothes iron' },
+  { id: 'torch',   name: 'Blowtorch' },
+  { id: 'spider',  name: "Buzz's tarantula" }
+];
+const PLACES = [
+  { id: 'steps',    name: 'Front steps', x: 32,  y: 240, lx: 6,   ly: 292, anchor: 'start', trap: 'ice',
+    clue: 'The very first step up to the house sends a bandit flat on his back. (Kevin set this one the night before.)', yell: 'WHOA!' },
+  { id: 'door',     name: 'Front door',  x: 90,  y: 236, lx: 92,  ly: 213, anchor: 'middle', trap: 'starter',
+    clue: 'Harry grabs it, screams, and walks away with a letter burned into his palm.', yell: 'AAAH!' },
+  { id: 'foyer',    name: 'Foyer',       x: 160, y: 246, lx: 160, ly: 213, anchor: 'middle', trap: 'cars',
+    clue: 'Both bandits charge for the stairs at the same time… and wipe out together.', yell: 'CRASH!' },
+  { id: 'basement', name: 'Basement',    x: 200, y: 305, lx: 200, ly: 344, anchor: 'middle', trap: 'iron',
+    clue: 'Marv pulls what he thinks is the light cord. Something heavy comes down the laundry chute.', yell: 'CLANG!' },
+  { id: 'back',     name: 'Back door',   x: 312, y: 236, lx: 396, ly: 294, anchor: 'end', trap: 'torch',
+    clue: 'Harry pokes his head in the back door, and his hat goes up in flames.', yell: 'YEOW!' },
+  { id: 'up',       name: "Buzz's room", x: 150, y: 160, lx: 182, ly: 166, anchor: 'start', trap: 'spider',
+    clue: 'Upstairs, Marv comes face to face with an eight-legged surprise.', yell: 'AAAAAH!' }
+];
+const C2 = { hearts: 3, fast: 60 };
+let P = null;
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function introC2() {
+  $('iKick').textContent = 'CHAPTER 2 OF 3';
+  $('iTitle').textContent = "Kevin's Battle Plan";
+  $('iBody').innerHTML = `
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">"This is my house. I have to defend it." Kevin has drawn up his plan. Read each clue from the movie and choose the trap that belongs there.</p>
+    <ul class="rules" style="margin-top:12px">
+      <li>6 spots, 6 traps. The circled spot shows its clue.</li>
+      <li>Wrong trap? You lose a ❤️. Lose all 3 and the bandits win.</li>
+      <li>No mistakes and under ${C2.fast} seconds earns ★★★.</li>
+    </ul>`;
+  $('iGo').onclick = () => startC2();
+  show('sIntro');
+}
+function houseArt(battle) {
+  const ink = 'stroke="#1d3b8a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+  return (battle ? '<defs><marker id="arh" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c41e2e"/></marker></defs>' : '') + `
+    <g ${ink}>
+      <path d="M8 268 H392" stroke="#7a5a2f" stroke-dasharray="2 7"/>
+      <path d="M44 124 L200 44 L356 124"/><path d="M262 76 V52 H284 V88"/>
+      <path d="M60 120 V268 M340 120 V268 M60 120 H340"/>
+      <path d="M60 196 H340" stroke-width="2.5"/>
+      <path d="M82 268 V330 H318 V268" stroke-dasharray="7 6"/>
+      <path d="M60 222 H76 V268" stroke-width="2.5"/><path d="M324 222 H340 M324 222 V268" stroke-width="2.5"/>
+      <path d="M18 268 V258 H32 V248 H46 V238 H60" stroke-width="2.5"/>
+      <path d="M196 268 h12 v-12 h12 v-12 h12 v-12 h12 v-12 h12 v-12 h12" stroke-width="2.5"/>
+      <path d="M104 268 l8 12 h8 l8 12 h8 l8 12" stroke-width="2"/>
+      <path d="M296 200 V300" stroke-dasharray="4 5" stroke="#b3202c"/><path d="M290 292 l6 9 6-9" stroke="#b3202c" stroke-width="2.5"/>
+      <rect x="90" y="140" width="26" height="30" stroke-width="2"/><rect x="292" y="140" width="26" height="30" stroke-width="2"/>
+      <rect x="180" y="84" width="40" height="26" stroke-width="2"/>
+    </g>
+    <g font-family="Marker, cursive" fill="#1d3b8a" font-size="11">
+      
+      ${battle ? '' : '<text x="262" y="190" fill="#b3202c">UP ↑</text><text x="322" y="62" fill="#b3202c" font-size="13">X = TRAP!</text>'}
+    </g>`;
+}
+function drawPlan() {
+  const house = houseArt(false);
+  const spots = PLACES.map((p, i) => `
+    <g class="spot" data-i="${i}" role="button" aria-label="${p.name}">
+      <circle class="ring" cx="${p.x}" cy="${p.y}" r="17"/>
+      <g class="ic" transform="translate(${p.x - 13} ${p.y - 13}) scale(.55)" stroke="#2e7d32" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity="0"></g>
+      <text class="lt" x="${p.x}" y="${p.y + 5}" text-anchor="middle">${'ABCDEF'[i]}</text>
+      <text x="${p.lx}" y="${p.ly}" text-anchor="${p.anchor}">${p.name}</text>
+    </g>`).join('');
+  $('plan').innerHTML = house + spots;
+  $('plan').querySelectorAll('.spot').forEach(g => g.addEventListener('click', () => { const i = +g.dataset.i; if (P && !P.done.has(i) && !P.over) setSpot(i); }));
+}
+function startC2() {
+  stopGame();
+  P = { cur: 0, done: new Set(), missedHere: new Set(), misses: 0, hearts: C2.hearts, score: 0, t0: performance.now(), over: false, iv: 0 };
+  drawPlan();
+  $('tray').innerHTML = shuffle(TRAPS).map(t => `<button class="trap" data-t="${t.id}"><svg viewBox="0 0 48 48" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none">${ICON[t.id]}</svg><span>${t.name}</span></button>`).join('');
+  $('tray').querySelectorAll('.trap').forEach(b => b.onclick = () => pick(b));
+  P.iv = setInterval(() => { if (P && !P.over) $('pTime').textContent = Math.floor((performance.now() - P.t0) / 1000); }, 250);
+  show('sPlan'); hudC2();
+  setSpot(shuffle(PLACES.map((_, i) => i))[0]);
+}
+function hudC2() {
+  $('pDone').textContent = P.done.size; $('pScore').textContent = P.score;
+  $('pHearts').textContent = '❤️'.repeat(P.hearts) + '🤍'.repeat(C2.hearts - P.hearts);
+}
+function setSpot(i) {
+  P.cur = i; const p = PLACES[i];
+  $('plan').querySelectorAll('.spot').forEach(g => g.classList.toggle('cur', +g.dataset.i === i));
+  $('clue').innerHTML = `<div class="where">📍 ${'ABCDEF'[i]} · ${p.name}</div><div class="what">${p.clue}</div><div class="ask">Which trap goes here? Tap it below. (You can also tap another circle on the plan.)</div>`;
+}
+function planPop(text, i) {
+  const p = PLACES[i], box = $('paper'), k = box.clientWidth / 400;
+  const d = document.createElement('div'); d.className = 'planpop'; d.textContent = text;
+  d.style.left = (p.x * k) + 'px'; d.style.top = (p.y * k - 20) + 'px'; box.appendChild(d); setTimeout(() => d.remove(), 950);
+}
+function pick(btn) {
+  if (!P || P.over) return;
+  const p = PLACES[P.cur], t = btn.dataset.t;
+  if (t === p.trap) {
+    const pts = P.missedHere.has(P.cur) ? 150 : 300;
+    P.score += pts; P.done.add(P.cur); btn.classList.add('used');
+    const g = $('plan').querySelector(`.spot[data-i="${P.cur}"]`);
+    g.classList.remove('cur'); g.classList.add('ok');
+    g.querySelector('.ic').innerHTML = ICON[t]; g.querySelector('.ic').setAttribute('opacity', '1'); g.querySelector('.lt').setAttribute('opacity', '0');
+    planPop(p.yell, P.cur); beep(660, .1); setTimeout(() => beep(880, .12), 90); buzz(25);
+    hudC2();
+    if (P.done.size === PLACES.length) return finishBoard();
+    const left = PLACES.map((_, i) => i).filter(i => !P.done.has(i));
+    setTimeout(() => P && !P.over && setSpot(left[Math.floor(Math.random() * left.length)]), 350);
+  } else {
+    P.hearts--; P.misses++; P.missedHere.add(P.cur);
+    btn.classList.remove('no'); void btn.offsetWidth; btn.classList.add('no');
+    planPop('✗ Nope!', P.cur); beep(160, .25, 'sawtooth', .07); buzz(120);
+    hudC2();
+    if (P.hearts <= 0) { P.over = true; clearInterval(P.iv); setTimeout(() => endC2(false), 600); }
+  }
+}
+function finishBoard() {
+  P.secs = Math.round((performance.now() - P.t0) / 1000); clearInterval(P.iv);
+  P.timeBonus = Math.max(0, 600 - 8 * Math.max(0, P.secs - 15));
+  if (!hasYard('NERO9')) { P.over = true; return setTimeout(() => endC2(true), 700); }
+  P.over = true;
+  const opts = shuffle([['Angels with Filthy Souls', true], ['Angels with Dirty Faces', false], ["It's a Wonderful Life", false]]);
+  $('plan').querySelectorAll('.spot').forEach(g => g.classList.remove('cur'));
+  $('clue').innerHTML = `<div class="where">🍕 Little Nero's bonus question</div><div class="what">To scare off the pizza boy ("Keep the change, ya filthy animal!"), Kevin plays a scene from which gangster movie?</div><div class="bonusq">${opts.map((o, i) => `<button data-k="${i}">${o[0]}</button>`).join('')}</div>`;
+  $('tray').innerHTML = '';
+  $('clue').querySelectorAll('.bonusq button').forEach(b => b.onclick = () => {
+    const right = opts[+b.dataset.k][1];
+    if (right) { P.score += 500; P.bonus = true; beep(990, .2); } else beep(200, .2);
+    b.style.borderColor = right ? '#2e7d32' : '#c41e2e';
+    toast(right ? '🍕 Correct! +500. The fake movie Kevin uses was made just for Home Alone.' : 'It was "Angels with Filthy Souls", a fake movie made just for Home Alone.');
+    setTimeout(() => endC2(true), 900);
+  });
+}
+function endC2(won) {
+  const secs = P.secs ?? Math.round((performance.now() - P.t0) / 1000);
+  let score = P.score + (won ? P.timeBonus || 0 : 0);
+  const s = !won ? 0 : (P.misses === 0 && secs <= C2.fast) ? 3 : P.misses <= 1 ? 2 : 1;
+  if (s > stars[1]) { stars[1] = s; store.set('bhh_stars', stars); }
+  const newBest = score > best[1]; if (newBest) { best[1] = score; store.set('bhh_best', best); }
+  const misses = P.misses;
+  showResult({ ch: 1, won, s, score, newBest,
+    title: won ? (s === 3 ? 'The Plan Is Perfect!' : 'Traps Are Set!') : 'Back to the Drawing Board',
+    detail: won ? `All 6 traps set in ${secs}s · ${misses} mistake${misses === 1 ? '' : 's'}${s < 3 ? `<br>${misses ? 'No mistakes' : `Finish under ${C2.fast}s`} for ★★★.` : ''}`
+                : 'Three wrong traps. Read each clue closely and try again.',
+    retry: startC2, shareText: `I set all of Kevin's traps (${score} points) in the Bay Hill Drive Heist! 🎄` });
+}
+
+
+/* ---------------- chapter 3: Hold Out Till 9:20 (8-bit survival) ---------------- */
+/* A side view of the house in chunky pixels. Run, use the stairs, hide, grab traps and drop them in the bandits' path.
+   Last from 9:00 to 9:20 PM (about 90 seconds) and the police arrive. */
+const NW = 256, NH = 224, SURVIVE = 90;
+const FLOORS = [78, 146, 212];                    // feet line of upstairs, main floor, basement
+const FLOOR_NAME = ['upstairs', 'downstairs', 'in the basement'];
+const STAIRS = [ { x: 26, a: 1, b: 0 }, { x: 230, a: 1, b: 0 }, { x: 64, a: 1, b: 2 }, { x: 192, a: 1, b: 2 } ];
+const HIDES = [ { x: 150, f: 1, n: 'the Christmas tree' }, { x: 128, f: 0, n: "Buzz's bed" }, { x: 128, f: 2, n: 'the furnace' } ];
+const ITEM_SPOTS = [ [0, 70], [0, 186], [1, 104], [1, 196], [2, 30], [2, 100], [2, 160], [2, 236], [0, 236], [1, 40] ];
+const ITEMS = [ { k: 'paint', n: 'Paint can', y: 'BONK!' }, { k: 'cars', n: 'Toy cars', y: 'WHOA!' }, { k: 'iron', n: 'Iron', y: 'CLANG!' },
+                { k: 'spider', n: 'Tarantula', y: 'AAAAH!' }, { k: 'nail', n: 'Nail', y: 'MY FOOT!' } ];
+let N = null;
+let D = null;   // (old chapter 3 state, kept so shared cleanup code still works)
+const BNAME = { harry: 'Harry', marv: 'Marv' };
+function introC3() {
+  $('iKick').textContent = 'CHAPTER 3 OF 3';
+  $('iTitle').textContent = 'Hold Out Till 9:20';
+  $('iBody').innerHTML = `
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">It's 9:00 PM. Harry's at the front door and Marv's coming through the basement. The police get here at <b>9:20</b>. Don't get caught before then!</p>
+    <ul class="rules" style="margin-top:12px">
+      <li><b>Tap anywhere in the house</b> and Kevin runs there, even upstairs or down. Or use <b>◀ ▶</b>.</li>
+      <li>The big <b>ACTION</b> button does whatever fits where Kevin is standing:</li>
+      <li>⬆⬇ take the <b>stairs</b> · 🎄 <b>hide</b> behind the tree, the bed or the furnace · 🪤 <b>drop a trap</b></li>
+      <li>Grab the glowing trap boxes. A bandit who steps on a trap is knocked silly for a few seconds.</li>
+      <li>You have 3 lives. Make it to 9:20 with all 3 for ★★★.</li>
+    </ul>`;
+  $('iGo').onclick = () => startC3();
+  show('sIntro');
+}
+function startC3() {
+  stopGame();
+  const cv = $('nes'); cv.width = NW; cv.height = NH;
+  N = { ctx: cv.getContext('2d'), t: 0, last: 0, raf: 0, iv: 0, over: false, started: false,
+        k: { x: 100, f: 1, dir: 1, climb: null, hidden: 0, hideCd: 0, inv: 0, safe: 0, run: 0 },
+        bandits: [ { who: 'harry', x: 262, f: 1, dir: -1, enter: 2.0, climb: null, stun: 0, wander: null, wt: 0, hits: 0 },
+                   { who: 'marv',  x: -6,  f: 2, dir: 1,  enter: 5.0, climb: null, stun: 0, wander: null, wt: 0, hits: 0 } ],
+        items: [], traps: [], pops: [], nextItem: 1.0, lives: 3, score: 0, hits: 0, held: { l: false, r: false }, cops: 0, msg: '' };
+  N.ctx.imageSmoothingEnabled = false;
+  show('sNes'); hudN(); drawN();
+  $('nMsg').textContent = 'Get ready…';
+  let n = 3; beep(440, .1);
+  const cd = $('nCount'); cd.textContent = n; cd.classList.add('on');
+  N.iv = setInterval(() => {
+    if (!N) return; n--;
+    if (n > 0) { cd.textContent = n; beep(440, .1); }
+    else { clearInterval(N.iv); cd.classList.remove('on'); beep(880, .18); N.started = true; $('nMsg').textContent = 'Kevin is the kid under the gold YOU arrow. Tap where you want him to run!'; N.last = performance.now(); N.raf = requestAnimationFrame(loopN); }
+  }, 700);
+}
+const clock = () => { const m = Math.min(20, Math.floor(N.t / SURVIVE * 20)); return `9:${String(m).padStart(2, '0')} PM`; };
+function hudN() {
+  $('nClock').textContent = clock();
+  $('nLives').textContent = '❤️'.repeat(N.lives) + '🤍'.repeat(3 - N.lives);
+  $('nInv').textContent = N.k.inv;
+  $('nScore').textContent = N.score;
+  const a = actionFor();
+  $('nAct').innerHTML = a ? a.label : 'ACTION';
+  $('nAct').disabled = !a;
+}
+function actionFor() {
+  if (!N || N.over || !N.started) return null;
+  const k = N.k;
+  if (k.climb) return null;
+  if (k.hidden > 0) return { t: 'unhide', label: '🙈 Come out' };
+  const st = STAIRS.find(s => Math.abs(s.x - k.x) < 9 && (s.a === k.f || s.b === k.f));
+  if (st) { const to = st.a === k.f ? st.b : st.a; return { t: 'stairs', st, to, label: to < k.f ? '⬆ UP THE STAIRS' : '⬇ DOWN THE STAIRS' }; }
+  const h = HIDES.find(h => h.f === k.f && Math.abs(h.x - k.x) < 12);
+  if (h && k.hideCd <= 0) return { t: 'hide', h, label: '🎄 HIDE' };
+  if (k.inv > 0) return { t: 'trap', label: `🪤 DROP A TRAP (${k.inv})` };
+  return null;
+}
+function doAction() {
+  const a = actionFor(); if (!a) return;
+  const k = N.k;
+  k.goal = null;
+  if (a.t === 'stairs') { k.climb = { from: k.f, to: a.to, t: 0, d: .45 }; beep(520, .06); beep(660, .06); }
+  else if (a.t === 'hide') { k.hidden = 3.5; k.x = a.h.x; beep(300, .08, 'triangle'); $('nMsg').textContent = `Kevin hides behind ${a.h.n}…`; }
+  else if (a.t === 'unhide') { k.hidden = 0; k.hideCd = 2.5; }
+  else if (a.t === 'trap') {
+    k.inv--; const it = ITEMS[Math.floor(Math.random() * ITEMS.length)];
+    N.traps.push({ x: k.x - k.dir * 6, f: k.f, it }); beep(240, .08, 'square', .05); $('nMsg').textContent = `${it.n} on the floor!`;
+  }
+  hudN();
+}
+/* ---------- the loop ---------- */
+function loopN(now) {
+  if (!N || N.over) return;
+  const dt = Math.min(.05, (now - N.last) / 1000); N.last = now;
+  if (N.cops > 0) { N.cops += dt; drawN(); if (N.cops > 3.2) return endC3N(true); N.raf = requestAnimationFrame(loopN); return; }
+  N.t += dt;
+  const p = Math.min(1, N.t / SURVIVE), k = N.k;
+  // Kevin
+  k.safe = Math.max(0, k.safe - dt); k.hideCd = Math.max(0, k.hideCd - dt);
+  if (k.hidden > 0) { k.hidden -= dt; if (k.hidden <= 0) { k.hidden = 0; k.hideCd = 2.5; $('nMsg').textContent = 'Kevin can\'t hide forever!'; } }
+  else if (k.climb) { k.climb.t += dt; if (k.climb.t >= k.climb.d) { k.f = k.climb.to; k.climb = null; } }
+  else {
+    let mv = (N.held.r ? 1 : 0) - (N.held.l ? 1 : 0);
+    if (mv) k.goal = null;
+    else if (k.goal) {
+      let gx = k.goal.x;
+      if (k.goal.f !== k.f) {                                   // walk to the right staircase, then climb
+        const step = k.goal.f < k.f ? k.f - 1 : k.f + 1;
+        const st = STAIRS.filter(s => (s.a === k.f && s.b === step) || (s.b === k.f && s.a === step)).sort((u, v) => Math.abs(u.x - k.x) - Math.abs(v.x - k.x))[0];
+        gx = st.x;
+        if (Math.abs(k.x - st.x) < 2) { k.x = st.x; k.climb = { from: k.f, to: step, t: 0, d: .45 }; beep(520, .05); gx = null; }
+      }
+      if (gx !== null) {
+        const dx = gx - k.x;
+        if (Math.abs(dx) < 1.5 && k.goal.f === k.f) k.goal = null; else mv = Math.sign(dx);
+        if (mv && Math.abs(dx) < 64 * dt) { k.x = gx; k.dir = mv; mv = 0; }
+      }
+    }
+    if (mv) { k.dir = mv; k.x = Math.max(8, Math.min(248, k.x + mv * 64 * dt)); k.run += dt; }
+  }
+  // items
+  if (N.t >= N.nextItem && N.items.length < 2) {
+    const free = ITEM_SPOTS.filter(([f, x]) => !N.items.some(i => i.f === f && i.x === x) && !(f === k.f && Math.abs(x - k.x) < 30));
+    const [f, x] = free[Math.floor(Math.random() * free.length)]; N.items.push({ f, x, t: 0 }); N.nextItem = N.t + 4 + Math.random() * 3;
+  }
+  N.items.forEach(i => i.t += dt);
+  N.items = N.items.filter(i => {
+    if (!k.climb && k.hidden <= 0 && i.f === k.f && Math.abs(i.x - k.x) < 9 && k.inv < 3) { k.inv++; N.score += 25; beep(880, .06); beep(1175, .08); $('nMsg').textContent = 'Got a trap! Drop it in their path.'; return false; }
+    return true;
+  });
+  // bandits
+  const speed = 30 + 24 * p;
+  N.bandits.forEach(b => {
+    if (N.t < b.enter) return;
+    if (!b.in) { b.in = true; b.x = b.who === 'harry' ? 244 : 12; $('nMsg').textContent = b.who === 'harry' ? 'Harry just broke in the front door!' : 'Marv is coming up from the basement!'; beep(220, .2, 'sawtooth', .06); }
+    if (b.stun > 0) { b.stun -= dt; return; }
+    if (b.climb) { b.climb.t += dt; if (b.climb.t >= b.climb.d) { b.f = b.climb.to; b.climb = null; } return; }
+    // where to go: Kevin if we can see him, otherwise wander
+    let tf, tx;
+    if (k.hidden > 0 || k.climb && k.climb.t < .1) {
+      b.wt -= dt; if (!b.wander || b.wt <= 0) { b.wander = { f: Math.floor(Math.random() * 3), x: 20 + Math.random() * 216 }; b.wt = 3; }
+      tf = b.wander.f; tx = b.wander.x;
+    } else { tf = k.climb ? k.climb.to : k.f; tx = k.x; b.wander = null; }
+    let gx = tx;
+    if (tf !== b.f) {
+      const step = tf < b.f ? b.f - 1 : b.f + 1;
+      const opts = STAIRS.filter(s => (s.a === b.f && s.b === step) || (s.b === b.f && s.a === step));
+      const st = opts.sort((u, v) => Math.abs(u.x - b.x) - Math.abs(v.x - b.x))[0];
+      gx = st.x;
+      if (Math.abs(b.x - st.x) < 2) { b.climb = { from: b.f, to: step, t: 0, d: .7 }; return; }
+    }
+    const dx = gx - b.x; if (Math.abs(dx) > 1) { b.dir = Math.sign(dx); b.x += b.dir * Math.min(Math.abs(dx), speed * (b.who === 'marv' ? 1.06 : 1) * dt); }
+    // traps on the floor
+    const tr = N.traps.find(t => t.f === b.f && Math.abs(t.x - b.x) < 6);
+    if (tr) {
+      N.traps = N.traps.filter(t => t !== tr); b.stun = 3.8; b.hits++; N.hits++; N.score += 150;
+      N.pops.push({ x: b.x, y: FLOORS[b.f] - 34, text: tr.it.y, t: 0 }); beep(330, .12, 'sawtooth', .06); setTimeout(() => beep(660, .1), 90); buzz(35);
+      $('nMsg').textContent = `${BNAME[b.who]} hit the ${tr.it.n.toLowerCase()}! ${tr.it.y}`;
+    }
+    // caught?
+    if (!k.climb && k.hidden <= 0 && k.safe <= 0 && b.f === k.f && Math.abs(b.x - k.x) < 9) caughtN(b);
+  });
+  N.pops.forEach(q => q.t += dt); N.pops = N.pops.filter(q => q.t < 1);
+  if (N.t >= SURVIVE) { N.cops = .01; $('nMsg').textContent = '9:20 PM. Here come the police! 🚓'; for (let i = 0; i < 6; i++) setTimeout(() => beep(i % 2 ? 880 : 660, .18, 'square', .05), i * 220); }
+  hudN(); drawN();
+  if (!N.over) N.raf = requestAnimationFrame(loopN);
+}
+function caughtN(b) {
+  N.lives--; buzz(160); beep(150, .35, 'sawtooth', .08);
+  N.pops.push({ x: N.k.x, y: FLOORS[N.k.f] - 36, text: 'GOTCHA!', t: 0, bad: true });
+  $('nMsg').textContent = N.lives > 0 ? `${BNAME[b.who]} caught Kevin! He wriggles free…` : `${BNAME[b.who]} caught Kevin!`;
+  if (N.lives <= 0) { N.over = true; hudN(); drawN(); return setTimeout(() => endC3N(false), 900); }
+  // Kevin escapes upstairs, both bandits shake it off for a moment
+  N.k.safe = 2; N.k.goal = null; N.k.f = b.f === 0 ? 2 : 0; N.k.x = 128; N.k.climb = null; N.k.hidden = 0;
+  N.bandits.forEach(o => { o.stun = Math.max(o.stun, 1.2); });
+}
+/* ---------- drawing (8-bit) ---------- */
+// our own little pixel kid: red sweater, blue jeans, white outline so he pops on every wall
+const KID = [
+  '....OOOOO....', '...OHHHHHO...', '..OHHHHHHHO..', '..OHSSSSSHO..', '..OSSKSKSSO..', '..OSSSSSSSO..', '...OSSMSSO...', '....OOSOO....',
+  '..OORRRRROO..', '.ORRRRWRRRRO.', '.ORSRRWRRSRO.', '.OSORRWRROSO.', '..O.RRRRR.O..', '...ORRRRRO...', '...OBBBBBO...', '...OBBOBBO...',
+  '...OBBOBBO...', '...OBBOBBO...', '...OBO.OBO...', '..OKKO.OKKO..' ];
+const KID2 = KID.slice(0, 15).concat([ '...OBBOBBO...', '..OBBO.OBBO..', '..OBO...OBO.', '.OKKO...OKKO.', '.............' ]);
+const KCOL = { O: '#ffffff', H: '#6b3a1a', S: '#f2c9a0', K: '#1a1a1a', M: '#c0505a', R: '#e01c2c', W: '#ffd34d', B: '#2f5fd0' };
+function drawKid(x, fy, dir, frame, alpha) {
+  const g = frame ? KID2 : KID, h = g.length, w = g[0].length, c = N.ctx;
+  c.save(); c.globalAlpha = alpha;
+  for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) {
+    const ch = g[r][dir < 0 ? w - 1 - q : q]; if (ch === '.') continue;
+    c.fillStyle = KCOL[ch]; c.fillRect(Math.round(x - w / 2 + q), Math.round(fy - h + r), 1, 1);
+  }
+  c.restore();
+}
+// our own pixel burglars (original designs): tall one in an orange coat and beanie, short one in a purple coat and flat cap
+const HARRY = [
+  '....OOOOO....', '...OCCCCCO...', '..OCCCCCCCO..', '..OSSSSSSSO..', '..OSKSSSKSO..', '..OSSSSSSSO..', '..OSSDDDSSO..', '...OSSSSSO...', '....OOSOO....',
+  '..OOAAAAAOO..', '.OAAAAAAAAAO.', '.OAAAYAAAAAO.', '.OSOAYAAAOSO.', '.OSOAAAAAOSO.', '..O.AAAAA.O..', '...OAAAAAO...', '...OGGGGGO...', '...OGGOGGO...',
+  '...OGGOGGO...', '...OGGOGGO...', '...OGO.OGO...', '..OKKO.OKKO..' ];
+const MARV = [
+  '...OOOOOOO...', '..OPPPPPPPPO.', '...OHHHHHO...', '..OSSSSSSSO..', '..OSKSSSKSO..', '..OSSSSSSSO..', '..OSSMMSSSO..', '...OOSSSOO...',
+  '..OOVVVVVOO..', '.OVVVVVVVVVO.', '.OVVVVYVVVVO.', '.OSOVVYVVOSO.', '..O.VVVVV.O..', '...OVVVVVO...', '...OGGGGGO...', '...OGGOGGO...',
+  '...OGGOGGO...', '...OGO.OGO...', '..OKKO.OKKO..' ];
+const BCOL = { O: '#120a10', C: '#2b2b33', S: '#f0c49a', K: '#1a1a1a', D: '#7a3b2a', A: '#e07a1c', Y: '#ffd34d', G: '#3a3a48',
+               P: '#4a4a52', H: '#3a2a1a', M: '#a04040', V: '#8a4ad0' };
+function walkFrame(g, f) { if (!f) return g; const n = g.length; return g.slice(0, n - 3).concat(['..OGGO.OGGO..', '..OGO...OGO..', '.OKKO...OKKO.']); }
+function drawBandit(b, x, fy, frame) {
+  const base = b.who === 'harry' ? HARRY : MARV, g = b.stun > 0 ? base : walkFrame(base, frame), h = g.length, w = g[0].length, c = N.ctx;
+  c.save();
+  if (b.stun > 0) { c.translate(Math.round(x), fy); c.rotate(b.dir * .35); c.translate(-Math.round(x), -fy); }
+  for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) {
+    const ch = g[r][b.dir < 0 ? w - 1 - q : q]; if (ch === '.') continue;
+    c.fillStyle = BCOL[ch]; c.fillRect(Math.round(x - w / 2 + q), Math.round(fy - h + r), 1, 1);
+  }
+  c.restore();
+  c.font = 'bold 7px monospace'; c.textAlign = 'center';
+  const name = b.who === 'harry' ? 'HARRY' : 'MARV', col = b.who === 'harry' ? '#ffa040' : '#c08aff';
+  c.fillStyle = '#000'; c.fillText(name, x + 1, fy - h - 2); c.fillStyle = col; c.fillText(name, x, fy - h - 3);
+}
+function youMarker(x, y) {
+  const bob = Math.round(Math.sin(N.t * 6) * 2), c = N.ctx;
+  c.font = 'bold 8px monospace'; c.textAlign = 'center';
+  c.fillStyle = '#000'; c.fillText('YOU', x + 1, y - 9 + bob); c.fillStyle = '#ffd34d'; c.fillText('YOU', x, y - 10 + bob);
+  px(x - 3, y - 7 + bob, 7, 1, '#ffd34d'); px(x - 2, y - 6 + bob, 5, 1, '#ffd34d'); px(x - 1, y - 5 + bob, 3, 1, '#ffd34d'); px(x, y - 4 + bob, 1, 1, '#ffd34d');
+}
+function px(x, y, w, h, c) { N.ctx.fillStyle = c; N.ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); }
+function drawN() {
+  const c = N.ctx;
+  // sky + roof
+  px(0, 0, NW, NH, '#0b1030');
+  for (let i = 0; i < 40; i++) px((i * 53) % NW, (i * 29) % 30, 1, 1, i % 3 ? '#8fa8ff' : '#fff');
+  c.fillStyle = '#3a2430'; c.beginPath(); c.moveTo(0, 36); c.lineTo(128, 6); c.lineTo(256, 36); c.fill();
+  px(176, 10, 12, 16, '#5a2e22');                                                   // chimney
+  const rooms = [['#2f6b4a', '#3d8a5f'], ['#8a2f2f', '#a63a3a'], ['#4a4a55', '#5a5a66']];   // green upstairs, red downstairs, grey basement
+  FLOORS.forEach((fy, f) => {
+    const top = f === 0 ? 36 : FLOORS[f - 1] + 4;
+    px(4, top, 248, fy - top, rooms[f][0]);
+    for (let x = 4; x < 252; x += 8) for (let y = top + (x / 8 % 2 ? 4 : 0); y < fy - 2; y += 8) px(x + 3, y + 2, 1, 1, rooms[f][1]);   // wallpaper dots
+    if (f < 2) [40, 96, 160, 214].forEach(wx => { px(wx, top + 10, 18, 20, '#f6d77a'); px(wx + 8, top + 10, 2, 20, '#6b4a2a'); px(wx, top + 19, 18, 2, '#6b4a2a'); px(wx + 4, top + 22, 10, 6, '#2e7d32'); px(wx + 7, top + 24, 4, 3, '#c41e2e'); });
+    px(4, fy, 248, 4, '#6b4423'); px(4, fy + 3, 248, 1, '#3d2614');                // floor
+  });
+  px(0, 36, 4, NH, '#3d2614'); px(252, 36, 4, NH, '#3d2614');
+  px(250, FLOORS[1] - 30, 6, 30, '#4a1c14'); px(0, FLOORS[2] - 28, 6, 28, '#2a2a30');   // front door, basement door
+  // stairs
+  STAIRS.forEach(s => {
+    const y0 = FLOORS[Math.min(s.a, s.b)], y1 = FLOORS[Math.max(s.a, s.b)], steps = 8;
+    for (let i = 0; i < steps; i++) px(s.x - 7 + (i % 2) * 2, y0 + 4 + i * (y1 - y0 - 4) / steps, 14, 3, '#c49a5a');
+    px(s.x - 8, y0 + 2, 1, y1 - y0, '#8a6a3a'); px(s.x + 7, y0 + 2, 1, y1 - y0, '#8a6a3a');
+  });
+  // hiding spots
+  const tree = HIDES[0]; const ty = FLOORS[1];
+  for (let i = 0; i < 6; i++) px(tree.x - 3 - i * 2, ty - 34 + i * 5, 6 + i * 4, 6, '#1f7a3a');
+  px(tree.x - 2, ty - 6, 4, 6, '#5a3a1a'); px(tree.x - 1, ty - 38, 3, 3, '#ffd34d');
+  for (let i = 0; i < 6; i++) px(tree.x - 8 + (i * 7) % 16, ty - 28 + i * 4, 2, 2, ['#ff4040', '#40a0ff', '#ffd34d'][i % 3]);
+  const bed = HIDES[1]; px(bed.x - 14, FLOORS[0] - 10, 28, 8, '#3a6ad0'); px(bed.x - 14, FLOORS[0] - 16, 6, 14, '#6b4423'); px(bed.x - 8, FLOORS[0] - 13, 8, 4, '#eee');
+  const fur = HIDES[2]; px(fur.x - 10, FLOORS[2] - 30, 20, 30, '#6a6a72'); px(fur.x - 6, FLOORS[2] - 16, 12, 8, (Math.floor(N.t * 6) % 2) ? '#ff7a1a' : '#ffb340');
+  // items (glowing boxes) and traps on the floor
+  N.items.forEach(i => { const gy = FLOORS[i.f], g = Math.floor(i.t * 4) % 2; px(i.x - 4, gy - 9 - g, 8, 8, g ? '#ffd34d' : '#ffe9a0'); px(i.x - 3, gy - 8 - g, 6, 6, '#c41e2e'); px(i.x - 1, gy - 7 - g, 2, 4, '#fff'); });
+  N.traps.forEach(t => { const gy = FLOORS[t.f]; px(t.x - 4, gy - 3, 8, 3, '#d0d6e0'); px(t.x - 3, gy - 4, 2, 1, '#ff4040'); px(t.x + 1, gy - 4, 2, 1, '#40a0ff'); });
+  // characters
+  const yOf = (o) => o.climb ? FLOORS[o.climb.from] + (FLOORS[o.climb.to] - FLOORS[o.climb.from]) * Math.min(1, o.climb.t / o.climb.d) : FLOORS[o.f];
+  N.bandits.forEach(b => {
+    if (N.t < b.enter) return;
+    const fy = yOf(b);
+    drawBandit(b, b.x, fy, b.stun > 0 || b.climb ? 0 : Math.floor(N.t * 8) % 2);
+    if (b.stun > 0) for (let i = 0; i < 3; i++) { const a = N.t * 5 + i * 2.1; px(b.x + Math.cos(a) * 8 - 1, fy - 28 + Math.sin(a) * 2, 3, 3, '#ffd34d'); }
+    if (N.cops > 0) { px(b.x - 6, fy - 30, 12, 3, '#9aa6b8'); }
+  });
+  const k = N.k, kfy = yOf(k);
+  if (k.hidden <= 0) {
+    drawKid(k.x, kfy, k.dir, k.climb ? 0 : Math.floor(k.run * 8) % 2, k.safe > 0 && Math.floor(N.t * 10) % 2 ? .35 : 1);
+    youMarker(k.x, kfy - 20);
+  } else {
+    // hiding: eyes peek out, a gold glow shows where he is, and a countdown bar
+    c.globalAlpha = .35 + .2 * Math.sin(N.t * 8); px(k.x - 10, kfy - 30, 20, 30, '#ffd34d'); c.globalAlpha = 1;
+    px(k.x - 4, kfy - 22, 3, 3, '#fff'); px(k.x + 1, kfy - 22, 3, 3, '#fff'); px(k.x - 3, kfy - 21, 1, 1, '#000'); px(k.x + 2, kfy - 21, 1, 1, '#000');
+    px(k.x - 10, kfy - 36, 20, 3, '#000'); px(k.x - 10, kfy - 36, 20 * k.hidden / 3.5, 3, '#ffd34d');
+    youMarker(k.x, kfy - 38);
+  }
+  if (N.tapMark && N.k.goal) { const m = N.tapMark; px(m.x - 3, FLOORS[m.f] - 1, 6, 2, '#ffd34d'); px(m.x - 1, FLOORS[m.f] - 5, 2, 3, '#ffd34d'); }
+  // pops
+  c.font = 'bold 9px monospace'; c.textAlign = 'center';
+  N.pops.forEach(q => { c.fillStyle = '#000'; c.fillText(q.text, q.x + 1, q.y - q.t * 12 + 1); c.fillStyle = q.bad ? '#ff8080' : '#ffd34d'; c.fillText(q.text, q.x, q.y - q.t * 12); });
+  // police lights
+  if (N.cops > 0) { const on = Math.floor(N.cops * 6) % 2; c.globalAlpha = .28; px(0, 0, NW / 2, NH, on ? '#ff2030' : '#2040ff'); px(NW / 2, 0, NW / 2, NH, on ? '#2040ff' : '#ff2030'); c.globalAlpha = 1;
+    c.fillStyle = '#000'; c.font = 'bold 12px monospace'; c.fillText('POLICE! FREEZE!', NW / 2 + 1, 25); c.fillStyle = '#fff'; c.fillText('POLICE! FREEZE!', NW / 2, 24); }
+}
+function endC3N(won) {
+  if (!N) return;
+  N.over = true; cancelAnimationFrame(N.raf); clearInterval(N.iv);
+  const s = won ? Math.max(1, N.lives) : 0;
+  if (s > stars[2]) { stars[2] = s; store.set('bhh_stars', stars); }
+  const score = N.score + (won ? N.lives * 500 + 1000 : 0);
+  const newBest = score > best[2]; if (newBest) { best[2] = score; store.set('bhh_best', best); }
+  const done = won && allClear(), total = best.slice(0, 3).reduce((a, b) => a + b, 0);
+  setTimeout(() => showResult({ ch: 2, won, s, score, newBest,
+    badge: done ? badgeHTML() : '',
+    title: won ? (done ? 'You Defended Bay Hill!' : 'Kevin Held Out!') : 'They Got Kevin!',
+    detail: won ? `Made it to 9:20 · ${N.hits} trap hit${N.hits === 1 ? '' : 's'}${done ? `<br>All 3 chapters cleared · best total ${total.toLocaleString()}` : (allClear() ? '' : '<br>Clear every chapter to earn the Wet Bandits Defeated badge.')}${s < 3 ? '<br>Keep all 3 lives for ★★★.' : ''}`
+                : `Caught at ${clock()}. Drop traps behind you and hide when they get close.`,
+    retry: startC3, shareText: won ? `I held off the Wet Bandits until 9:20 (${score} points) in the Bay Hill Drive Heist! 🎄` : `The Wet Bandits caught me at ${clock()} in the Bay Hill Drive Heist! 🎄` }), 400);
+}
+/* ---------- controls ---------- */
+['nLeft', 'nRight'].forEach(id => {
+  const el = $(id), key = id === 'nLeft' ? 'l' : 'r';
+  let t0 = 0;
+  const on = e => { e.preventDefault(); if (!N) return; N.held[key] = true; t0 = performance.now(); el.classList.add('down'); };
+  const off = e => { e.preventDefault(); if (!N || !N.held[key]) return; N.held[key] = false; el.classList.remove('down');
+    if (performance.now() - t0 < 250 && N.started && !N.over) { const k = N.k, d = key === 'l' ? -1 : 1; k.goal = { f: k.f, x: Math.max(8, Math.min(248, k.x + d * 40)) }; k.dir = d; } };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointerleave', off); el.addEventListener('pointercancel', off);
+  el.addEventListener('contextmenu', e => e.preventDefault());
+});
+$('nes').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (!N || N.over || !N.started) return;
+  const r = $('nes').getBoundingClientRect(), x = (e.clientX - r.left) * NW / r.width, y = (e.clientY - r.top) * NH / r.height;
+  const f = y < FLOORS[0] + 4 ? 0 : y < FLOORS[1] + 4 ? 1 : 2;
+  if (N.k.hidden > 0) { N.k.hidden = 0; N.k.hideCd = 2.5; }
+  N.k.goal = { f, x: Math.max(8, Math.min(248, x)) };
+  N.tapMark = { x: N.k.goal.x, f, t: 0 };
+});
+$('nAct').addEventListener('pointerdown', e => { e.preventDefault(); if (N && !N.over && N.started) doAction(); });
+document.addEventListener('keydown', e => {
+  if (!N || N.over || !$('sNes').classList.contains('on')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'a') { N.held.l = true; e.preventDefault(); }
+  if (e.key === 'ArrowRight' || e.key === 'd') { N.held.r = true; e.preventDefault(); }
+  if ((e.key === ' ' || e.key === 'ArrowUp' || e.key === 'ArrowDown' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); if (N.started) doAction(); }
+});
+document.addEventListener('keyup', e => {
+  if (!N) return;
+  if (e.key === 'ArrowLeft' || e.key === 'a') N.held.l = false;
+  if (e.key === 'ArrowRight' || e.key === 'd') N.held.r = false;
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && N && !N.over && N.started) endC3N(false); });
+
+
+/* ---------------- chapter 4: Marley Saves the Day ---------------- */
+/* Harry and Marv sneak out from behind our yard props and run for the Wet Bandits van. Tap them: Marley's shovel. */
+const C4M = { goal: 12, time: 45, hearts: 3 };
+const YARD_IMG = { w: 1600, h: 863 };
+// where they pop out (photo coordinates on assets/house.jpg) and where the getaway van waits
+const HIDE = [
+  { n: 'the big tree',   x: 1010, y: 812 },
+  { n: 'the big tree',   x: 770,  y: 830 },
+  { n: 'the front door', x: 1092, y: 700 },
+  { n: 'the red car',    x: 1215, y: 815 },
+  { n: 'the bushes',     x: 640,  y: 820 }
+];
+const VAN = { x: 300, y: 822 };
+let MZ = null;
+
+function introC4M() {
+  $('iKick').textContent = 'CHAPTER 4 OF 4';
+  $('iTitle').textContent = 'Marley Saves the Day';
+  $('iBody').innerHTML = `
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">The Wet Bandits are making a run for their van, right through <b>our front yard</b>. Good thing Old Man Marley is here, and he brought his shovel.</p>
+    <ul class="rules" style="margin-top:12px">
+      <li>Harry and Marv sneak out from behind the tree, the car and the front door.</li>
+      <li><b>Tap a bandit</b> and Marley's shovel comes down. CLANG!</li>
+      <li>Stop ${C4M.goal} before they reach the van. If 3 get away, they escape.</li>
+      <li>Finish all 4 chapters to earn the <b>Wet Bandits Defeated</b> badge.</li>
+    </ul>`;
+  $('iGo').onclick = () => startC4M();
+  show('sIntro');
+}
+function layoutM() {
+  const st = $('mStage'), W = st.clientWidth, H = st.clientHeight;
+  const s = H / YARD_IMG.h, vis = W / s;
+  const X0 = Math.max(0, Math.min(YARD_IMG.w - vis, 150));          // keep the van at the left edge
+  const img = $('mBg'); img.style.height = H + 'px'; img.style.width = (YARD_IMG.w * s) + 'px'; img.style.left = (-X0 * s) + 'px';
+  return { s, X0, W, H, vis };
+}
+const toScr = (L, x, y) => [(x - L.X0) * L.s, y * L.s];
+function startC4M() {
+  stopGame();
+  show('sMarley');
+  MZ = { L: null, t: 0, last: 0, stopped: 0, escaped: 0, hearts: C4M.hearts, score: 0, combo: 0, lastHit: -9, live: [], next: 1.0, raf: 0, iv: 0, over: false };
+  requestAnimationFrame(() => {
+    MZ.L = layoutM(); hudM();
+    $('mMsg').textContent = 'Get ready…';
+    let n = 3; const cd = document.createElement('div'); cd.className = 'count'; cd.textContent = n; $('mStage').appendChild(cd); beep(440, .1);
+    MZ.iv = setInterval(() => {
+      if (!MZ) return; n--;
+      if (n > 0) { cd.textContent = n; beep(440, .1); }
+      else { clearInterval(MZ.iv); cd.remove(); beep(880, .18); $('mMsg').textContent = 'Tap the bandits before they reach the van!'; MZ.last = performance.now(); MZ.raf = requestAnimationFrame(loopM); }
+    }, 700);
+  });
+}
+function hudM() {
+  $('mStop').textContent = MZ.stopped; $('mGoal').textContent = C4M.goal; $('mScore').textContent = MZ.score;
+  $('mHearts').textContent = '❤️'.repeat(MZ.hearts) + '🤍'.repeat(C4M.hearts - MZ.hearts);
+  $('mTime').style.transform = `scaleX(${Math.max(0, 1 - MZ.t / C4M.time)})`;
+}
+function spawnM(p) {
+  const L = MZ.L, okHide = HIDE.filter(h => h.x > L.X0 + 120 && h.x < L.X0 + L.vis - 30 && !MZ.live.some(b => b.hide === h && b.t < 1));
+  if (!okHide.length || MZ.live.length >= 2 + Math.round(p)) return;
+  const h = okHide[Math.floor(Math.random() * okHide.length)];
+  const who = Math.random() < .5 ? 'harry' : 'marv';
+  const el = document.createElement('div'); el.className = 'mband peek';
+  el.innerHTML = `<img src="assets/sil_${who}.png" alt="${BNAME[who]}">`;
+  $('mStage').appendChild(el);
+  const b = { who, el, hide: h, t: 0, x: h.x, y: h.y, dur: (3.4 - 1.5 * p) * (0.9 + Math.random() * 0.25), peek: 0.45, done: false };
+  b.ty = VAN.y + (Math.random() * 24 - 12);
+  el.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); whack(b); });
+  MZ.live.push(b); placeM(b);
+}
+function placeM(b) {
+  const L = MZ.L, [sx, sy] = toScr(L, b.x, b.y), h = 0.21 * YARD_IMG.h * L.s;
+  b.el.style.height = h + 'px'; b.el.style.width = (h * .62) + 'px';
+  b.el.style.left = (sx - h * .31) + 'px'; b.el.style.top = (sy - h) + 'px';
+}
+function loopM(now) {
+  if (!MZ || MZ.over) return;
+  const dt = Math.min(.1, (now - MZ.last) / 1000); MZ.last = now; MZ.t += dt;
+  const p = Math.min(1, MZ.t / C4M.time);
+  if (MZ.t >= MZ.next) { spawnM(p); MZ.next = MZ.t + (1.35 - .65 * p) * (0.8 + Math.random() * .4); }
+  MZ.live.slice().forEach(b => {
+    if (b.done) return;
+    b.t += dt;
+    if (b.t < b.peek) return;                                 // peeking out from behind the prop
+    b.el.classList.remove('peek');
+    const k = Math.min(1, (b.t - b.peek) / b.dur);
+    // run down to the lawn, then along it to the van
+    b.x = b.hide.x + (VAN.x - b.hide.x) * k;
+    b.y = b.hide.y + (b.ty - b.hide.y) * Math.min(1, k * 3);
+    b.el.classList.toggle('flip', VAN.x < b.hide.x);
+    placeM(b);
+    if (k >= 1) escapeM(b);
+  });
+  hudM();
+  if (MZ.over) return;
+  if (MZ.t >= C4M.time) return endC4M(MZ.stopped >= Math.ceil(C4M.goal * .75));
+  MZ.raf = requestAnimationFrame(loopM);
+}
+function popM(x, y, text, bad) {
+  const d = document.createElement('div'); d.className = 'lanepop' + (bad ? ' bad' : ''); d.textContent = text;
+  d.style.left = x + 'px'; d.style.top = (y - 30) + 'px'; d.style.transform = 'translateX(-50%)'; $('mStage').appendChild(d); setTimeout(() => d.remove(), 820);
+}
+function whack(b) {
+  if (!MZ || MZ.over || b.done) return;
+  b.done = true; MZ.live = MZ.live.filter(x => x !== b);
+  MZ.combo = (MZ.t - MZ.lastHit < 2) ? Math.min(MZ.combo + 1, 5) : 1; MZ.lastHit = MZ.t;
+  const pts = 100 * Math.min(MZ.combo, 3) + (b.t < b.peek + .5 ? 50 : 0);
+  MZ.score += pts; MZ.stopped++;
+  const L = MZ.L, [sx, sy] = toScr(L, b.x, b.y), h = 0.21 * YARD_IMG.h * L.s;
+  // Marley swoops in with the shovel
+  const m = document.createElement('div'); m.className = 'marley';
+  m.style.left = (sx - h * .2) + 'px'; m.style.top = (sy - h * 1.15) + 'px'; m.style.width = m.style.height = (h * .8) + 'px';
+  m.innerHTML = '<svg viewBox="0 0 60 60" class="shovel"><path d="M10 50 L40 20" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/><path d="M36 12 l14 -6 l6 14 l-12 10 z" fill="#c9ced6" stroke="#5c6570" stroke-width="2"/></svg>';
+  $('mStage').appendChild(m); setTimeout(() => m.remove(), 650);
+  b.el.querySelector('img').src = `assets/sil_${b.who}2.png`; b.el.classList.add('down'); setTimeout(() => b.el.remove(), 700);
+  popM(sx, sy - h, MZ.combo >= 3 ? `CLANG! ×${Math.min(MZ.combo, 3)}` : 'CLANG!');
+  beep(1400, .05, 'square', .07); setTimeout(() => beep(700, .18, 'triangle', .08), 40); buzz(30);
+  $('mMsg').textContent = `Marley got ${BNAME[b.who]}! ${MZ.stopped}/${C4M.goal}`;
+  hudM();
+  if (MZ.stopped >= C4M.goal) { MZ.over = true; setTimeout(() => endC4M(true), 600); }
+}
+function escapeM(b) {
+  if (b.done) return;
+  b.done = true; MZ.live = MZ.live.filter(x => x !== b); b.el.remove();
+  MZ.escaped++; MZ.hearts--; MZ.combo = 0;
+  const [sx, sy] = toScr(MZ.L, VAN.x, VAN.y);
+  popM(sx + 30, sy - 60, 'GOT AWAY!', true); beep(150, .3, 'sawtooth', .07); buzz(150);
+  const van = $('mVan'); van.classList.remove('shake'); void van.offsetWidth; van.classList.add('shake');
+  $('mMsg').textContent = MZ.hearts > 0 ? `${BNAME[b.who]} made it to the van!` : '';
+  if (MZ.hearts <= 0) { MZ.over = true; hudM(); setTimeout(() => endC4M(false), 500); }
+}
+function endC4M(won) {
+  if (!MZ) return;
+  MZ.over = true; cancelAnimationFrame(MZ.raf); clearInterval(MZ.iv);
+  MZ.live.forEach(b => b.el.remove()); MZ.live = [];
+  const s = !won ? 0 : Math.max(1, Math.min(3, MZ.hearts));
+  const score = MZ.score + (won ? MZ.hearts * 250 : 0);
+  if (s > stars[3]) { stars[3] = s; store.set('bhh_stars', stars); }
+  const newBest = score > best[3]; if (newBest) { best[3] = score; store.set('bhh_best', best); }
+  const done = allClear(), total = best.slice(0, 4).reduce((a, b) => a + b, 0);
+  showResult({ ch: 3, won, s, score, newBest,
+    badge: won && done ? badgeHTML() : '',
+    title: won ? (done ? 'You Defended Bay Hill!' : 'Marley Saves the Day!') : 'The Bandits Got Away!',
+    detail: won ? (done ? `All 4 chapters cleared · best total ${total.toLocaleString()}<br>Show this badge at our house!` : `${MZ.stopped} bandits stopped. Clear every chapter to earn the Wet Bandits Defeated badge.${s < 3 ? '<br>Don\'t let any reach the van for ★★★.' : ''}`)
+                : `${MZ.stopped} bandits stopped. Tap them as soon as they peek out.`,
+    retry: startC4M, shareText: done ? 'I defeated the Wet Bandits in the Bay Hill Drive Heist! 🏆🎄' : `Old Man Marley and I stopped ${MZ.stopped} Wet Bandits (${score} points) in the Bay Hill Drive Heist! 🎄` });
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && MZ && !MZ.over && MZ.raf) endC4M(false); });
+window.addEventListener('resize', () => { if (MZ && !MZ.over && MZ.L) { MZ.L = layoutM(); MZ.live.forEach(placeM); } });
+
+
+/* ---------------- chapter 4: Paint Can Swing ---------------- */
+const C4 = { bandits: 10, hearts: 3, quarter: 0.5, win: 0.07, perfect: 0.03, impact: 0.8 };
+let K = null;
+const IMGS = {};
+['sil_harry', 'sil_harry2', 'sil_marv', 'sil_marv2'].forEach(n => { const i = new Image(); i.src = `assets/${n}.png`; IMGS[n] = i; });
+
+function introC4() {
+  const gold = hasYard('PAINT3');
+  $('iKick').textContent = 'CHAPTER 4 OF 5';
+  $('iTitle').textContent = 'Paint Can Swing';
+  $('iBody').innerHTML = `
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">Harry and Marv are climbing the basement stairs. Kevin has a paint can on a rope at the top. Let it swing so it meets them right at the top step.</p>
+    <ul class="rules" style="margin-top:12px">
+      <li>Tap <b>LET IT SWING!</b> (or anywhere on the stairs). The can takes about half a second to swing down, so release <b>early</b>.</li>
+      <li>Hit them in the gold zone. Dead center is <b>PERFECT</b>.</li>
+      <li>Miss and the can has to swing back before you can try again. If a bandit reaches the top, you lose a ❤️.</li>
+      <li>Stop all ${C4.bandits} bandits. Keep 3 hearts for ★★★. They get faster, and some stop to catch their breath…</li>
+    </ul>
+    <div class="bonus ${gold ? '' : 'locked'}">${gold
+      ? '📍 <b>Yard bonus unlocked:</b> the <b>Golden Paint Can</b>. Every hit scores double!'
+      : '🔒 <b>Yard bonus:</b> find the QR sign by the <b>paint cans</b> in our yard for the Golden Paint Can (double points).'}</div>`;
+  $('iGo').onclick = () => startC4();
+  show('sIntro');
+}
+
+function sizeC4() {
+  const cv = $('cv4'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+  K.W = cv.width; K.H = cv.height;
+  const W = K.W, H = K.H;
+  K.stA = { x: W * 0.06, y: H * 0.97 }; K.stB = { x: W * 0.80, y: H * 0.40 };   // bottom → top of stairs
+  const ip = stairPt(C4.impact);
+  K.headUp = H * 0.17;
+  K.ip = { x: ip.x, y: ip.y - K.headUp };
+  K.piv = { x: K.ip.x, y: H * 0.03 }; K.L = K.ip.y - K.piv.y;
+}
+function stairPt(s) { return { x: K.stA.x + (K.stB.x - K.stA.x) * s, y: K.stA.y + (K.stB.y - K.stA.y) * s }; }
+
+function startC4() {
+  stopGame();
+  show('sSwing');
+  K = { t: 0, last: 0, raf: 0, iv: 0, over: false, hearts: C4.hearts, hit: 0, done: 0, score: 0, combo: 0,
+        gold: hasYard('PAINT3'), state: 'ready', swingT: 0, theta0: -1.3, b: null, next: 0.6, pops: [], shake: 0 };
+  sizeC4();
+  $('wGoal').textContent = C4.bandits; hudC4();
+  $('swingBtn').onclick = release;
+  $('cv4').onpointerdown = e => { e.preventDefault(); release(); };
+  $('wMsg').textContent = 'Get ready…';
+  let n = 3; K.count = n; beep(440, .1);
+  K.iv = setInterval(() => {
+    if (!K) return; n--;
+    if (n > 0) { K.count = n; beep(440, .1); }
+    else { clearInterval(K.iv); K.count = 0; beep(880, .18); $('wMsg').textContent = 'Release early. The can needs a moment to swing down!'; }
+  }, 700);
+  K.last = performance.now(); K.raf = requestAnimationFrame(loopC4);
+}
+function hudC4() {
+  $('wHit').textContent = K.hit; $('wScore').textContent = K.score;
+  $('wHearts').textContent = '❤️'.repeat(K.hearts) + '🤍'.repeat(C4.hearts - K.hearts);
+  $('swingBtn').disabled = K.state !== 'ready' || K.count > 0;
+}
+function newBandit() {
+  const p = K.done / C4.bandits;
+  const kind = K.done % 2 ? 'marv' : 'harry';
+  const speed = (0.20 + 0.16 * p) * (0.9 + Math.random() * 0.2);        // stair fraction per second
+  const pause = p > 0.3 && Math.random() < 0.45 ? { at: 0.35 + Math.random() * 0.3, len: 0.4 + Math.random() * 0.7 } : null;
+  K.b = { kind, s: 0, speed, pause, paused: 0, state: 'climb', fall: 0 };
+}
+function release() {
+  if (!K || K.over || K.state !== 'ready' || K.count > 0) return;
+  K.state = 'swing'; K.swingT = 0; K.checked = false; beep(300, .15, 'sine', .05); hudC4();
+}
+function popC4(text, bad) { K.pops.push({ text, bad, t: 0, x: K.ip.x, y: K.ip.y - K.H * 0.08 }); }
+function loopC4(now) {
+  if (!K || K.over) return;
+  const dt = Math.min(.05, (now - K.last) / 1000); K.last = now;
+  if (K.count === 0) K.t += dt;
+  // bandits
+  if (!K.b && K.count === 0 && K.done < C4.bandits) { K.next -= dt; if (K.next <= 0) newBandit(); }
+  const b = K.b;
+  if (b) {
+    if (b.state === 'climb') {
+      if (b.pause && b.s >= b.pause.at && b.paused < b.pause.len) b.paused += dt;
+      else b.s += b.speed * dt;
+      if (b.s >= 1) {
+        b.state = 'gone'; K.hearts--; K.combo = 0; K.done++; K.shake = 0.35;
+        popC4('HE MADE IT UP!', true); beep(150, .3, 'sawtooth', .07); buzz(150);
+        K.b = null; K.next = 0.9; hudC4();
+        if (K.hearts <= 0) return endC4(false);
+        if (K.done >= C4.bandits) return endC4(true);
+      }
+    } else if (b.state === 'fall') {
+      b.fall += dt; b.s -= dt * 0.9;
+      if (b.fall > 1.1) { K.b = null; K.next = 0.7; if (K.done >= C4.bandits) return endC4(true); }
+    }
+  }
+  // can
+  if (K.state === 'swing') {
+    K.swingT += dt;
+    const T = C4.quarter * 4;
+    if (!K.checked && K.swingT >= C4.quarter) { K.checked = true; judge(); }
+    if (K.swingT >= T) { K.state = 'ready'; hudC4(); }
+  }
+  K.shake = Math.max(0, K.shake - dt);
+  K.pops.forEach(p => p.t += dt); K.pops = K.pops.filter(p => p.t < 0.9);
+  drawC4();
+  K.raf = requestAnimationFrame(loopC4);
+}
+function judge() {
+  const b = K.b;
+  const d = b && b.state === 'climb' ? Math.abs(b.s - C4.impact) : 9;
+  if (d <= C4.win) {
+    const perfect = d <= C4.perfect;
+    K.combo = Math.min(K.combo + 1, 5);
+    const pts = (perfect ? 300 : 150) * Math.min(K.combo, 3) * (K.gold ? 2 : 1);
+    K.score += pts; K.hit++; K.done++; b.state = 'fall'; b.fall = 0; K.shake = 0.25;
+    popC4(perfect ? 'PERFECT! BONK!' : 'BONK!');
+    beep(perfect ? 990 : 700, .14); setTimeout(() => beep(220, .2, 'square', .05), 60); buzz(40);
+    $('wMsg').textContent = perfect ? 'Right in the face. Kevin would be proud.' : 'Got him! Aim for dead center for PERFECT.';
+  } else {
+    K.combo = 0;
+    const early = b && b.s < C4.impact;
+    popC4(b ? (early ? 'Too early!' : 'Too late!') : 'Nobody there!', true); beep(200, .12, 'square', .04);
+    $('wMsg').textContent = b ? (early ? 'Too early. Wait a beat longer.' : 'Too late. Release a little sooner.') : 'Wait for a bandit on the stairs.';
+  }
+  hudC4();
+}
+function drawC4() {
+  const cv = $('cv4'), x = cv.getContext('2d'), W = K.W, H = K.H;
+  x.save();
+  if (K.shake > 0) x.translate((Math.random() - .5) * 14 * K.shake, (Math.random() - .5) * 14 * K.shake);
+  // basement wall
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1a2436'); g.addColorStop(1, '#2b2118');
+  x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
+  x.globalAlpha = .07; x.strokeStyle = '#fff'; x.lineWidth = 1;
+  for (let yy = 0; yy < H; yy += H / 16) { x.beginPath(); x.moveTo(0, yy); x.lineTo(W, yy); x.stroke(); }
+  x.globalAlpha = 1;
+  // light bulb glow at top
+  const lg = x.createRadialGradient(K.piv.x, K.piv.y + 10, 5, K.piv.x, K.piv.y + 10, W * .55);
+  lg.addColorStop(0, 'rgba(255,214,140,.35)'); lg.addColorStop(1, 'rgba(255,214,140,0)'); x.fillStyle = lg; x.fillRect(0, 0, W, H);
+  // stairs
+  const n = 11, A = K.stA, B = K.stB;
+  x.fillStyle = '#6b4428'; x.beginPath(); x.moveTo(A.x, H); x.lineTo(A.x, A.y);
+  for (let i = 0; i < n; i++) {
+    const p0 = stairPt(i / n), p1 = stairPt((i + 1) / n);
+    x.lineTo(p0.x, p1.y); x.lineTo(p1.x, p1.y);
+  }
+  x.lineTo(W, B.y); x.lineTo(W, H); x.closePath(); x.fill();
+  x.strokeStyle = '#b5844f'; x.lineWidth = Math.max(3, W / 150); x.beginPath(); x.moveTo(A.x, A.y);
+  for (let i = 0; i < n; i++) { const p0 = stairPt(i / n), p1 = stairPt((i + 1) / n); x.lineTo(p0.x, p1.y); x.lineTo(p1.x, p1.y); }
+  x.lineTo(W, B.y); x.stroke();
+  // impact zone
+  const z0 = stairPt(C4.impact - C4.win), z1 = stairPt(C4.impact + C4.win);
+  x.fillStyle = 'rgba(232,186,92,.18)'; x.strokeStyle = 'rgba(232,186,92,.8)'; x.setLineDash([8, 6]); x.lineWidth = 2;
+  x.beginPath(); x.rect(z0.x, z1.y - K.headUp * 1.25, z1.x - z0.x, (z0.y - z1.y) + K.headUp * 1.3); x.fill(); x.stroke(); x.setLineDash([]);
+  // bandit
+  const b = K.b;
+  if (b) {
+    const p = stairPt(Math.max(0, b.s)), img = IMGS[b.state === 'fall' ? `sil_${b.kind}2` : `sil_${b.kind}`];
+    const h = K.headUp * 1.35, w = img.width ? h * img.width / img.height : h * .7;
+    const bob = b.state === 'climb' && !(b.pause && b.paused > 0 && b.paused < b.pause.len) ? Math.abs(Math.sin(K.t * 9)) * h * .05 : 0;
+    x.save(); x.translate(p.x, p.y - bob);
+    if (b.state === 'fall') { x.rotate(-b.fall * 2.2); x.globalAlpha = Math.max(0, 1 - b.fall / 1.1); }
+    x.shadowColor = 'rgba(255,170,80,.6)'; x.shadowBlur = 14;
+    if (img.complete && img.width) x.drawImage(img, -w / 2, -h, w, h);
+    x.restore();
+    if (b.pause && b.paused > 0 && b.paused < b.pause.len && b.state === 'climb') {
+      x.fillStyle = '#f6ecd6'; x.font = `700 ${Math.round(W / 26)}px system-ui`; x.textAlign = 'center';
+      x.fillText('*huff* *puff*', p.x, p.y - h - 8);
+    }
+  }
+  // rope + can
+  let th = K.theta0;
+  if (K.state === 'swing') th = K.theta0 * Math.cos(Math.PI / 2 * K.swingT / C4.quarter);
+  const cx = K.piv.x + Math.sin(th) * K.L, cy = K.piv.y + Math.cos(th) * K.L;
+  x.strokeStyle = '#d8c9a8'; x.lineWidth = Math.max(2, W / 260); x.beginPath(); x.moveTo(K.piv.x, K.piv.y); x.lineTo(cx, cy); x.stroke();
+  x.fillStyle = '#555'; x.beginPath(); x.arc(K.piv.x, K.piv.y, W / 90, 0, 7); x.fill();
+  const cw = W * 0.085, ch = cw * 1.1;
+  x.save(); x.translate(cx, cy); x.rotate(-th);
+  x.fillStyle = K.gold ? '#e8b923' : '#c9ccd2'; x.strokeStyle = '#333'; x.lineWidth = 2;
+  x.beginPath(); x.rect(-cw / 2, 0, cw, ch); x.fill(); x.stroke();
+  x.fillStyle = K.gold ? '#fff3b0' : '#b3202c'; x.fillRect(-cw / 2, ch * .3, cw, ch * .4);
+  x.fillStyle = K.gold ? '#8a6a00' : '#fff'; x.font = `900 ${Math.round(cw * .28)}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.fillText('PAINT', 0, ch * .5);
+  x.beginPath(); x.ellipse(0, 0, cw / 2, cw * .12, 0, 0, 7); x.fillStyle = K.gold ? '#f5d45a' : '#e5e7ea'; x.fill(); x.stroke();
+  x.restore();
+  // Kevin's hand hint when ready
+  if (K.state === 'ready' && K.count === 0) { x.fillStyle = 'rgba(246,236,214,.75)'; x.font = `700 ${Math.round(W / 30)}px system-ui`; x.textAlign = 'center'; x.fillText('ready', cx, cy + ch + W / 22); }
+  // pops
+  K.pops.forEach(p => {
+    const a = p.t < .15 ? p.t / .15 : 1 - (p.t - .15) / .75;
+    x.globalAlpha = Math.max(0, a); x.font = `900 ${Math.round(W / 13)}px system-ui, sans-serif`; x.textAlign = 'center';
+    x.lineWidth = 7; x.strokeStyle = '#000'; x.strokeText(p.text, Math.min(W * .62, p.x), p.y - p.t * 60);
+    x.fillStyle = p.bad ? '#ff9a9a' : '#ffd34d'; x.fillText(p.text, Math.min(W * .62, p.x), p.y - p.t * 60); x.globalAlpha = 1;
+  });
+  if (K.count > 0) { x.fillStyle = 'rgba(0,0,0,.6)'; x.fillRect(0, 0, W, H); x.fillStyle = '#e8ba5c'; x.font = `900 ${Math.round(W / 5)}px Cinzel, serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(K.count, W / 2, H / 2); x.textBaseline = 'alphabetic'; }
+  x.restore();
+}
+function endC4(won) {
+  if (!K) return;
+  K.over = true; cancelAnimationFrame(K.raf); clearInterval(K.iv);
+  if (won) won = K.hearts > 0;
+  const s = !won ? 0 : Math.min(3, K.hearts);
+  const score = K.score + (won ? K.hearts * 250 : 0);
+  if (s > stars[3]) { stars[3] = s; store.set('bhh_stars', stars); }
+  const newBest = score > best[3]; if (newBest) { best[3] = score; store.set('bhh_best', best); }
+  const hit = K.hit, lost = C4.hearts - K.hearts;
+  setTimeout(() => showResult({ ch: 3, won, s, score, newBest,
+    title: won ? (s === 3 ? 'Direct Hits All Around!' : 'Paint Job Complete!') : 'They Made It Up the Stairs!',
+    detail: won ? `${hit} bandits bonked · ${lost ? lost + ' made it up' : 'none made it up'}${s < 3 ? '<br>Keep 3 hearts for ★★★.' : ''}`
+                : `${hit} bandits bonked. Release early: the can needs a moment to swing down.`,
+    retry: startC4, shareText: `I bonked ${hit} Wet Bandits with paint cans (${score} points) in the Bay Hill Drive Heist! 🎄` }), 600);
+}
+document.addEventListener('keydown', e => {
+  if (!K || K.over || !$('sSwing').classList.contains('on')) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); release(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && K && !K.over) endC4(false); });
+
+
+/* ---------------- chapter 5: Escape to Marley ---------------- */
+const C5 = { hearts: 3, runTime: 15 };
+let E = null;
+['sil_kevin', 'sil_kevin2'].forEach(n => { const i = new Image(); i.src = `assets/${n}.png`; IMGS[n] = i; });
+const MARLEY = new Image(); MARLEY.src = 'assets/marley.jpg';
+const badgeHTML = () => `<div class="badge5"><div><div class="em">🏆</div><b>WET BANDITS<br>DEFEATED</b><small>BAY HILL DRIVE · ${new Date().getFullYear()}</small></div></div>`;
+const allClear = () => stars.slice(0, 3).every(v => v > 0);
+
+function introC5() {
+  const m = hasYard('MARLEY5');
+  $('iKick').textContent = 'CHAPTER 5 OF 5';
+  $('iTitle').textContent = 'Escape to Marley';
+  $('iBody').innerHTML = `
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">The big finish. Kevin's out of traps, and the Wet Bandits are right behind him.</p>
+    <ul class="rules" style="margin-top:12px">
+      <li><b>1 · The zip line.</b> Kevin zips from the attic to the treehouse. Wait for Harry and Marv to climb on, then <b>cut the rope</b>. Both at once is a Double Drop!</li>
+      <li><b>2 · Run!</b> Tap to jump the sleds and snowmen on the way next door. Trip and the bandits catch up.</li>
+      <li><b>3 · Marley!</b> When Marley swings his shovel, tap as the ring closes. CLANG!</li>
+      <li>Finish all 5 chapters to earn the <b>Wet Bandits Defeated</b> badge.</li>
+    </ul>
+    <div class="bonus ${m ? '' : 'locked'}">${m
+      ? '📍 <b>Yard bonus unlocked:</b> Marley shows up early. The run is 5 seconds shorter!'
+      : '🔒 <b>Yard bonus:</b> find the QR sign by <b>Old Man Marley</b> in our yard for a shorter run.'}</div>`;
+  $('iGo').onclick = () => startC5();
+  show('sIntro');
+}
+function sizeC5() {
+  const cv = $('cv5'), r = cv.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); E.W = cv.width; E.H = cv.height;
+}
+function startC5() {
+  stopGame(); show('sEsc');
+  E = { phase: 0, pt: 0, last: 0, raf: 0, iv: 0, over: false, hearts: C5.hearts, score: 0, pops: [], shake: 0,
+        zip: { k: 0, b: [{ s: -0.05, on: false, v: 0.16 }, { s: -0.05, on: false, v: 0.16 }], cut: false, fall: 0, delay2: 1.1 + Math.random() * 0.8 },
+        run: { t: 0, len: hasYard('MARLEY5') ? C5.runTime - 5 : C5.runTime, y: 0, vy: 0, gap: 1, obs: [], next: 1.2, scroll: 0, trips: 0, stumble: 0 },
+        mar: { t: 0, rings: [], i: 0, hits: 0 } };
+  sizeC5(); setPhase(0);
+  $('escBtn').onclick = act; $('cv5').onpointerdown = e => { e.preventDefault(); act(); };
+  E.last = performance.now(); E.raf = requestAnimationFrame(loopC5);
+}
+function setPhase(p) {
+  E.phase = p; E.pt = 0;
+  const L = [['1/3 Zip line', 'CUT THE ROPE!', 'Kevin’s zipping to the treehouse…'], ['2/3 Run!', 'JUMP!', 'Run next door! Tap to jump.'], ['3/3 Marley!', 'CLANG!', 'Somebody’s coming…']];
+  $('eStage').textContent = L[p][0]; $('escBtn').textContent = L[p][1]; $('eMsg').textContent = L[p][2]; hudC5();
+}
+function hudC5() { $('eScore').textContent = E.score; $('eHearts').textContent = '❤️'.repeat(Math.max(0, E.hearts)) + '🤍'.repeat(C5.hearts - Math.max(0, E.hearts)); }
+function pop5(text, x, y, bad) { E.pops.push({ text, x, y, bad, t: 0 }); }
+function loseHeart(msg) {
+  E.hearts--; E.shake = .35; beep(150, .3, 'sawtooth', .07); buzz(150); $('eMsg').textContent = msg; hudC5();
+  if (E.hearts <= 0) { E.over = true; setTimeout(() => endC5(false), 700); }
+}
+function act() {
+  if (!E || E.over) return;
+  if (E.phase === 0) {
+    const z = E.zip; if (z.cut || z.k < 1) return;
+    const on = z.b.filter(b => b.on && b.s < 0.92).length;
+    z.cut = true; z.fall = 0;
+    if (on === 2) { E.score += 1500; pop5('DOUBLE DROP!', E.W * .55, E.H * .3); beep(990, .2); $('eMsg').textContent = 'Both of them! Into the snow they go.'; }
+    else if (on === 1) { E.score += 600; pop5('SNIP!', E.W * .55, E.H * .3); beep(760, .15); $('eMsg').textContent = 'Got one! Wait for both next time for a Double Drop.'; }
+    else { pop5('Too soon!', E.W * .55, E.H * .3, true); beep(200, .15, 'square', .04); loseHeart('Too soon. They climbed down and came after you!'); }
+    hudC5(); if (!E.over) setTimeout(() => E && !E.over && setPhase(1), 1800);
+  } else if (E.phase === 1) {
+    const r = E.run; if (r.y <= 0.001) { r.vy = 1.7; beep(520, .08); }
+  } else if (E.phase === 2) {
+    const m = E.mar, ring = m.rings[m.i];
+    if (!ring || ring.done || ring.t < 0) return;
+    const d = Math.abs(ring.t - 1);
+    ring.done = true; m.i++;
+    if (d < 0.12) { m.hits++; E.score += d < 0.05 ? 800 : 500; pop5(d < 0.05 ? 'PERFECT CLANG!' : 'CLANG!', E.W * .4, E.H * .3); beep(1200, .25, 'square', .06); buzz(60); E.shake = .3; }
+    else { E.score += 150; pop5('clonk', E.W * .4, E.H * .3, true); beep(300, .1); }
+    hudC5();
+  }
+}
+function loopC5(now) {
+  if (!E || E.over) return;
+  const dt = Math.min(.05, (now - E.last) / 1000); E.last = now; E.pt += dt;
+  if (E.phase === 0) {
+    const z = E.zip; z.k = Math.min(1, E.pt / 2.2);
+    if (z.k >= 1 && !z.cut) {
+      const tt = E.pt - 2.2;
+      z.b.forEach((b, i) => { if (tt > (i ? z.delay2 : 0.3)) { b.on = true; b.s += b.v * dt; } });
+      if (z.b[0].s >= 0.92) {   // Harry made it to the treehouse
+        z.cut = true; z.fall = 0; loseHeart('Harry made it to the treehouse! Cut sooner.');
+        if (!E.over) setTimeout(() => E && !E.over && setPhase(1), 1600);
+      }
+    }
+    if (z.cut) z.fall += dt;
+  } else if (E.phase === 1) {
+    const r = E.run; r.t += dt;
+    const speed = 0.55 + 0.25 * Math.min(1, r.t / r.len);
+    r.scroll += speed * dt;
+    r.vy -= 4.0 * dt; r.y = Math.max(0, r.y + r.vy * dt); if (r.y === 0) r.vy = Math.max(0, r.vy);
+    r.next -= dt;
+    if (r.next <= 0 && r.t < r.len - 1.2) { r.obs.push({ x: 1.1, kind: ['sled', 'snowman', 'ice'][Math.floor(Math.random() * 3)], hit: false }); r.next = 1.15 + Math.random() * 0.9 - 0.3 * Math.min(1, r.t / r.len); }
+    r.obs.forEach(o => {
+      o.x -= speed * dt;
+      if (!o.hit && Math.abs(o.x - 0.42) < 0.045 && r.y < (o.kind === 'snowman' ? 0.16 : 0.1)) {
+        o.hit = true; r.trips++; r.gap -= 0.3; r.stumble = 0.5; E.shake = .25;
+        pop5(o.kind === 'ice' ? 'Slipped!' : 'Oof!', E.W * .42, E.H * .5, true); beep(180, .15, 'square', .05); buzz(80);
+      } else if (!o.hit && !o.passed && o.x < 0.37) { o.passed = true; E.score += 100; }
+    });
+    r.obs = r.obs.filter(o => o.x > -0.2);
+    r.stumble = Math.max(0, r.stumble - dt); r.gap = Math.min(1, r.gap + dt * 0.08);
+    if (r.gap <= 0) { r.gap = 0.75; loseHeart('They caught up! Keep running!'); }
+    hudC5();
+    if (!E.over && r.t >= r.len) { E.score += Math.round(r.gap * 600); setPhase(2); E.mar.rings = [{ t: -1.6, done: false }, { t: -3.4, done: false }]; }
+  } else if (E.phase === 2) {
+    const m = E.mar; m.t += dt;
+    if (m.t > 1.2 && !m.told) { m.told = true; $('eMsg').textContent = 'Marley\u2019s here! Tap CLANG! as the ring closes.'; }
+    m.rings.forEach(r => { r.t += dt * 0.75; if (!r.done && r.t > 1.25) { r.done = true; m.i++; E.score += 100; pop5('missed', E.W * .4, E.H * .3, true); } });
+    if (m.rings.every(r => r.done) && !m.end) { m.end = true; $('eMsg').textContent = 'Old Man Marley saves the day!'; setTimeout(() => endC5(true), 1500); }
+  }
+  E.shake = Math.max(0, E.shake - dt);
+  E.pops.forEach(p => p.t += dt); E.pops = E.pops.filter(p => p.t < 1);
+  drawC5();
+  E.raf = requestAnimationFrame(loopC5);
+}
+function drawSil(x, img, cx, by, h, rot = 0, alpha = 1) {
+  if (!img.complete || !img.width) return;
+  const w = h * img.width / img.height; x.save(); x.translate(cx, by); x.rotate(rot); x.globalAlpha = alpha;
+  x.shadowColor = 'rgba(255,170,80,.55)'; x.shadowBlur = 12; x.drawImage(img, -w / 2, -h, w, h); x.restore();
+}
+function nightSky(x, W, H, ground) {
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1630'); g.addColorStop(1, '#2a3a5a'); x.fillStyle = g; x.fillRect(-20, -20, W + 40, H + 40);
+  x.fillStyle = 'rgba(255,255,255,.8)';
+  for (let i = 0; i < 40; i++) { const sx = (i * 97.3 % 1) * W, sy = ((i * 53.7 + E.pt * 18 * (1 + i % 3)) % H); x.beginPath(); x.arc(sx, sy, 1.5 + i % 3, 0, 7); x.fill(); }
+  x.fillStyle = '#e9eef6'; x.fillRect(-20, ground, W + 40, H - ground + 20);
+}
+function drawC5() {
+  const cv = $('cv5'), x = cv.getContext('2d'), W = E.W, H = E.H;
+  x.save(); if (E.shake > 0) x.translate((Math.random() - .5) * 14 * E.shake, (Math.random() - .5) * 14 * E.shake);
+  if (E.phase === 0) {
+    const gnd = H * .86; nightSky(x, W, H, gnd);
+    // house (left) with attic window
+    x.fillStyle = '#3b2420'; x.fillRect(-10, H * .32, W * .34, gnd - H * .32);
+    x.beginPath(); x.moveTo(-20, H * .34); x.lineTo(W * .16, H * .14); x.lineTo(W * .36, H * .34); x.fillStyle = '#22252e'; x.fill();
+    x.fillStyle = '#ffcf7a'; x.fillRect(W * .12, H * .22, W * .08, H * .08);
+    // treehouse (right)
+    x.fillStyle = '#3d2a1a'; x.fillRect(W * .82, H * .62, W * .04, gnd - H * .62);
+    x.fillStyle = '#5b3b22'; x.fillRect(W * .72, H * .5, W * .24, H * .13);
+    x.beginPath(); x.moveTo(W * .7, H * .5); x.lineTo(W * .84, H * .41); x.lineTo(W * .98, H * .5); x.fillStyle = '#3a2614'; x.fill();
+    const A = { x: W * .2, y: H * .27 }, B = { x: W * .76, y: H * .53 }, z = E.zip;
+    const at = t => ({ x: A.x + (B.x - A.x) * t, y: A.y + (B.y - A.y) * t });
+    // rope
+    x.strokeStyle = '#d8c9a8'; x.lineWidth = Math.max(2, W / 250); x.beginPath();
+    if (!z.cut) { x.moveTo(A.x, A.y); x.lineTo(B.x, B.y); }
+    else { const c = at(.9), drop = Math.min(1, z.fall * 1.5); x.moveTo(A.x, A.y); x.quadraticCurveTo(at(.5).x, at(.5).y + H * .3 * drop, c.x - W * .02, c.y + H * .35 * drop); }
+    x.stroke();
+    // Kevin
+    const kp = at(Math.min(.97, z.k)); const kh = H * .15;
+    drawSil(x, IMGS[z.k >= 1 ? 'sil_kevin2' : 'sil_kevin'], z.k >= 1 ? W * .8 : kp.x, z.k >= 1 ? H * .5 : kp.y + kh * .95, kh);
+    // bandits
+    z.b.forEach((b, i) => {
+      if (!b.on) return;
+      const p = at(Math.max(0, b.s)), img = IMGS[i ? 'sil_marv' : 'sil_harry'], h = H * .17;
+      if (!z.cut) drawSil(x, img, p.x, p.y + h * .95, h);
+      else if (b.s < .92) drawSil(x, IMGS[i ? 'sil_marv2' : 'sil_harry2'], p.x, p.y + h * .95 + z.fall * z.fall * H * 1.2, h, z.fall * 2.5, Math.max(0, 1 - z.fall));
+    });
+    if (z.k >= 1 && !z.cut && z.b.some(b => b.on)) { x.fillStyle = '#f6ecd6'; x.font = `700 ${Math.round(W / 24)}px system-ui`; x.textAlign = 'center'; x.fillText(z.b.every(b => b.on) ? 'Both on the rope… NOW?' : 'Wait for Marv…', W / 2, H * .1); }
+  } else if (E.phase === 1) {
+    const gnd = H * .78, r = E.run; nightSky(x, W, H, gnd);
+    // passing houses
+    for (let i = -1; i < 4; i++) {
+      const hx = ((i * .45 - r.scroll * .35) % 1.8 + 1.8) % 1.8 - .4;
+      x.fillStyle = '#20283a'; x.fillRect(hx * W, gnd - H * .3, W * .32, H * .3);
+      x.beginPath(); x.moveTo(hx * W - W * .02, gnd - H * .3); x.lineTo(hx * W + W * .16, gnd - H * .44); x.lineTo(hx * W + W * .34, gnd - H * .3); x.fillStyle = '#161b28'; x.fill();
+      x.fillStyle = '#ffcf7a'; x.fillRect(hx * W + W * .06, gnd - H * .22, W * .06, H * .06); x.fillRect(hx * W + W * .2, gnd - H * .22, W * .06, H * .06);
+    }
+    // obstacles
+    r.obs.forEach(o => {
+      const ox = o.x * W;
+      if (o.kind === 'sled') { x.fillStyle = '#b3202c'; x.fillRect(ox - W * .05, gnd - H * .05, W * .1, H * .035); x.strokeStyle = '#555'; x.lineWidth = 3; x.beginPath(); x.moveTo(ox - W * .06, gnd - 2); x.lineTo(ox + W * .06, gnd - 2); x.stroke(); }
+      else if (o.kind === 'snowman') { x.fillStyle = '#fff'; x.beginPath(); x.arc(ox, gnd - H * .045, H * .045, 0, 7); x.arc(ox, gnd - H * .12, H * .032, 0, 7); x.fill(); x.fillStyle = '#e07b20'; x.fillRect(ox, gnd - H * .125, W * .03, 4); }
+      else { x.fillStyle = 'rgba(150,200,255,.75)'; x.beginPath(); x.ellipse(ox, gnd - 2, W * .07, H * .012, 0, 0, 7); x.fill(); }
+    });
+    // Kevin + chasing bandits
+    const kh = H * .17, ky = gnd - r.y * H * .35, bob = r.y ? 0 : Math.abs(Math.sin(E.pt * 14)) * kh * .04;
+    drawSil(x, IMGS.sil_kevin2, W * .42, ky - bob, kh, r.stumble ? .3 : 0);
+    const bx = W * (.42 - .12 - .25 * r.gap);
+    drawSil(x, IMGS.sil_marv, bx, gnd - Math.abs(Math.sin(E.pt * 12)) * kh * .04, kh * 1.1);
+    drawSil(x, IMGS.sil_harry, bx - W * .1, gnd - Math.abs(Math.sin(E.pt * 12 + 1)) * kh * .04, kh * 1.1);
+    // progress bar
+    x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(W * .1, H * .05, W * .8, H * .025);
+    x.fillStyle = '#e8ba5c'; x.fillRect(W * .1, H * .05, W * .8 * Math.min(1, r.t / r.len), H * .025);
+    x.fillStyle = '#f6ecd6'; x.font = `700 ${Math.round(W / 30)}px system-ui`; x.textAlign = 'left'; x.fillText('Next door →', W * .1, H * .11);
+  } else {
+    const gnd = H * .8; nightSky(x, W, H, gnd); const m = E.mar, kh = H * .2;
+    drawSil(x, IMGS.sil_harry, W * .2, gnd, kh * 1.1, m.hits >= 2 ? -1.3 : 0, m.hits >= 2 ? .5 : 1);
+    drawSil(x, IMGS.sil_marv, W * .36, gnd, kh * 1.1, m.hits >= 1 ? -1.3 : 0, m.hits >= 1 ? .5 : 1);
+    drawSil(x, IMGS.sil_kevin, W * .55, gnd, kh * .85);
+    // Marley card slides in
+    const k = Math.min(1, m.t / 0.8), cw = W * .34, ch = cw * MARLEY.height / (MARLEY.width || 1);
+    if (MARLEY.complete && MARLEY.width) {
+      x.save(); x.translate(W * (1.2 - .4 * k), H * .48); x.rotate(.05);
+      x.fillStyle = '#fff'; x.fillRect(-cw / 2 - 8, -ch / 2 - 8, cw + 16, ch + 40);
+      x.drawImage(MARLEY, -cw / 2, -ch / 2, cw, ch);
+      x.fillStyle = '#2a2418'; x.font = `700 ${Math.round(W / 34)}px system-ui`; x.textAlign = 'center'; x.fillText('Old Man Marley', 0, ch / 2 + 24); x.restore();
+    }
+    // timing rings
+    const ring = m.rings[m.i];
+    if (ring && ring.t > -0.2 && !ring.done) {
+      const cx = W * .4, cy = H * .3, R0 = W * .05, rr = R0 + Math.max(0, 1 - ring.t) * W * .22;
+      x.strokeStyle = '#e8ba5c'; x.lineWidth = 6; x.beginPath(); x.arc(cx, cy, R0, 0, 7); x.stroke();
+      x.strokeStyle = 'rgba(246,236,214,.9)'; x.lineWidth = 4; x.beginPath(); x.arc(cx, cy, rr, 0, 7); x.stroke();
+      x.fillStyle = '#f6ecd6'; x.font = `900 ${Math.round(W / 20)}px system-ui`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('⚒', cx, cy); x.textBaseline = 'alphabetic';
+    }
+  }
+  E.pops.forEach(p => {
+    const a = p.t < .15 ? p.t / .15 : 1 - (p.t - .15) / .85;
+    x.globalAlpha = Math.max(0, a); x.font = `900 ${Math.round(W / 13)}px system-ui, sans-serif`; x.textAlign = 'center';
+    x.lineWidth = 7; x.strokeStyle = '#000'; x.strokeText(p.text, p.x, p.y - p.t * 60); x.fillStyle = p.bad ? '#ff9a9a' : '#ffd34d'; x.fillText(p.text, p.x, p.y - p.t * 60); x.globalAlpha = 1;
+  });
+  x.restore();
+}
+function endC5(won) {
+  if (!E) return;
+  E.over = true; cancelAnimationFrame(E.raf); clearInterval(E.iv);
+  const s = !won ? 0 : Math.min(3, E.hearts);
+  const score = E.score + (won ? E.hearts * 250 : 0);
+  if (s > stars[4]) { stars[4] = s; store.set('bhh_stars', stars); }
+  const newBest = score > best[4]; if (newBest) { best[4] = score; store.set('bhh_best', best); }
+  const total = best.reduce((a, b) => a + b, 0), done = allClear();
+  showResult({ ch: 4, won, s, score, newBest,
+    badge: won && done ? badgeHTML() : '',
+    title: won ? (done ? 'You Defended Bay Hill!' : 'Marley Saves the Day!') : 'The Bandits Got Away!',
+    detail: won ? (done ? `All 5 chapters cleared · best total ${total.toLocaleString()}<br>Show this badge in our yard!` : `Clear every chapter to earn the Wet Bandits Defeated badge.${s < 3 ? '<br>Keep 3 hearts for ★★★.' : ''}`)
+                : 'Out of hearts. Cut the rope when both are on, and jump early.',
+    retry: startC5, shareText: done ? `I defeated the Wet Bandits in the Bay Hill Drive Heist! 🏆🎄` : `I escaped to Old Man Marley (${score} points) in the Bay Hill Drive Heist! 🎄` });
+}
+document.addEventListener('keydown', e => {
+  if (!E || E.over || !$('sEsc').classList.contains('on')) return;
+  if (e.key === ' ' || e.key === 'Enter' || e.key === 'ArrowUp') { e.preventDefault(); act(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden && E && !E.over) endC5(false); });
+
+function share(text) {
+  return async () => {
+    const url = location.origin + location.pathname;
+    try { if (navigator.share) { await navigator.share({ title: 'The Bay Hill Drive Heist', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + ' ' + url); toast('Copied! Paste it anywhere.'); } catch (e) { toast(text); }
+  };
+}
+function toast(t) {
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d);
+  setTimeout(() => d.remove(), 3200);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over) { G.over = true; cancelAnimationFrame(G.raf); clearInterval(G.iv); $('msg').textContent = 'Paused. Tap Try Again to restart.'; setTimeout(() => G && end(false), 50); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden && D && !D.over) endC3(false); });
+if (/[?&]test\b/.test(location.search)) window.__t = { intro: i => intro(i), startC3: () => startC3(), get D() { return D; }, get MZ() { return MZ; }, get N() { return N; } };
+window.addEventListener('resize', () => { if (E && !E.over) sizeC5(); if (K && !K.over) sizeC4(); if (G && !G.over) G.L = layout(); });
+})();
+</script>
+</body>
+</html>
