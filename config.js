@@ -7,7 +7,7 @@ window.BAYHILL = {
     /* Paste your Google Apps Script web-app URL here (see SETUP.md).
        Leave it "" and the site still works: normal schedule, no alerts,
        giving numbers come from the GIVING block in index.html. */
-    controlURL: "",
+    controlURL: "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec",
 
     /* Display schedule (Central time) */
     openingNight: "2026-11-26",   // Thanksgiving
