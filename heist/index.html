@@ -244,6 +244,12 @@ h1, h2, h3 { font-family: Cinzel, serif; font-weight: 800; margin: 0; letter-spa
 .nbtn.down, .nbtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #0009; background: #3a5274; }
 .nact { background: linear-gradient(#c41e2e, #861420); font-size: 14px; letter-spacing: .04em; line-height: 1.15; padding: 4px; }
 .nact:disabled { background: #2a2a38; border-color: #555; color: #888; }
+#sBox .msg { font-family: monospace; font-size: 14px; min-height: 38px; }
+.bxpad .nbtn small { display: block; font-size: 11px; letter-spacing: .08em; margin-top: 2px; }
+.bxpad .nact { font-size: 15px; }
+.bxbig { width: 100%; min-height: 48px; margin-top: 8px; font-size: 16px; background: linear-gradient(#b8860b, #7a5a08); }
+.bxbig:disabled { background: #2a2a38; border-color: #555; color: #777; }
+#box { touch-action: none; }
 /* chapter 4: Marley */
 .mstage { position: relative; overflow: hidden; border-radius: 14px; aspect-ratio: 4 / 3; max-height: 62vh; width: 100%; background: #05080f; touch-action: manipulation; user-select: none; }
 .mstage .mbg { position: absolute; top: 0; max-width: none; pointer-events: none; }
@@ -276,7 +282,22 @@ h1, h2, h3 { font-family: Cinzel, serif; font-weight: 800; margin: 0; letter-spa
 .badge5 .em { font-size: 34px; }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .win.up { transform: none; } }
-</style>
+
+#sBox .bx-title {font:900 12px monospace;letter-spacing:1px;text-align:center;color:#f9d77b;margin:3px 0 8px;}
+#sBox .nesbox {border:3px solid #e6bd68;border-radius:5px;box-shadow:0 0 0 3px #382c22;max-width:440px;margin:auto;}
+#sBox .nesbox canvas {max-height: min(46dvh,390px);object-fit:contain;}
+#sBox #bxMsg {font:900 17px monospace;min-height:40px;display:grid;place-items:center;margin:6px 0;color:#f7e4b5;background:#182338;border:2px solid #45566d;border-radius:5px;text-align:center;}
+#sBox #bxMsg[data-phase=wind] {background:#7b252b;color:white;border-color:#ffbd59;}
+#sBox #bxMsg[data-phase=daze] {background:#185d37;color:#fff;border-color:#9af1a9;}
+#sBox .bxpad {grid-template-columns:1fr 1.15fr 1fr;gap:7px;margin:0;}
+#sBox .nbtn {min-height:64px;border-radius:8px;font-size:24px;}
+#sBox .nact {background:#a42632;font-size:16px;line-height:1.1;}
+#sBox .nbtn.cue {background:#216e40;border-color:#b5ff91;box-shadow:0 0 0 2px #a6ff78,0 4px 0 #000;}
+#sBox .bxbig {min-height:48px;font-size:16px;margin-top:8px;}
+#sBox .nbtn:disabled {opacity:.55;}
+@media(max-height:650px){#sBox .nesbox canvas{max-height:37dvh;} #sBox .nbtn{min-height:52px;} #sBox #bxMsg{min-height:32px;font-size:14px;}}
+#sBox .nesbox{border:4px solid #16131b;box-shadow:0 0 0 2px #e6bd68;border-radius:0} #sBox .nbtn{touch-action:none;user-select:none;-webkit-user-select:none} #sBox .bxpad{grid-template-columns:1fr 1.3fr 1fr} #sBox .bxpad .nbtn{min-height:64px} #sBox #bxMsg{font-family:monospace;font-weight:900} @media(max-height:700px){#sBox .bxpad .nbtn{min-height:48px} #sBox .nesbox canvas{max-height:39dvh}}
+#sBox .hud{display:none} #sBox .nesbox canvas{max-height:48dvh;image-rendering:pixelated} #sBox .match22{background:#000;color:#fff;font:bold 13px monospace;text-align:center;padding:14px 8px} .match22 h3{color:#e9a878;letter-spacing:2px}.matchgrid{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;gap:6px}.matchgrid img{width:100%;height:100px;object-fit:cover;image-rendering:pixelated;border:2px solid #eee}.matchgrid strong,.matchgrid small{display:block;color:#91d780}.matchgrid p{font-size:11px;line-height:1.6}.match22 #bxStart{margin:15px auto;width:80%;color:#ffd18b;background:#242424}.match22[hidden],#bxFight[hidden]{display:none!important} #bxHead{width:100%;min-height:44px!important;margin-top:6px} #sBox .bxbig{min-height:40px;margin-top:5px} #sBox #bxMsg{min-height:25px;font-size:12px;margin:4px 0} #sBox .bxpad .nbtn{min-height:48px} @media(max-height:700px){#sBox .nesbox canvas{max-height:35dvh}} </style>
 </head>
 <body>
 <main class="app">
@@ -291,7 +312,7 @@ h1, h2, h3 { font-family: Cinzel, serif; font-weight: 800; margin: 0; letter-spa
       <div class="txt">
         <div class="kicker">CHRISTMAS ON BAY HILL DRIVE</div>
         <h1>The Wet Bandits<br>Are Back.</h1>
-        <p>Harry and Marv have their eyes on our house. Help Kevin defend it in three chapters.</p>
+        <p>Harry and Marv have their eyes on our house. Help Kevin defend it in four chapters.</p>
         <button class="primary" id="playBtn">PLAY ▶</button>
       </div>
     </div>
@@ -360,6 +381,24 @@ h1, h2, h3 { font-family: Cinzel, serif; font-weight: 800; margin: 0; letter-spa
       <button class="nbtn nact" id="nAct">ACTION</button>
       <button class="nbtn" id="nRight" aria-label="Run right">▶</button>
     </div>
+  </section>
+
+  <!-- PLAY: chapter 4 (Marley's Shovel Showdown) -->
+  <section class="screen" id="sBox">
+    <div id="bxMatch" class="match22" hidden><h3>BAY HILL CIRCUIT</h3><div class="matchgrid"><div><small>DEFENDER</small><img src="assets/marley_portrait.png" alt="Marley"><strong>OLD MAN MARLEY</strong><p>FROM: BAY HILL<br>STYLE: SHOVEL</p></div><b>VS.</b><div><small id="bxRank"></small><img id="bxOpponent" alt="Opponent"><strong id="bxName"></strong><p>FROM: CHICAGO<br><span id="bxProfile"></span></p></div></div><button id="bxStart" class="nbtn">PUSH START</button><p>Read the windup. Dodge. Counter!</p></div><div id="bxFight"><div class="bx-title">BAY HILL ARCADE <span>•</span> SHOVEL SHOWDOWN</div>
+    <div class="hud">
+      <span class="pill">🥊 Round <b id="bxRound">1/2</b></span>
+      <span class="pill">⭐ <b id="bxStars">0</b></span>
+      <span class="pill">🏆 <b id="bxScore">0</b></span>
+    </div>
+    <div class="nesbox"><canvas id="box" width="256" height="224" aria-label="Marley faces the bandit in the front yard"></canvas><div class="ncount" id="bxCount"></div></div>
+    <div class="msg" id="bxMsg" aria-live="polite"></div>
+    <div class="npad bxpad">
+      <button class="nbtn" id="bxL" aria-label="Dodge left">◀<small>DODGE</small></button>
+      <button class="nbtn nact" id="bxSwing"><span aria-hidden="true">▰</span><br>BODY SHOT</button>
+      <button class="nbtn" id="bxR" aria-label="Dodge right">▶<small>DODGE</small></button>
+    </div>
+    <button class="nbtn nact" id="bxHead">HEAD SHOT</button><button class="nbtn bxbig" id="bxBig" disabled>★ SUPER SHOVEL</button></div>
   </section>
 
   <!-- PLAY: chapter 4 (Marley) -->
@@ -465,7 +504,7 @@ const CHAPTERS = [
   { name: 'Spot the Bandits',      sub: 'Catch them in the windows',         ready: true },
   { name: "Kevin's Battle Plan",   sub: 'Set the traps, room by room',       ready: true },
   { name: 'Hold Out Till 9:20',    sub: 'Run, hide and trap them, 8-bit style', ready: true },
-  { name: 'Marley Saves the Day',  sub: 'One swing of the shovel',           ready: false }
+  { name: "Marley's Shovel Showdown", sub: 'Dodge, then swing! Marley vs the bandits', ready: true }
 ];
 let stars = store.get('bhh_stars', [0, 0, 0, 0, 0]);
 let best = store.get('bhh_best', [0, 0, 0, 0, 0]);
@@ -502,9 +541,9 @@ const C1 = { time: 35, goal: 10, two: 16, three: 24, hearts: 3 };
 function intro(ch) {
   if (ch === 1) return introC2();
   if (ch === 2) return introC3();
-  if (ch === 3) return;
+  if (ch === 3) return introC4P();
   if (ch !== 0) return;
-  $('iKick').textContent = 'CHAPTER 1 OF 3';
+  $('iKick').textContent = 'CHAPTER 1 OF 4';
   $('iTitle').textContent = 'Spot the Bandits';
   $('iBody').innerHTML = `
     <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">Harry and Marv are casing the house, peeking out of the windows. Tap them before they duck out of sight.</p>
@@ -550,7 +589,7 @@ function startC1() {
   }, 700);
   G.iv = iv;
 }
-function stopGame() { if (N) { cancelAnimationFrame(N.raf); clearInterval(N.iv); N = null; } if (MZ) { cancelAnimationFrame(MZ.raf); clearInterval(MZ.iv); (MZ.live || []).forEach(b => b.el.remove()); MZ = null; } if (E) { cancelAnimationFrame(E.raf); clearInterval(E.iv); E = null; } if (K) { cancelAnimationFrame(K.raf); clearInterval(K.iv); K = null; } if (D) { cancelAnimationFrame(D.raf); clearInterval(D.iv); D = null; } if (P) { clearInterval(P.iv); P = null; } if (G) { cancelAnimationFrame(G.raf); clearInterval(G.iv); G.live.forEach(w => w.el.remove()); } G = null; }
+function stopGame() { if (B) { cancelAnimationFrame(B.raf); clearInterval(B.iv); B = null; } if (N) { cancelAnimationFrame(N.raf); clearInterval(N.iv); N = null; } if (MZ) { cancelAnimationFrame(MZ.raf); clearInterval(MZ.iv); (MZ.live || []).forEach(b => b.el.remove()); MZ = null; } if (E) { cancelAnimationFrame(E.raf); clearInterval(E.iv); E = null; } if (K) { cancelAnimationFrame(K.raf); clearInterval(K.iv); K = null; } if (D) { cancelAnimationFrame(D.raf); clearInterval(D.iv); D = null; } if (P) { clearInterval(P.iv); P = null; } if (G) { cancelAnimationFrame(G.raf); clearInterval(G.iv); G.live.forEach(w => w.el.remove()); } G = null; }
 function hud() {
   $('hCaught').textContent = G.caught; $('hScore').textContent = G.score;
   $('hHearts').textContent = '❤️'.repeat(G.hearts) + '🤍'.repeat(C1.hearts - G.hearts);
@@ -694,7 +733,7 @@ let P = null;
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 function introC2() {
-  $('iKick').textContent = 'CHAPTER 2 OF 3';
+  $('iKick').textContent = 'CHAPTER 2 OF 4';
   $('iTitle').textContent = "Kevin's Battle Plan";
   $('iBody').innerHTML = `
     <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">"This is my house. I have to defend it." Kevin has drawn up his plan. Read each clue from the movie and choose the trap that belongs there.</p>
@@ -834,7 +873,7 @@ let D = null;   // (old chapter 3 state, kept so shared cleanup code still works
 const BNAME = { harry: 'Harry', marv: 'Marv' };
 const TOUCH = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
 function introC3() {
-  $('iKick').textContent = 'CHAPTER 3 OF 3';
+  $('iKick').textContent = 'CHAPTER 3 OF 4';
   $('iTitle').textContent = 'Hold Out Till 9:20';
   const how = TOUCH ? `
       <li>👆 <b>Tap anywhere in the house</b> and Kevin runs there, even to another floor.</li>
@@ -1116,11 +1155,11 @@ function endC3N(won) {
   if (s > stars[2]) { stars[2] = s; store.set('bhh_stars', stars); }
   const score = N.score + (won ? N.lives * 500 + 1000 : 0);
   const newBest = score > best[2]; if (newBest) { best[2] = score; store.set('bhh_best', best); }
-  const done = won && allClear(), total = best.slice(0, 3).reduce((a, b) => a + b, 0);
+  const done = won && allClear(), total = best.slice(0, 4).reduce((a, b) => a + b, 0);
   setTimeout(() => showResult({ ch: 2, won, s, score, newBest,
     badge: done ? badgeHTML() : '',
     title: won ? (done ? 'You Defended Bay Hill!' : 'Kevin Held Out!') : 'They Got Kevin!',
-    detail: won ? `Made it to 9:20 · ${N.hits} trap hit${N.hits === 1 ? '' : 's'}${done ? `<br>All 3 chapters cleared · best total ${total.toLocaleString()}` : (allClear() ? '' : '<br>Clear every chapter to earn the Wet Bandits Defeated badge.')}${s < 3 ? '<br>Keep all 3 lives for ★★★.' : ''}`
+    detail: won ? `Made it to 9:20 · ${N.hits} trap hit${N.hits === 1 ? '' : 's'}${done ? `<br>All 4 chapters cleared · best total ${total.toLocaleString()}` : (allClear() ? '' : '<br>Clear every chapter to earn the Wet Bandits Defeated badge.')}${s < 3 ? '<br>Keep all 3 lives for ★★★.' : ''}`
                 : `Caught at ${clock()}. Drop traps behind you and hide when they get close.`,
     retry: startC3, shareText: won ? `I held off the Wet Bandits until 9:20 (${score} points) in the Bay Hill Drive Heist! 🎄` : `The Wet Bandits caught me at ${clock()} in the Bay Hill Drive Heist! 🎄` }), 400);
 }
@@ -1157,6 +1196,366 @@ document.addEventListener('keyup', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && N && !N.over && N.started) endC3N(false); });
 
+
+/* ---------------- chapter 4: Marley's Shovel Showdown (boxing-style, original) ---------------- */
+/* Read the bandit's wind-up, dodge, then counter with the shovel. Marv first, then Harry. */
+const BW = 256, BH = 224;
+const FOES = [
+  { who: 'marv',  name: 'MARV',  hp: 96, wind: [1.15, 1.4], idle: [0.8, 1.2], dmg: 12, fake: 0, dbl: 0, block: 1, daze: 1.8, jab: 0, counter: 0,
+    lines: ['"Hey, old man!"', '"I\'m gonna get ya!"', '"Come here!"'], ko: '"Aw, not the shovel!"' },
+  { who: 'harry', name: 'HARRY', hp: 144, wind: [0.85, 1.1], idle: [0.65, 1.0], dmg: 18, fake: .15, dbl: .2, block: 1, daze: 1.25, jab: .12, counter: 0,
+    lines: ['"Nobody stops the Wet Bandits!"', '"You\'re next, old man!"', '"Hold still!"'], ko: '"I give up! I give up!"' }
+];
+let B = null;
+
+function introC4P() {
+  $('iKick').textContent = 'CHAPTER 4 OF 4';
+  $('iTitle').textContent = "Marley's Shovel Showdown";
+  const how = TOUCH ? `
+      <li>◀ ▶ <b>DODGE</b> in the highlighted direction when a bandit winds up.</li>
+      <li>🪓 <b>SWING</b> the shovel when he's dazed (seeing stars). That's when it really counts!</li>`
+    : `
+      <li>⬅️➡️ <b>Dodge</b> when a bandit winds up and flashes.</li>
+      <li><b>Space</b> or ⬆️ to <b>swing</b> the shovel when he's dazed (seeing stars).</li>`;
+  $('iBody').innerHTML = `
+    <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">The bandits ran out into the snow, right into Old Man Marley. He's got his shovel, and he's not going anywhere.</p>
+    <ul class="rules" style="margin-top:12px">${how}
+      <li>⭐ Every successful dodge earns a star. Spend one on a <b>BIG SWING</b>.</li>
+      <li>Beat Marv, then Harry. Dodge once during the windup, then tap SWING repeatedly while he is open. Harry sometimes throws two punches.</li>
+    </ul>
+    <p class="note" style="margin-top:8px">Two fights · Marv is your warm-up · Harry is the boss</p>`;
+  $('iGo').onclick = () => startC4P(0);
+  show('sIntro');
+}
+function startC4P(round, keep, ready=false) {
+  if(!ready){stopGame();show('sBox');$('bxMatch').hidden=false;$('bxFight').hidden=true;const who=FOES[round].who; $('bxOpponent').src='assets/'+who+'1_portrait.png';$('bxName').textContent=FOES[round].name;$('bxRank').textContent='CHALLENGER #'+(round+1);$('bxProfile').textContent=round?'SHORT TEMPER / DOUBLE PUNCH':'LONG REACH / SLOW HAYMAKER';$('bxStart').onclick=()=>startC4P(round,keep,true);return;}
+  $('bxMatch').hidden=true;$('bxFight').hidden=false;
+  stopGame();
+  const cv = $('box'); cv.width = BW; cv.height = BH;
+  const F = FOES[round];
+  B = { ctx: cv.getContext('2d'), round, F, t: 0, last: 0, raf: 0, iv: 0, over: false, started: false,
+        foe: { hp: F.hp, st: 'idle', tt: rnd(...F.idle), side: 0, flash: 0, said: '', saidT: 0, hurt: 0, fakeNow: false, combo: 0 },
+        m: { hp: 100, dodge: 0, dodgeT: 0, swing: 0, cd: 0, hurt: 0 },
+        stars: keep ? keep.stars : 0, score: keep ? keep.score : 0, counters: keep ? keep.counters : 0, hitsTaken: keep ? keep.hitsTaken : 0,
+        pops: [], shake: 0, flakes: Array.from({ length: 50 }, () => [Math.random() * BW, Math.random() * BH, .4 + Math.random()]) };
+  B.ctx.imageSmoothingEnabled = false;
+  show('sBox'); hudB(); drawB();
+  $('bxMsg').textContent = `Round ${round + 1}: Marley vs ${F.name[0] + F.name.slice(1).toLowerCase()}!`;
+  let n = 3; const cd = $('bxCount'); cd.textContent = n; cd.classList.add('on'); beep(440, .1);
+  B.iv = setInterval(() => {
+    if (!B) return; n--;
+    if (n > 0) { cd.textContent = n; beep(440, .1); }
+    else { clearInterval(B.iv); cd.classList.remove('on'); beep(880, .2); B.started = true; $('bxMsg').textContent = TOUCH ? 'Dodge when he flashes, swing when he\'s dazed!' : 'Dodge (← →) when he flashes, swing (Space) when he\'s dazed!'; B.last = performance.now(); B.raf = requestAnimationFrame(loopB); }
+  }, 700);
+}
+const rnd = (a, b) => a + Math.random() * (b - a);
+function hudB() {
+  $('bxRound').textContent = `${B.round + 1}/2`;
+  $('bxStars').textContent = B.stars;
+  $('bxScore').textContent = B.score;
+  $('bxBig').disabled = !B.stars || !B.started || B.over || B.foe.st !== 'daze';
+  const f=B.foe, cue = !B.started ? 'GET READY' : f.st==='ko' ? 'KNOCKOUT!' : f.st==='daze' ? 'SWING NOW!' : f.st==='wind' ? (B.round===0 ? (f.evaded?'READY!':f.side>0?'◀ DODGE!':'DODGE! ▶') : 'WATCH OUT!') : 'WATCH HIS HANDS';
+  if ($('bxMsg').textContent !== cue) $('bxMsg').textContent=cue;
+  $('bxMsg').dataset.phase=f.st;
+  $('bxL').classList.toggle('cue',B.round===0&&f.st==='wind'&&!f.fakeNow&&f.side>0);
+  $('bxR').classList.toggle('cue',B.round===0&&f.st==='wind'&&!f.fakeNow&&f.side<0);
+  $('bxSwing').classList.toggle('cue',f.st==='daze');
+  $('bxSwing').disabled=!B.started||B.over;
+
+}
+function sayB(t) { B.foe.said = t; B.foe.saidT = 1.6; }
+/* ---------- the fight ---------- */
+function loopB(now) {
+  if (!B || B.over) return;
+  const dt=Math.min(.05,(now-B.last)/1000); B.last=now; B.t+=dt;
+  const f=B.foe,m=B.m,F=B.F;
+  for(const k of ['dodgeT','swing','cd','hurt']) m[k]=Math.max(0,m[k]-dt);
+  if(!m.dodgeT)m.dodge=0;
+  for(const k of ['hurt','saidT','blockT']) f[k]=Math.max(0,(f[k]||0)-dt);
+  B.shake=Math.max(0,B.shake-dt); f.tt-=dt;
+  function wind(side,quick=false){f.st='wind';f.side=side;f.fakeNow=false;f.evaded=false;f.tt=f.wlen=quick?.76:(B.round?1.05:1.45);beep(330,.08);}
+  if(f.tt<=0){
+    if(f.st==='idle'){f.combo=0;f.turn=(f.turn||0)+1;wind(B.round?(Math.random()<.5?1:-1):(f.turn%2?1:-1));}
+    else if(f.st==='wind'){
+      f.st='hit';f.tt=.23;
+      if(f.evaded || (m.dodge===-f.side&&m.dodgeT>0)){
+        B.stars=Math.min(3,B.stars+1);B.score+=50;f.missed=true;beep(760,.08);B.pops.push({x:128,y:112,t:0,text:'MISS!'});
+      }else{f.missed=false;m.hp=Math.max(0,m.hp-(B.round?16:9));m.hurt=.45;B.hitsTaken++;B.shake=.24;buzz(80);beep(120,.18);if(!m.hp)return endB(false);}
+    }else if(f.st==='hit'){
+      if(B.round && f.turn%3===0&&!f.combo){f.combo=1;wind(-f.side,true);}
+      else{f.st='daze';f.tt=f.missed?(B.round?1.55:2.25):.65;}
+    }else if(f.st==='daze'){f.st='idle';f.tt=B.round?.65:.85;}
+    else if(f.st==='ko')return endRound();
+  }
+  B.pops.forEach(p=>p.t+=dt);B.pops=B.pops.filter(p=>p.t<.8);hudB();drawB();B.raf=requestAnimationFrame(loopB);
+}
+function dodgeB(dir){
+ if(!B||!B.started||B.over)return;const f=B.foe,m=B.m;
+ if(m.swing>.12)return;
+ m.dodge=dir;m.dodgeT=.48;
+ if(f.st==='wind') {f.evaded=dir===-f.side;if(f.evaded)m.dodgeT=Math.max(.48,f.tt+.24);}
+ beep(420,.04,'triangle',.04);drawB();
+}
+function swingB(big,head=false){
+ if(!B||!B.started||B.over||B.m.cd>0)return;const f=B.foe,m=B.m;
+ if(f.st==='ko'||(big&&(!B.stars||f.st!=='daze')))return;
+ m.dodge=0;m.dodgeT=0;m.swing=.24;m.cd=big?.45:head?.34:.23;
+ if(f.st!=='daze'){f.blockT=.22;beep(180,.06);B.pops.push({x:128,y:85,t:0,text:'BLOCK!',dim:true});return;}
+ if(big)B.stars--;f.hp=Math.max(0,f.hp-(big?30:head?15:12));f.hurt=.22;B.shake=.12;B.counters++;B.score+=big?300:150;
+ B.pops.push({x:128,y:80,t:0,text:big?'KA-BONK!':'BONK!'});beep(big?220:340,.12,'square',.08);buzz(25);
+ if(!f.hp){f.st='ko';f.tt=1.8;B.score+=500;beep(784,.3);}
+ hudB();drawB();
+}
+function endRound() {
+  B.over = true; cancelAnimationFrame(B.raf);
+  const keep = { stars: B.stars, score: B.score + Math.round(B.m.hp) * 5, counters: B.counters, hitsTaken: B.hitsTaken };
+  if (B.round === 0) {
+    $('bxMsg').textContent = 'Marv is down! Here comes Harry…';
+    setTimeout(() => { if (B && B.over && B.round === 0) startC4P(1, keep); }, 1600);
+  } else { B.score = keep.score; endB(true); }
+}
+function endB(won) {
+  if (!B) return;
+  B.over = true; cancelAnimationFrame(B.raf); clearInterval(B.iv); drawB();
+  const s = !won ? 0 : B.hitsTaken <= 2 ? 3 : B.hitsTaken <= 5 ? 2 : 1;
+  if (s > stars[3]) { stars[3] = s; store.set('bhh_stars', stars); }
+  const score = Math.max(0, B.score);
+  const newBest = score > best[3]; if (newBest) { best[3] = score; store.set('bhh_best', best); }
+  const done = won && allClear(), total = best.slice(0, 4).reduce((a, b) => a + b, 0);
+  const lost = B.round === 0 ? 'Marv' : 'Harry';
+  setTimeout(() => showResult({ ch: 3, won, s, score, newBest, badge: done ? badgeHTML() : '',
+    title: won ? (done ? 'You Defended Bay Hill!' : 'Marley Knocked Them Out!') : `${lost} Got the Best of Marley!`,
+    detail: won ? `${B.counters} counter-swing${B.counters === 1 ? '' : 's'} · hit ${B.hitsTaken} time${B.hitsTaken === 1 ? '' : 's'}${done ? `<br>All 4 chapters cleared · best total ${total.toLocaleString()}` : (allClear() ? '' : '<br>Clear every chapter to earn the Wet Bandits Defeated badge.')}${s < 3 ? '<br>Get hit twice or less for ★★★.' : ''}`
+                : 'Wait for the flash, dodge, then swing while he\'s seeing stars.',
+    retry: () => startC4P(0), shareText: won ? `Old Man Marley and I knocked out the Wet Bandits (${score} points) in the Bay Hill Drive Heist! 🎄` : 'The Wet Bandits are tougher than they look. Bay Hill Drive Heist 🎄' }), 600);
+}
+/* ---------- drawing: big 8-bit showdown look (all original art) ---------- */
+const PAL = {
+  marv:  { coat: '#695044', coatD: '#382a27', coatL: '#a08061', hat: '#5a5a66', hatD: '#383842', hair: '#4a2c16', glove: '#6b4423', gloveD: '#3e2612', gloveL: '#9a6a3a', skin: '#f0c49a', skinD: '#c8936a', name: 'MARV', bar: '#c08aff', sh: 44, waist: 30, hrx: 17, hry: 25, arm: 9 },
+  harry: { coat: '#434c57', coatD: '#252b35', coatL: '#78818b', hat: '#22222a', hatD: '#101016', hair: '#2a1a10', glove: '#2a2a30', gloveD: '#111116', gloveL: '#55555e', skin: '#eab88c', skinD: '#bf8a60', name: 'HARRY', bar: '#ffa040', sh: 52, waist: 38, hrx: 20, hry: 22, arm: 11 }
+};
+const OUT = '#10080c';
+function blob(c, cx, cy, rx, ry, col) {          // pixel-snapped filled ellipse
+  c.fillStyle = col;
+  for (let y = -ry; y <= ry; y++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (y * y) / (ry * ry)))); c.fillRect(Math.round(cx - w), Math.round(cy + y), w * 2 + 1, 1); }
+}
+function oblob(c, cx, cy, rx, ry, col, out) { blob(c, cx, cy, rx + 1, ry + 1, out || OUT); blob(c, cx, cy, rx, ry, col); }
+function limb(c, x1, y1, x2, y2, r, col, colD) {   // thick arm segment with outline + shading
+  const n = Math.max(2, Math.ceil(Math.hypot(x2 - x1, y2 - y1) / 2));
+  for (const [rr, cc] of [[r + 1, OUT], [r, colD], [r - 2, col]]) for (let i = 0; i <= n; i++) { const t = i / n; blob(c, x1 + (x2 - x1) * t, y1 + (y2 - y1) * t, rr, rr, cc); }
+}
+function glove(c, x, y, r, P, facing) {            // big work glove: shaded mitt, knuckles, thumb, cuff
+  oblob(c, x, y, r, Math.round(r * .92), P.gloveD);
+  blob(c, x - r * .12, y - r * .12, Math.round(r * .82), Math.round(r * .74), P.glove);
+  blob(c, x - r * .35, y - r * .4, Math.max(1, Math.round(r * .28)), Math.max(1, Math.round(r * .18)), P.gloveL);
+  c.fillStyle = P.gloveD; for (let i = -1; i <= 1; i++) c.fillRect(Math.round(x + i * r * .38 - 1), Math.round(y - r * .1), 2, Math.round(r * .5));
+  oblob(c, x + facing * r * .78, y + r * .25, Math.round(r * .32), Math.round(r * .42), P.glove);
+}
+function face(c, x, y, P, mood) {
+  // head, ears, hair/hat, eyes, brows, mouth
+  const rx = P.hrx, ry = P.hry;
+  oblob(c, x - rx - 1, y + 2, 4, 6, P.skinD); oblob(c, x + rx + 1, y + 2, 4, 6, P.skinD);
+  oblob(c, x, y, rx, ry, P.skin);
+  oblob(c, x, y + ry - 7, Math.round(rx * .78), 9, P.skin);                       // jaw
+  blob(c, x + 6, y + 6, Math.round(rx * .55), Math.round(ry * .6), P.skinD); blob(c, x - 2, y + 1, rx - 4, ry - 4, P.skin); blob(c, x - 1, y + ry - 7, Math.round(rx * .66), 7, P.skin);
+  if (P.name === 'HARRY') {                              // knit beanie with a cuff
+    oblob(c, x, y - 13, 22, 13, P.hat); c.fillStyle = P.hatD; c.fillRect(x - 22, y - 9, 45, 6);
+    c.fillStyle = P.hat; for (let i = -18; i < 20; i += 5) c.fillRect(x + i, y - 22, 2, 10);
+  } else {                                                // flat cap with a brim, curly hair at the sides
+    blob(c, x - 18, y - 4, 5, 8, P.hair); blob(c, x + 18, y - 4, 5, 8, P.hair);
+    oblob(c, x, y - 15, 23, 10, P.hat); c.fillStyle = OUT; c.fillRect(x - 24, y - 8, 36, 4); c.fillStyle = P.hatD; c.fillRect(x - 23, y - 8, 34, 3);
+  }
+  const ey = y - 1;
+  if (mood === 'daze') {                                  // swirly eyes, tongue out
+    for (const ex of [-8, 8]) { c.fillStyle = '#fff'; c.fillRect(x + ex - 4, ey - 3, 8, 7); c.fillStyle = OUT; c.fillRect(x + ex - 3, ey - 2, 6, 1); c.fillRect(x + ex + 2, ey - 2, 1, 4); c.fillRect(x + ex - 3, ey + 1, 5, 1); c.fillRect(x + ex - 3, ey - 1, 1, 2); c.fillRect(x + ex - 1, ey, 2, 1); }
+    c.fillStyle = OUT; c.fillRect(x - 7, y + 10, 14, 6); c.fillStyle = '#e05a6a'; c.fillRect(x - 3, y + 13, 6, 6);
+  } else if (mood === 'hurt' || mood === 'ko') {          // eyes squeezed shut, mouth wide
+    c.fillStyle = OUT; for (const ex of [-8, 8]) { c.fillRect(x + ex - 4, ey, 3, 1); c.fillRect(x + ex - 1, ey + 1, 3, 1); c.fillRect(x + ex + 2, ey, 3, 1); }
+    blob(c, x, y + 13, 5, 5, OUT); blob(c, x, y + 14, 3, 3, '#8a2030');
+  } else {
+    const angry = mood === 'wind' || mood === 'hit';
+    for (const ex of [-8, 8]) {
+      c.fillStyle = '#fff'; c.fillRect(x + ex - 4, ey - 2, 8, 6);
+      c.fillStyle = OUT; c.fillRect(x + ex - 1 + (mood === 'block' ? 0 : (ex < 0 ? 1 : -1)), ey - 1, 3, 4);
+      c.fillStyle = P.hair; const tilt = angry ? (ex < 0 ? 2 : -2) : 0;
+      c.fillRect(x + ex - 5, ey - 6 + (ex < 0 ? -tilt : tilt) * .5, 10, 3); c.fillRect(x + ex + (ex < 0 ? 1 : -5), ey - 5 + tilt * .5, 4, 2);
+    }
+    blob(c, x, y + 5, 3, 3, P.skinD);                                     // nose
+    c.fillStyle = OUT;
+    if (angry) { c.fillRect(x - 8, y + 12, 16, 5); c.fillStyle = '#fff'; c.fillRect(x - 7, y + 13, 14, 2); }   // gritted teeth
+    else if (mood === 'block') { c.fillRect(x - 5, y + 14, 10, 2); }
+    else { c.fillRect(x - 8, y + 12, 3, 2); c.fillRect(x - 5, y + 14, 10, 2); c.fillRect(x + 5, y + 12, 3, 2); c.fillStyle = '#fff'; c.fillRect(x - 4, y + 13, 8, 1); }  // smug grin
+    c.fillStyle = P.skinD; for (let i = 0; i < 14; i++) c.fillRect(x - 12 + (i * 7) % 24, y + 9 + (i * 5) % 9, 1, 1);  // stubble
+  }
+}
+function drawFoe(c, f, P) {
+  const s = f.side || 1, t = B.t;
+  let cx = 128, cy = P.name === 'MARV' ? 69 : 88, lean = 0, mood = 'idle';
+  let hl, hr, el, er, rl = 13, rr = 13;                      // hand + elbow positions (left/right on screen)
+  const sway = Math.round(Math.sin(t * 3.2) * 3), bob = Math.round(Math.sin(t * 6.4) * 1.5);
+  if (f.st === 'idle' && f.blockT > 0) {
+    mood = 'block'; hl = [cx - 9, cy + 6]; hr = [cx + 9, cy + 10]; el = [cx - 40, cy + 52]; er = [cx + 40, cy + 52]; rl = rr = 16;
+  } else if (f.st === 'idle') {
+    cx += sway; cy += bob; hl = [cx - 24, cy + 30]; hr = [cx + 24, cy + 30]; el = [cx - 50, cy + 58]; er = [cx + 50, cy + 58];
+  } else if (f.st === 'wind') {
+    const k = Math.max(0, Math.min(1, 1 - f.tt / f.wlen)); mood = 'wind'; lean = s * (4 + k * 8); cx += lean; cy -= Math.round(k * 4);
+    const back = [cx + s * (52 + k * 14), cy - 6 - k * 14], guard = [cx - s * 22, cy + 28];
+    if (s > 0) { hr = back; hl = guard; er = [cx + 66, cy + 34]; el = [cx - 48, cy + 58]; rr = 12; } else { hl = back; hr = guard; el = [cx - 66, cy + 34]; er = [cx + 48, cy + 58]; rl = 12; }
+  } else if (f.st === 'hit') {
+    mood = 'hit'; cx -= s * 6; cy += 6;
+    const fist = [128 + s * 10, 138], guard = [cx + s * 22, cy + 28];
+    if (s > 0) { hr = fist; hl = guard; er = [cx + 34, cy + 76]; el = [cx - 48, cy + 58]; rr = 34; } else { hl = fist; hr = guard; el = [cx - 34, cy + 76]; er = [cx + 48, cy + 58]; rl = 34; }
+  } else if (f.st === 'daze') {
+    mood = 'daze'; cx += Math.round(Math.sin(t * 7) * 6); cy += 10;
+    hl = [cx - 38, cy + 92]; hr = [cx + 38, cy + 92]; el = [cx - 50, cy + 66]; er = [cx + 50, cy + 66];
+  } else {                                                // ko
+    mood = 'ko'; const k = Math.min(1, (1.8 - f.tt) / 1.2); cy += Math.round(k * 70); cx += Math.round(k * 10);
+    hl = [cx - 60, cy - 10]; hr = [cx + 60, cy - 14]; el = [cx - 52, cy + 20]; er = [cx + 52, cy + 20];
+  }
+  if (f.hurt > 0 && f.st !== 'ko') { mood = 'hurt'; cx += 5; }
+  // torso (coat): shoulders, shading, zipper, collar
+  const tx = cx, ty = cy + 24;
+  const H = 100;                                      // shoulder line to the bottom of the screen
+  const half = y => { const k = Math.min(1, Math.max(0, (y - 14) / 62)); return P.sh - (P.sh - P.waist) * k; };
+  for (const [grow, col] of [[1, OUT], [0, P.coatD]]) { c.fillStyle = col; for (let y = 6 - grow; y < H; y++) { const w = Math.round(half(y) + grow - (y < 14 ? (14 - y) * (14 - y) / 9 : 0)); c.fillRect(tx - w, ty + y, w * 2 + 1, 1); } }
+  c.fillStyle = P.coat; for (let y = 8; y < H; y++) { const w = Math.round(half(y) - 3 - (y < 14 ? (14 - y) * (14 - y) / 9 : 0)); c.fillRect(tx - w, ty + y, Math.round(w * 1.45), 1); }
+  c.fillStyle = P.coatL; for (let y = 12; y < 30; y++) c.fillRect(tx - Math.round(half(y)) + 4, ty + y, 10, 1);       // light on the left shoulder
+  c.fillStyle = P.coatD; c.fillRect(tx - 18, ty + 50, 3, 26); c.fillRect(tx + 16, ty + 50, 3, 26);                    // chest seams
+  c.fillStyle = OUT; c.fillRect(tx - 1, ty + 14, 2, H); c.fillStyle = '#d0d0d8'; for (let i = 0; i < 8; i++) c.fillRect(tx - 1, ty + 18 + i * 10, 2, 3);
+  c.fillStyle = OUT; c.fillRect(tx - P.waist - 2, ty + 80, P.waist * 2 + 5, 6); c.fillStyle = '#2a1a10'; c.fillRect(tx - P.waist - 1, ty + 81, P.waist * 2 + 3, 4); c.fillStyle = '#c8a040'; c.fillRect(tx - 4, ty + 81, 8, 4);
+  // collar + neck
+  oblob(c, tx, ty + 6, 15, 7, P.coatD); blob(c, tx, ty + 4, 8, 6, P.skinD);
+  c.fillStyle = P.coatL; c.fillRect(tx - 15, ty + 6, 9, 3); c.fillRect(tx + 7, ty + 6, 9, 3);
+  // arms from the shoulders
+  const shL = [tx - P.sh + 8, ty + 16], shR = [tx + P.sh - 8, ty + 16];
+  const arm = (sh, el, h) => { limb(c, sh[0], sh[1], el[0], el[1], P.arm + 1, P.coat, P.coatD); limb(c, el[0], el[1], h[0], h[1], P.arm, P.coat, P.coatD); };
+  // head
+  const hx = cx + (mood === 'hurt' ? 4 : 0), hy = cy + (mood === 'daze' ? 4 : 0);
+  if (f.st === 'hit' || (f.st === 'idle' && f.blockT > 0)) { face(c, hx, hy, P, mood); arm(shL, el, hl); arm(shR, er, hr); }
+  else { arm(shL, el, hl); arm(shR, er, hr); face(c, hx, hy, P, mood); }
+  if (f.st === 'hit') { const g = s > 0 ? hl : hr; glove(c, g[0], g[1], s > 0 ? rl : rr, P, s > 0 ? 1 : -1); B.punch = { at: s > 0 ? hr : hl, r: s > 0 ? rr : rl, f: s > 0 ? -1 : 1, P }; }
+  else { glove(c, hl[0], hl[1], rl, P, 1); glove(c, hr[0], hr[1], rr, P, -1); B.punch = null; }
+  if (f.st === 'wind' && f.tt < f.wlen * .55 && Math.floor(f.flash * 14) % 2) {                // the tell: his glove flashes
+    const g = s > 0 ? hr : hl; c.globalAlpha = .7; blob(c, g[0], g[1], (s > 0 ? rr : rl) + 3, (s > 0 ? rr : rl) + 3, '#fff6c0'); c.globalAlpha = 1;
+  }
+  if (f.st === 'daze' || f.st === 'ko') for (let i = 0; i < 4; i++) { const a = t * 5 + i * 1.57, x = hx + Math.cos(a) * 26, y = hy - 26 + Math.sin(a) * 5;
+    c.fillStyle = '#ffd34d'; c.fillRect(x - 1, y - 3, 3, 7); c.fillRect(x - 3, y - 1, 7, 3); }
+  return { hx, hy };
+}
+function drawMarley(c, m) {
+  const x = 128 + m.dodge * 70, y = BH + 34 + (m.hurt > 0 ? 6 : 0);
+  c.save(); c.globalAlpha = m.hurt > 0 && Math.floor(B.t * 20) % 2 ? .45 : .92;
+  // shovel: rests on his right shoulder, swings up and over toward the bandit
+  const k = m.swing > 0 ? 1 - m.swing / .28 : 0, ang = m.swing > 0 ? 0.9 - k * 1.7 : 0.9;
+  const sx = x + 34, sy = y - 54, len = 62 + (m.swing > 0 ? Math.sin(k * Math.PI) * 30 : 0);
+  const bx = sx + Math.sin(ang) * len, by = sy - Math.cos(ang) * len;
+  limb(c, sx, sy + 20, bx, by, 3, '#a8743a', '#6b4423');
+  const br = m.swing > 0 ? 13 + k * 8 : 11;
+  oblob(c, bx, by, br, Math.round(br * 1.1), '#7c8794'); blob(c, bx - 2, by - 3, Math.round(br * .7), Math.round(br * .7), '#c3ccd8'); blob(c, bx - 4, by - 5, 3, 2, '#fff');
+  // body from behind: big coat shoulders, scarf, grey hair, ears
+  oblob(c, x, y - 18, 62, 40, '#252c35'); blob(c, x + 8, y - 12, 50, 32, '#151c25'); blob(c, x - 20, y - 34, 26, 12, '#47515b');
+  oblob(c, x, y - 58, 20, 7, '#a0201e'); c.fillStyle = '#c8302a'; c.fillRect(x - 18, y - 60, 36, 2);
+  oblob(c, x - 20, y - 74, 4, 6, '#d8a67c'); oblob(c, x + 20, y - 74, 4, 6, '#d8a67c');
+  oblob(c, x, y - 80, 21, 21, '#c9ced6'); blob(c, x + 5, y - 76, 15, 15, '#9aa2ae'); blob(c, x - 6, y - 88, 9, 6, '#e8ecf2');
+  // gloved hands on the handle
+  oblob(c, sx - 6, sy + 22, 8, 7, '#5a3a1e'); oblob(c, sx + 2, sy + 2, 7, 7, '#5a3a1e');
+  c.restore();
+}
+// Original low-resolution sprite artwork, rendered with hard pixel edges.
+const spriteCanvas=document.createElement('canvas');spriteCanvas.width=128;spriteCanvas.height=112;
+function pixelFighter(c,f,P){
+ const q=spriteCanvas.getContext('2d');q.clearRect(0,0,128,112);q.save();
+ const marv=P.name==='MARV', side=f.side||1, wind=f.st==='wind', hit=f.st==='hit', hurt=f.hurt>0, daze=f.st==='daze';
+ let x=64+(wind?side*8:hit?-side*8:hurt?4:Math.round(Math.sin(B.t*5))),y=marv?20:29;
+ if(f.st==='ko'){y+=Math.round((1.8-f.tt)*30);x+=Math.round((1.8-f.tt)*16);}
+ q.translate(x,y);const ink='#171018',skin='#f4b77c',shade='#bd7048',light='#ffe0a3',coat=marv?'#a47545':'#526a83',dark=marv?'#59412f':'#293849';
+ const poly=(pts,col)=>{q.fillStyle=col;q.beginPath();pts.forEach(([a,b],i)=>i?q.lineTo(a,b):q.moveTo(a,b));q.closePath();q.fill();};
+ const r=(a,b,w,h,col)=>{q.fillStyle=col;q.fillRect(a,b,w,h);};
+ const w=marv?23:30, h=marv?29:23;
+ poly([[-w,37],[-w-5,49],[-w+2,72],[w-2,72],[w+5,49],[w,37],[12,31],[-12,31]],ink);
+ poly([[-w+3,39],[-w-2,49],[-w+5,69],[w-5,69],[w+2,49],[w-3,39],[10,34],[-10,34]],coat);
+ poly([[0,38],[w-3,39],[w+2,49],[w-5,69],[0,69]],dark);r(-2,42,3,27,ink);for(let i=0;i<3;i++)r(2,48+i*8,2,2,'#e2bc78');
+ poly([[-13,33],[-4,39],[-10,48],[-18,38]],dark);poly([[13,33],[4,39],[10,48],[18,38]],dark);
+ // distinct faces: long curly-haired Marv, squat beanie-wearing Harry
+ const hw=marv?13:17;
+ poly([[-hw,-3],[-hw-3,4],[-hw-3,h-7],[-hw+3,h+2],[hw-3,h+2],[hw+3,h-7],[hw+3,4],[hw,-3]],ink);
+ poly([[-hw+1,1],[-hw-1,6],[-hw-1,h-8],[-hw+4,h],[hw-4,h],[hw+1,h-8],[hw+1,6],[hw-1,1]],skin);
+ poly([[4,3],[hw-1,2],[hw+1,6],[hw+1,h-8],[hw-4,h],[4,h]],shade);
+ if(marv){for(let i=0;i<5;i++){r(-17+i%2*2,2+i*4,5,5,'#472719');r(13-i%2*2,2+i*4,5,5,'#472719');}poly([[-17,2],[-14,-7],[-7,-10],[10,-10],[16,-5],[17,1],[5,3],[-18,4]],ink);r(-13,-6,25,5,'#71685c');r(-18,1,25,3,'#4a423c');}
+ else{poly([[-19,4],[-19,-5],[-13,-12],[10,-12],[18,-6],[19,4]],ink);r(-15,-7,30,9,'#303744');for(let i=-12;i<14;i+=4)r(i,-6,2,7,'#58616c');r(-18,1,36,5,'#171d28');}
+ for(const e of [-8,8]){r(e-5,8,9,5,ink);r(e-4,9,7,3,'#fff1d5');r(e-1,9,3,3,ink);r(e-5,6+(wind?(e<0?0:2):0),9,2,ink);}
+ r(-2,12,5,7,shade);r(-3,13,4,4,light);
+ if(hurt||daze){r(-6,h-8,12,6,ink);r(-3,h-4,6,2,'#d85955');}else{r(-8,h-7,16,4,ink);r(-6,h-7,12,2,'#fff1d5');}
+ function fist(gx,gy,sz){poly([[gx-sz,gy-5],[gx-sz+3,gy-sz],[gx+sz-3,gy-sz],[gx+sz,gy-5],[gx+sz,gy+sz-3],[gx+sz-4,gy+sz],[gx-sz+3,gy+sz],[gx-sz,gy+3]],ink);r(gx-sz+3,gy-sz+3,sz*2-6,sz*2-6,marv?'#98623b':'#394654');r(gx-sz+4,gy-sz+4,sz*2-8,3,marv?'#d39b60':'#75869b');for(let i=-1;i<=1;i++)r(gx+i*4,gy-2,2,6,ink);}
+ for(const d of [-1,1]){let gx=d*(w-3),gy=43;if(wind&&d===side){gx=d*(w+8);gy=18;}if(hit&&d===side){gx=d*12;gy=65;}if(daze){gx=d*(w+6);gy=58;}poly([[d*(w-5),39],[gx-8,gy-4],[gx-8,gy+8],[gx+8,gy+8],[gx+8,gy-4],[d*(w+3),48]],ink);fist(gx,gy,hit&&d===side?16:11);}
+ if(wind){r(side*(w+8)-2,4,4,7,'#fff1a0');r(side*(w+8)-4,6,8,3,'#fff1a0');}
+ if(daze){for(let i=0;i<3;i++){let a=B.t*6+i*2.1;let xx=Math.round(Math.cos(a)*20),yy=Math.round(-9+Math.sin(a)*4);r(xx-1,yy-3,3,7,'#ffe45b');r(xx-3,yy-1,7,3,'#ffe45b');}}
+ // trousers and boots, behind the torso lower edge
+ const leg=marv?10:13;for(const d of [-1,1]){let lx=d*leg;r(lx-8,70,16,18,ink);r(lx-6,70,12,16,marv?'#544a42':'#283342');r(lx-6,72,4,12,marv?'#82715d':'#4e6071');r(lx-9,85,19,8,ink);r(lx-7,86,15,3,'#76685a');}
+ q.restore();c.drawImage(spriteCanvas,48,27,160,140);B.punch=null;return {hx:48+x*1.25,hy:27+(y+12)*1.25};
+}
+function pixelMarley(c,m){const x=128+m.dodge*36,y=207+(m.hurt?5:0);c.save();c.translate(x,y);c.scale(.48,.48);const r=(a,b,w,h,col)=>{c.fillStyle=col;c.fillRect(a,b,w,h);};
+ r(-37,-28,74,34,'#16131b');r(-30,-36,60,36,'#354354');r(-23,-30,46,30,'#26303d');r(-18,-43,36,9,'#8c252c');r(-17,-65,34,26,'#17131b');r(-13,-69,26,28,'#aeb9c4');r(-9,-72,18,6,'#e1e5e5');r(-13,-63,6,16,'#e1e5e5');r(8,-60,5,17,'#788899');r(-19,-55,6,10,'#d6a17c');r(13,-55,6,10,'#d6a17c');
+ c.save();c.translate(29,-24);c.rotate(m.swing?-.95:.25);r(-3,-77,6,84,'#5b3827');r(-1,-77,2,84,'#d09a54');r(-14,-93,28,22,'#16131b');r(-11,-90,22,17,'#8799ac');r(-8,-88,6,13,'#dbe4eb');c.restore();r(21,-32,14,12,'#65442e');r(-24,0,20,20,'#16131b');r(4,0,20,20,'#16131b');r(-21,0,14,16,'#354354');r(7,0,14,16,'#354354');r(-25,16,23,8,'#17131b');r(3,16,23,8,'#17131b');c.restore();}
+function drawB() {
+  const c = B.ctx, f = B.foe, m = B.m, F = B.F, P = PAL[F.who];
+  c.save();
+  if (B.shake) c.translate(Math.round((Math.random() - .5) * 8), Math.round((Math.random() - .5) * 4));
+  c.fillStyle='#071b24';c.fillRect(0,0,256,224);
+  c.fillStyle='#9bbdb1';c.fillRect(0,0,256,39);c.fillStyle='#315b59';for(let x=0;x<256;x+=16)c.fillRect(x,0,1,39);for(let y=0;y<39;y+=8)c.fillRect(0,y,256,1);
+  c.fillStyle='#17131b';c.fillRect(0,40,256,39);
+  for(let row=0;row<3;row++)for(let i=0;i<25;i++){let x=i*11+(row%2)*5,y=44+row*11;c.fillStyle=['#b66c50','#e6a47c','#b88963'][i%3];c.fillRect(x,y,7,8);c.fillStyle='#20171a';c.fillRect(x+1,y+2,2,2);c.fillRect(x+5,y+2,1,2);c.fillStyle=['#a73336','#426d55','#364c6e'][i%3];c.fillRect(x-1,y+8,9,3);}
+  c.fillStyle='#08788a';c.fillRect(0,79,256,145);c.fillStyle='#076e80';c.fillRect(0,215,256,9);
+  for(let i=0;i<3;i++){let y=49+i*12;c.strokeStyle='#f8e6d2';c.lineWidth=2;c.beginPath();c.moveTo(12,y);c.lineTo(244,y);c.lineTo(255,y+18);c.stroke();c.beginPath();c.moveTo(12,y);c.lineTo(0,y+18);c.stroke();}
+  for(const x of [10,246]){c.fillStyle='#e9a789';c.fillRect(x-3,43,6,37);for(let i=0;i<3;i++){c.fillStyle='#07566c';c.fillRect(x-5,48+i*12,10,5);}}
+  for(let i=0;i<24;i++){c.fillStyle=['#ffca50','#e95145','#69c875'][i%3];c.fillRect(i*11,40,3,2);}
+  // the bandit and Marley
+  const head = pixelFighter(c, f, P);
+  if(f.st==='daze' && F.who==='marv' && f.hurt>0){c.fillStyle='#8b4435';c.fillRect(head.hx-7,head.hy-14,14,8);c.fillStyle='#d98b65';c.fillRect(head.hx-5,head.hy-13,10,5);}
+  if(f.st==='ko' && F.who==='harry'){c.fillStyle='#202029';c.fillRect(192,70-Math.round(f.tt*12),22,10);c.fillRect(189,78-Math.round(f.tt*12),28,4);}
+  pixelMarley(c, m);
+  if (B.punch) glove(c, B.punch.at[0], B.punch.at[1], B.punch.r, B.punch.P, B.punch.f);
+  // health bars, arcade style
+  const bar = (x, label, hp, max, col, right) => {
+    c.fillStyle = OUT; c.fillRect(x, 4, 112, 20); c.fillStyle = '#2a2236'; c.fillRect(x + 1, 5, 110, 18);
+    c.font = 'bold 8px monospace'; c.textAlign = right ? 'right' : 'left'; c.fillStyle = '#fff'; c.fillText(label, right ? x + 108 : x + 4, 13);
+    c.fillStyle = '#501010'; c.fillRect(x + 4, 16, 104, 5);
+    const w = Math.round(104 * Math.max(0, hp) / max); c.fillStyle = col; right ? c.fillRect(x + 108 - w, 16, w, 5) : c.fillRect(x + 4, 16, w, 5);
+    c.fillStyle = '#ffffff55'; right ? c.fillRect(x + 108 - w, 16, w, 1) : c.fillRect(x + 4, 16, w, 1);
+  };
+  bar(4, 'MARLEY', m.hp, 100, '#3fdc78', false); bar(140, P.name, f.hp, F.hp, P.bar, true);
+  c.font = 'bold 9px monospace'; c.textAlign = 'center'; c.fillStyle = '#ffd34d'; c.fillText('R' + (B.round + 1), 128, 16);c.fillStyle='#073d50';c.fillRect(4,26,248,12);c.fillStyle='#fff';c.textAlign='left';c.fillText('★ '+B.stars+'  POINTS '+B.score,8,35);c.textAlign='right';let sec=Math.floor(B.t);c.fillText(Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0'),248,35);
+  // speech bubble
+  if (f.saidT > 0 && f.st !== 'ko') {
+    c.font = 'bold 8px monospace'; const t = f.said, w = Math.ceil(c.measureText(t).width) + 10, bx = Math.max(4, Math.min(BW - w - 4, head.hx - w / 2)), by = 30;
+    c.fillStyle = OUT; c.fillRect(bx - 1, by - 1, w + 2, 14); c.fillStyle = '#fff'; c.fillRect(bx, by, w, 12);
+    c.fillStyle = '#fff'; c.fillRect(Math.round(head.hx) - 2, by + 12, 5, 3); c.fillStyle = OUT; c.textAlign = 'left'; c.fillText(t, bx + 5, by + 9);
+  }
+  // impact text
+  B.pops.forEach(p => { const y = p.y - p.t * 22, big = !p.dim && !p.bad && p.text.length > 4;
+    c.font = `bold ${big ? 16 : 12}px monospace`; c.textAlign = 'center';
+    c.fillStyle = OUT; c.fillText(p.text, p.x + 2, y + 2); c.fillStyle = p.bad ? '#ff5a5a' : p.dim ? '#c8d0e0' : '#ffd34d'; c.fillText(p.text, p.x, y); });
+  // snow + flashes
+  c.fillStyle = '#ffffff55'; B.flakes.slice(0,12).forEach(fl => { fl[1] = (fl[1] + fl[2] * .6) % BH; fl[0] = (fl[0] + Math.sin(B.t + fl[1]) * .2 + BW) % BW; c.fillRect(fl[0], fl[1], 1, 1); });
+  if (f.hurt > .22) { c.fillStyle = '#ffffff40'; c.fillRect(0, 0, BW, BH); }
+  if (m.hurt > .3) { c.fillStyle = '#ff000033'; c.fillRect(0, 0, BW, BH); }
+  if (f.st === 'ko') { c.font = 'bold 30px monospace'; c.textAlign = 'center'; c.fillStyle = OUT; c.fillText('K.O.!', 131, 113); c.fillStyle = '#ffd34d'; c.fillText('K.O.!', 128, 110); }
+  c.restore();
+}
+
+/* ---------- controls ---------- */
+[['bxL', -1], ['bxR', 1]].forEach(([id, d]) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); dodgeB(d); }));
+$('bxSwing').addEventListener('pointerdown', e => { e.preventDefault(); swingB(false); });
+$('bxHead').addEventListener('pointerdown', e=>{e.preventDefault();swingB(false,true);});
+$('bxBig').addEventListener('pointerdown', e => { e.preventDefault(); swingB(true); });
+document.addEventListener('keydown', e => {
+  if (!B || B.over || !$('sBox').classList.contains('on') || e.repeat) return;
+  if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); dodgeB(-1); }
+  if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); dodgeB(1); }
+  if (e.key === ' ' || e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); swingB(false); }
+  if (e.key === 'Enter' || e.key === 'b') { e.preventDefault(); swingB(true); }
+});
+document.addEventListener('visibilitychange', () => { if (B && !B.over && B.started) { if(document.hidden) cancelAnimationFrame(B.raf); else { B.last=performance.now(); B.raf=requestAnimationFrame(loopB); } } });
 
 /* ---------------- chapter 4: Marley Saves the Day ---------------- */
 /* Harry and Marv sneak out from behind our yard props and run for the Wet Bandits van. Tap them: Marley's shovel. */
@@ -1535,7 +1934,7 @@ let E = null;
 ['sil_kevin', 'sil_kevin2'].forEach(n => { const i = new Image(); i.src = `assets/${n}.png`; IMGS[n] = i; });
 const MARLEY = new Image(); MARLEY.src = 'assets/marley.jpg';
 const badgeHTML = () => `<div class="badge5"><div><div class="em">🏆</div><b>WET BANDITS<br>DEFEATED</b><small>BAY HILL DRIVE · ${new Date().getFullYear()}</small></div></div>`;
-const allClear = () => stars.slice(0, 3).every(v => v > 0);
+const allClear = () => stars.slice(0, 4).every(v => v > 0);
 
 function introC5() {
   const m = hasYard('MARLEY5');
@@ -1777,7 +2176,7 @@ function toast(t) {
 }
 document.addEventListener('visibilitychange', () => { if (document.hidden && G && !G.over) { G.over = true; cancelAnimationFrame(G.raf); clearInterval(G.iv); $('msg').textContent = 'Paused. Tap Try Again to restart.'; setTimeout(() => G && end(false), 50); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden && D && !D.over) endC3(false); });
-if (/[?&]test\b/.test(location.search)) window.__t = { intro: i => intro(i), startC3: () => startC3(), get D() { return D; }, get MZ() { return MZ; }, get N() { return N; } };
+if (/[?&]test\b/.test(location.search)) window.__t = { intro: i => intro(i), startC3: () => startC3(), get D() { return D; }, get MZ() { return MZ; }, get N() { return N; }, get B() { return B; }, startC4P: (r) => startC4P(r) };
 window.addEventListener('resize', () => { if (E && !E.over) sizeC5(); if (K && !K.over) sizeC4(); if (G && !G.over) G.L = layout(); });
 })();
 </script>
