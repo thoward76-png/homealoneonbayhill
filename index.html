@@ -519,6 +519,7 @@ const GIVING = {
     ],
     seasonRaised: null,         // 2026 so far, e.g. 850
     seasonGoal: null,           // e.g. 2000
+    showAfter: 250,             // keep the 2026 number, goal bar and team standings hidden until pledges reach this
     families: null,             // optional extra stat, e.g. number of students helped
     familiesLabel: "students supported",
     updated: ""                 // e.g. "Nov 20, 2026"
@@ -540,13 +541,14 @@ function renderGiving() {
     } else { wrap.style.display = "none"; }
 
     const stats = [];
-    if (GIVING.seasonRaised != null) stats.push([usd(GIVING.seasonRaised), "pledged in 2026"]);
+    const showSeason = GIVING.seasonRaised != null && GIVING.seasonRaised >= GIVING.showAfter;
+    if (showSeason) stats.push([usd(GIVING.seasonRaised), "pledged in 2026"]);
     if (GIVING.history.length) stats.push([String(GIVING.history.length + (GIVING.seasonRaised != null ? 1 : 0)), "Christmas seasons of giving"]);
     if (GIVING.families != null) stats.push([String(GIVING.families), GIVING.familiesLabel]);
     document.getElementById("giveStats").innerHTML = stats.map(s => `<div class="give-stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
 
     const prog = document.getElementById("giveProgress");
-    if (GIVING.seasonGoal && GIVING.seasonRaised != null) {
+    if (GIVING.seasonGoal && showSeason) {
         const pct = Math.min(100, GIVING.seasonRaised / GIVING.seasonGoal * 100);
         document.getElementById("giveProgressText").textContent = `2026 goal: ${usd(GIVING.seasonRaised)} pledged of ${usd(GIVING.seasonGoal)}`;
         setTimeout(() => document.getElementById("giveBar").style.width = pct + "%", 200);
@@ -718,7 +720,9 @@ function giveClick(app) {
 
 function renderTeams() {
     const rows = B.characters.map(c => [c, Number(CTL["team:" + c]) || 0]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
-    const box = $("teams"); if (!rows.length) { box.hidden = true; return; }
+    const box = $("teams");
+    const ready = GIVING.seasonRaised != null && GIVING.seasonRaised >= GIVING.showAfter;
+    if (!ready || rows.length < 2) { box.hidden = true; return; }
     const max = rows[0][1];
     box.innerHTML = `<h3>🏆 Team Standings</h3>` + rows.map(([n, v]) =>
         `<div class="team-row"><span class="nm">Team ${n}</span><span class="tb"><div data-w="${v / max * 100}"></div></span><span class="amt">${usd(v)}</span></div>`).join("") +
@@ -740,6 +744,7 @@ B.getControl().then(d => {
     if (num("giving_goal_2026") != null) GIVING.seasonGoal = num("giving_goal_2026");
     if (num("giving_extra_number") != null) { GIVING.families = num("giving_extra_number"); GIVING.familiesLabel = CTL.giving_extra_label || GIVING.familiesLabel; }
     if (CTL.giving_updated) GIVING.updated = CTL.giving_updated;
+    if (num("giving_show_after") != null) GIVING.showAfter = num("giving_show_after");
     $("giveTotalWrap").style.display = ""; $("giveProgress").style.display = "";
     renderGiving(); renderTeams(); renderStatus();
 });
