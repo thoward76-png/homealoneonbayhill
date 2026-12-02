@@ -540,7 +540,7 @@ function renderGiving() {
     } else { wrap.style.display = "none"; }
 
     const stats = [];
-    if (GIVING.seasonRaised != null) stats.push([usd(GIVING.seasonRaised), "given in 2026"]);
+    if (GIVING.seasonRaised != null) stats.push([usd(GIVING.seasonRaised), "pledged in 2026"]);
     if (GIVING.history.length) stats.push([String(GIVING.history.length + (GIVING.seasonRaised != null ? 1 : 0)), "Christmas seasons of giving"]);
     if (GIVING.families != null) stats.push([String(GIVING.families), GIVING.familiesLabel]);
     document.getElementById("giveStats").innerHTML = stats.map(s => `<div class="give-stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
@@ -548,7 +548,7 @@ function renderGiving() {
     const prog = document.getElementById("giveProgress");
     if (GIVING.seasonGoal && GIVING.seasonRaised != null) {
         const pct = Math.min(100, GIVING.seasonRaised / GIVING.seasonGoal * 100);
-        document.getElementById("giveProgressText").textContent = `2026 goal: ${usd(GIVING.seasonRaised)} of ${usd(GIVING.seasonGoal)}`;
+        document.getElementById("giveProgressText").textContent = `2026 goal: ${usd(GIVING.seasonRaised)} pledged of ${usd(GIVING.seasonGoal)}`;
         setTimeout(() => document.getElementById("giveBar").style.width = pct + "%", 200);
     } else { prog.style.display = "none"; }
 
@@ -703,12 +703,16 @@ function updateGiveLinks() {
     const q = new URLSearchParams({ txn: "pay", note }); if (giveAmt) q.set("amount", giveAmt);
     $("venmoBtn").href = `https://venmo.com/${VENMO_USER}?${q}`;
     $("cashBtn").href = `https://cash.app/${CASHTAG}${giveAmt ? "/" + giveAmt : ""}`;
-    $("giveNote").textContent = giveTeam
-        ? `Venmo will fill in "Team ${giveTeam}" for you. On Cash App, add "Team ${giveTeam}" in the note so we can count it.` : "";
+    $("giveNote").textContent = !giveAmt ? "Pick an amount so your gift counts toward the 2026 total and team standings."
+        : giveTeam ? `Venmo will fill in "Team ${giveTeam}" for you. On Cash App, add "Team ${giveTeam}" in the note too.` : "";
 }
 updateGiveLinks();
 /* logs the tap (team + amount picked) to the Give Clicks tab so gifts are easier to match up */
 function giveClick(app) {
+    // count each gift once: tapping again (or trying the other app) within 15 minutes isn't a second gift
+    const key = (giveTeam || "") + "|" + (giveAmt || ""), now = Date.now();
+    try { const last = JSON.parse(localStorage.getItem("bh_lastGive") || "{}"); if (last.k === key && now - last.t < 15 * 60 * 1000) return;
+          localStorage.setItem("bh_lastGive", JSON.stringify({ k: key, t: now })); } catch (e) {}
     try { B.send({ type: "giveclick", team: giveTeam || "", amount: giveAmt || "", app }).catch(() => {}); } catch (e) {}
 }
 
@@ -718,7 +722,7 @@ function renderTeams() {
     const max = rows[0][1];
     box.innerHTML = `<h3>🏆 Team Standings</h3>` + rows.map(([n, v]) =>
         `<div class="team-row"><span class="nm">Team ${n}</span><span class="tb"><div data-w="${v / max * 100}"></div></span><span class="amt">${usd(v)}</span></div>`).join("") +
-        `<p class="give-note" style="text-align:center">Counts only gifts received, updated by the Howards.</p>`;
+        `<p class="give-note" style="text-align:center">Based on gifts started with our Give buttons (amount + character). We can't see Venmo or Cash App, so these are estimates.</p>`;
     box.hidden = false;
     setTimeout(() => box.querySelectorAll(".tb div").forEach(d => d.style.width = d.dataset.w + "%"), 200);
 }
