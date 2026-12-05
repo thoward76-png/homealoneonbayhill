@@ -193,6 +193,21 @@ window.BAYHILL.send = function (payload) {
             cursor: pointer;
         }
         .link-button:hover, .link-button:focus-visible { background-color: darkred; }
+        .arcade-sub { text-align: center; color: #555; font-size: 14px; margin: -4px auto 4px; }
+        .arcade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 92%; max-width: 420px; margin: 10px auto 18px; }
+        .arcade .game { position: relative; display: flex; flex-direction: column; background: #0c2a17; border: 2px solid #1f6b35; border-radius: 10px; overflow: hidden; color: #fff; text-decoration: none; text-align: left; box-shadow: 0 3px 10px rgba(0,0,0,.35); transition: transform .12s, border-color .12s; }
+        .arcade .game:active, .arcade .game:hover { transform: translateY(-2px); border-color: #ffd75b; }
+        .arcade .game img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; background: #000; }
+        .arcade .game.feature { grid-column: 1 / -1; border-color: #c9a227; }
+        .arcade .gname { display: block; font-weight: bold; font-size: 15px; padding: 8px 10px 2px; line-height: 1.2; }
+        .arcade .feature .gname { font-size: 18px; }
+        .arcade .gsub { display: block; font-size: 12.5px; color: #d8e6da; padding: 0 10px 10px; line-height: 1.35; }
+        .arcade .badge { position: absolute; top: 7px; left: 7px; background: #c8102e; color: #fff; font: bold 11px/1 sans-serif; letter-spacing: 1px; padding: 4px 6px; border-radius: 4px; }
+        .arcade .badge.beta { background: #ffd75b; color: #3a2a00; }
+        .arcade .tile { background: linear-gradient(160deg, #13462a, #0c2a17); }
+        .arcade .tile .emoji { display: block; font-size: 34px; text-align: center; padding: 14px 0 0; }
+        .arcade .tile .gname { text-align: center; }
+        .arcade .tile .gsub { text-align: center; }
         .link-button small { display: block; font-size: 14px; color: #f0f0e6; margin-top: 4px; }
         .link-button.soon { background: #5b5b5b; cursor: default; border: 2px dashed #d9b44a; }
         .link-button.soon:hover { background: #5b5b5b; }
@@ -330,9 +345,9 @@ window.BAYHILL.send = function (payload) {
 <div class="container">
     <!-- 📰 LATEST NEWS: newest on top; swap or remove when it's no longer new -->
     <!-- data-from / data-until="YYYY-MM-DD": a bar shows only between those dates -->
-    <a class="newsbar" data-from="2026-12-02" data-until="2026-12-16" href="heist/" data-track="click_heist_newsbar">
+    <a class="newsbar" data-from="2026-12-02" data-until="2026-12-16" href="#arcade" data-track="click_arcade_newsbar">
         <span class="tag ev">PLAY</span>
-        <span class="txt"><b>NEW GAME: The Bay Hill Drive Heist.</b> Trap the Wet Bandits, then go 8-bit and a shovel showdown with Marley!</span>
+        <span class="txt"><b>NEW: The Bay Hill Arcade.</b> Whack-a-Bandit, an 8-bit chase, and a boxing showdown with Old Man Marley!</span>
         <span class="go">Play ›</span>
     </a>
     <a class="newsbar" data-from="2026-12-01" data-until="2026-12-10" href="spotlights.html#2026-12-01" data-track="click_step_inside_video">
@@ -425,17 +440,38 @@ window.BAYHILL.send = function (payload) {
         <div class="give-updated" id="giveUpdated"></div>
     </div>
 
-    <div class="section-title" id="games">🎮 Play the Games</div>
-    <a class="link-button" href="homealoneonbayhill_findit_1.html" data-track="play_scavenger">
-        🔎 Search & Find <small>Spot the decorations and collect 100 points</small>
-    </a>
-    <a class="link-button" href="homealoneonbayhill_findit_2.html" data-track="play_trivia">
-        🎄 Home Alone Trivia <small>10 questions. Miss one? Retry just those.</small>
-    </a>
-    <a class="link-button" href="heist/" data-track="play_heist">
-        🚐 NEW: The Bay Hill Drive Heist
-        <small>Help Kevin stop the Wet Bandits in four chapters, from an 8-bit chase to a shovel showdown!</small>
-    </a>
+    <div class="section-title" id="arcade"><span id="games"></span>🕹️ Bay Hill Arcade</div>
+    <p class="arcade-sub">Five free games. No sign-up, just tap and play.</p>
+    <div class="arcade">
+        <a class="game feature" href="arcade/?play=boxing" data-track="play_boxing">
+            <img src="media/arcade/boxing.jpg" alt="Old Man Marley squares off with Marv in the ring" loading="lazy">
+            <span class="badge beta">BETA</span>
+            <span class="gname">🥊 Marley's Shovel Showdown</span>
+            <span class="gsub">Old-school arcade boxing. Dodge the Wet Bandits' punches, then swing the shovel! Still in the works, so new moves are coming.</span>
+        </a>
+        <a class="game" href="arcade/?play=nes" data-track="play_nes">
+            <img src="media/arcade/nes.jpg" alt="8-bit Kevin running through the house" loading="lazy">
+            <span class="badge">NEW</span>
+            <span class="gname">👾 Hold Out Till 9:20</span>
+            <span class="gsub">A retro 8-bit chase. Run, hide and trap them till the police arrive.</span>
+        </a>
+        <a class="game" href="arcade/?play=whack" data-track="play_whack">
+            <img src="media/arcade/whack.jpg" alt="A bandit peeking out a window of our house" loading="lazy">
+            <span class="badge">NEW</span>
+            <span class="gname">🔨 Whack-a-Bandit</span>
+            <span class="gsub">Tap Harry and Marv in our windows. Don't bop Kevin!</span>
+        </a>
+        <a class="game tile" href="homealoneonbayhill_findit_1.html" data-track="play_scavenger">
+            <span class="emoji">🔎</span>
+            <span class="gname">Search & Find</span>
+            <span class="gsub">Spot the decorations and collect 100 points.</span>
+        </a>
+        <a class="game tile" href="homealoneonbayhill_findit_2.html" data-track="play_trivia">
+            <span class="emoji">🎄</span>
+            <span class="gname">Home Alone Trivia</span>
+            <span class="gsub">10 questions. Miss one? Retry just those.</span>
+        </a>
+    </div>
 
     <div class="section-title">🎬 Character Spotlights</div>
     <a class="link-button" href="spotlights.html" data-track="click_spotlights">
