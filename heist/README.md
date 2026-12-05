@@ -1,4 +1,4 @@
-# The Bay Hill Drive Heist (v32)
+# The Bay Hill Drive Heist (v33)
 
 Upload the whole folder (index.html + assets/) to the game's folder in the GitHub repo. No build step.
 
@@ -27,4 +27,4 @@ V30: combat polish; brief impact holds, sharper recoil, eased dodge entry and st
 V31: slower neutral pacing, Marv body-to-head opening, Harry guarded head and rage combinations; unchanged strike timing.
 
 V32: classic boxing-game feel: hearts (winded at zero, dodge twice to recover), free jabs in neutral with a counter if you keep punching into the guard, taunts you can punish for a star, Marley knockdowns with tap-to-get-up and T.K.O. after three, and a corner tip from Kevin between Marv and Harry.
-V32 also restores game tracking (heist_open, heist_start/win/lose_chN, heist_badge) to the HomeAlone_Analytics sheet.
+V33: snappier wind-ups (quick cock, short hold with a flash, then a fast strike), screen shake and camera punch-in, white flash on the bandit when Marley lands, red flash + knockback when Marley is hit, starburst impacts with damage numbers, and new punch/whoosh/block sound effects.
