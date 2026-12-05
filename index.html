@@ -204,6 +204,13 @@ window.BAYHILL.send = function (payload) {
         .arcade .gsub { display: block; font-size: 12.5px; color: #d8e6da; padding: 0 10px 10px; line-height: 1.35; }
         .arcade .badge { position: absolute; top: 7px; left: 7px; background: #c8102e; color: #fff; font: bold 11px/1 sans-serif; letter-spacing: 1px; padding: 4px 6px; border-radius: 4px; }
         .arcade .badge.beta { background: #ffd75b; color: #3a2a00; }
+        .arcade .shot { position: relative; display: block; overflow: hidden; }
+        .arcade .ribbon { position: absolute; top: 18px; right: -42px; transform: rotate(35deg); background: #ffd75b; color: #3a2a00; font: 900 17px/1 sans-serif; letter-spacing: 3px; padding: 7px 52px; box-shadow: 0 2px 8px rgba(0,0,0,.5); border: 2px solid #3a2a00; }
+        .arcade .betabar { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(135deg, #ffd75b 0 14px, #f4c430 14px 28px); color: #2b1d00; font: bold 13px/1.25 sans-serif; text-align: center; padding: 7px 8px; border-top: 2px solid #3a2a00; }
+        .originals-title { text-align: center; color: #8b0000; font-weight: bold; font-size: 20px; margin: 18px auto 0; }
+        .originals-title small { display: block; color: #555; font-weight: normal; font-size: 13px; }
+        .arcade .badge.orig { background: #1d4f91; }
+        .arcade .tile { padding-top: 22px; }
         .arcade .tile { background: linear-gradient(160deg, #13462a, #0c2a17); }
         .arcade .tile .emoji { display: block; font-size: 34px; text-align: center; padding: 14px 0 0; }
         .arcade .tile .gname { text-align: center; }
@@ -441,13 +448,14 @@ window.BAYHILL.send = function (payload) {
     </div>
 
     <div class="section-title" id="arcade"><span id="games"></span>🕹️ Bay Hill Arcade</div>
-    <p class="arcade-sub">Five free games. No sign-up, just tap and play.</p>
+    <p class="arcade-sub">Free games. No sign-up, just tap and play.</p>
     <div class="arcade">
         <a class="game feature" href="arcade/?play=boxing" data-track="play_boxing">
-            <img src="media/arcade/boxing.jpg" alt="Old Man Marley squares off with Marv in the ring" loading="lazy">
-            <span class="badge beta">BETA</span>
+            <span class="shot"><img src="media/arcade/boxing.jpg" alt="Old Man Marley squares off with Marv in the ring" loading="lazy">
+                <span class="ribbon">BETA</span>
+                <span class="betabar">🚧 BETA: still in the works. Try it and tell us what you think!</span></span>
             <span class="gname">🥊 Marley's Shovel Showdown</span>
-            <span class="gsub">Old-school arcade boxing. Dodge the Wet Bandits' punches, then swing the shovel! Still in the works, so new moves are coming.</span>
+            <span class="gsub">Old-school arcade boxing. Dodge the Wet Bandits' punches, then swing the shovel!</span>
         </a>
         <a class="game" href="arcade/?play=nes" data-track="play_nes">
             <img src="media/arcade/nes.jpg" alt="8-bit Kevin running through the house" loading="lazy">
@@ -461,13 +469,18 @@ window.BAYHILL.send = function (payload) {
             <span class="gname">🔨 Whack-a-Bandit</span>
             <span class="gsub">Tap Harry and Marv in our windows. Don't bop Kevin!</span>
         </a>
+    </div>
+    <div class="originals-title">⭐ The Originals <small>Where it all started</small></div>
+    <div class="arcade">
         <a class="game tile" href="homealoneonbayhill_findit_1.html" data-track="play_scavenger">
-            <span class="emoji">🔎</span>
+            <span class="badge orig">ORIGINAL</span>
+            <span class="emoji">📋✔️</span>
             <span class="gname">Search & Find</span>
-            <span class="gsub">Spot the decorations and collect 100 points.</span>
+            <span class="gsub">A scavenger hunt in our yard. Find the props, rack up 100 points.</span>
         </a>
         <a class="game tile" href="homealoneonbayhill_findit_2.html" data-track="play_trivia">
-            <span class="emoji">🎄</span>
+            <span class="badge orig">ORIGINAL</span>
+            <span class="emoji">❓🎄</span>
             <span class="gname">Home Alone Trivia</span>
             <span class="gsub">10 questions. Miss one? Retry just those.</span>
         </a>
