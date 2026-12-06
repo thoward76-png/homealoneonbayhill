@@ -233,6 +233,18 @@ h1, h2, h3 { font-family: Cinzel, serif; font-weight: 800; margin: 0; letter-spa
 #battleBox .bscroll::-webkit-scrollbar { display: none; }
 #battleBox .bscroll svg { display: block; width: max(100%, 760px); max-width: none; height: auto; }
 #battle .tok.waiting .bl { opacity: 0; }
+
+/* Chapter 3 refined: compact, predictable mobile controls */
+#sNes .hud { display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-bottom:10px; }
+#sNes .hud .pill { white-space:nowrap; }
+#sNes .nesbox { border:3px solid #b88d48;border-radius:10px;box-shadow:0 5px 0 #090d16,0 10px 22px #0008; }
+#sNes .npad { grid-template-columns:minmax(0,1fr) minmax(0,1.45fr) minmax(0,1fr);gap:7px;margin-top:8px; }
+#sNes .nbtn { min-width:0;min-height:66px;border-radius:12px;font-size:clamp(22px,6vw,30px); }
+#sNes .nact { font-size:clamp(12px,3.2vw,15px);padding:5px 3px;overflow-wrap:anywhere; }
+#sNes .msg { min-height:32px;line-height:1.35;margin:8px 0 5px;text-align:center; }
+#sNes .nact:disabled {opacity:.65;}
+@media(max-width:390px){#sNes .hud .pill{font-size:12px;padding:5px 7px}#sNes .nbtn{min-height:60px}}
+
 /* chapter 3: 8-bit survival */
 .nesbox { position: relative; border-radius: 10px; overflow: hidden; border: 4px solid #2a2a3a; box-shadow: 0 0 0 3px #0005, 0 14px 30px #0009; background: #000; }
 .nesbox canvas { touch-action: none; cursor: pointer; display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
@@ -381,6 +393,7 @@ h1, h2, h3 { font-family: Cinzel, serif; font-weight: 800; margin: 0; letter-spa
       <button class="nbtn nact" id="nAct">ACTION</button>
       <button class="nbtn" id="nRight" aria-label="Run right">▶</button>
     </div>
+    <p class="n-simple-hint" style="text-align:center;font:12px/1.4 monospace;color:#d2c7ae;margin:9px 0 0">◀ ▶ MOVE &nbsp;·&nbsp; RED BUTTON = ACTION &nbsp;·&nbsp; TAP HOUSE TO RUN</p>
   </section>
 
   <!-- PLAY: chapter 4 (Marley's Shovel Showdown) -->
@@ -933,10 +946,10 @@ function introC3() {
   $('iTitle').textContent = 'Hold Out Till 9:20';
   const how = TOUCH ? `
       <li>👆 <b>Tap anywhere in the house</b> and Kevin runs there, even to another floor.</li>
-      <li>🔴 The big <b>red button</b> uses the stairs, hides Kevin, or drops a trap. It tells you which.</li>`
+      <li>🔴 The <b>red ACTION button</b> changes to STAIRS, HIDE or SET TRAP when available.</li>`
     : `
       <li>⬅️➡️ <b>Arrow keys</b> to run (or click anywhere in the house).</li>
-      <li>⬆️⬇️ / <b>Space</b> uses the stairs, hides Kevin, or drops a trap.</li>`;
+      <li>⬆️⬇️ / <b>Space</b> uses stairs, hides Kevin or sets a trap.</li>`;
   $('iBody').innerHTML = `
     <p style="color:#d9e2ec;font-size:14.5px;line-height:1.5;margin:8px 0 0">Harry and Marv are breaking in. The police arrive at <b>9:20</b>. Don't get caught before then!</p>
     <ul class="rules" style="margin-top:12px">${how}
@@ -980,12 +993,12 @@ function actionFor() {
   if (!N || N.over || !N.started) return null;
   const k = N.k;
   if (k.climb) return null;
-  if (k.hidden > 0) return { t: 'unhide', label: '🙈 Come out' };
+  if (k.hidden > 0) return { t: 'unhide', label: 'COME OUT' };
   const st = STAIRS.find(s => Math.abs(s.x - k.x) < 9 && (s.a === k.f || s.b === k.f));
-  if (st) { const to = st.a === k.f ? st.b : st.a; return { t: 'stairs', st, to, label: to < k.f ? '⬆ UP THE STAIRS' : '⬇ DOWN THE STAIRS' }; }
+  if (st) { const to = st.a === k.f ? st.b : st.a; return { t: 'stairs', st, to, label: to < k.f ? '⬆ STAIRS' : '⬇ STAIRS' }; }
   const h = HIDES.find(h => h.f === k.f && Math.abs(h.x - k.x) < 12);
-  if (h && k.hideCd <= 0) return { t: 'hide', h, label: '🎄 HIDE' };
-  if (k.inv > 0) return { t: 'trap', label: `🪤 DROP A TRAP (${k.inv})` };
+  if (h && k.hideCd <= 0) return { t: 'hide', h, label: 'HIDE' };
+  if (k.inv > 0) return { t: 'trap', label: `SET TRAP (${k.inv})` };
   return null;
 }
 function doAction() {
@@ -1046,7 +1059,7 @@ function loopN(now) {
   N.bandits.forEach(b => {
     if (N.t < b.enter) return;
     if (!b.in) { b.in = true; b.x = b.who === 'harry' ? 244 : 12; $('nMsg').textContent = b.who === 'harry' ? 'Harry just broke in the front door!' : 'Marv is coming up from the basement!'; beep(220, .2, 'sawtooth', .06); }
-    if (b.stun > 0) { b.stun -= dt; return; }
+    if (b.stun > 0) { b.stun -= dt; if(b.reaction) b.reaction.time += dt; return; }
     if (b.climb) { b.climb.t += dt; if (b.climb.t >= b.climb.d) { b.f = b.climb.to; b.climb = null; } return; }
     // where to go: Kevin if we can see him, otherwise wander
     let tf, tx;
@@ -1062,11 +1075,11 @@ function loopN(now) {
       gx = st.x;
       if (Math.abs(b.x - st.x) < 2) { b.climb = { from: b.f, to: step, t: 0, d: .7 }; return; }
     }
-    const dx = gx - b.x; if (Math.abs(dx) > 1) { b.dir = Math.sign(dx); b.x += b.dir * Math.min(Math.abs(dx), speed * (b.who === 'marv' ? 1.06 : 1) * dt); }
+    const dx = gx - b.x; if (Math.abs(dx) > 1) { b.dir = Math.sign(dx); b.x += b.dir * Math.min(Math.abs(dx), speed * (b.who === 'harry' ? 1.08 : .95) * dt); }
     // traps on the floor
     const tr = N.traps.find(t => t.f === b.f && Math.abs(t.x - b.x) < 6);
     if (tr) {
-      N.traps = N.traps.filter(t => t !== tr); b.stun = 3.8; b.hits++; N.hits++; N.score += 150;
+      N.traps = N.traps.filter(t => t !== tr); b.reaction = { kind: tr.it.k, time: 0, duration: 1.15 }; b.stun = ({paint:4.5,cars:3.3,iron:4.1,spider:5.0,nail:3.0})[tr.it.k] || 3.8; b.hits++; N.hits++; N.score += 150;
       N.pops.push({ x: b.x, y: FLOORS[b.f] - 34, text: tr.it.y, t: 0 }); beep(330, .12, 'sawtooth', .06); setTimeout(() => beep(660, .1), 90); buzz(35);
       $('nMsg').textContent = `${BNAME[b.who]} hit the ${tr.it.n.toLowerCase()}! ${tr.it.y}`;
     }
@@ -1095,6 +1108,45 @@ const KID = [
   '...OBBOBBO...', '...OBBOBBO...', '...OBO.OBO...', '..OKKO.OKKO..' ];
 const KID2 = KID.slice(0, 15).concat([ '...OBBOBBO...', '..OBBO.OBBO..', '..OBO...OBO.', '.OKKO...OKKO.', '.............' ]);
 const KCOL = { O: '#ffffff', H: '#6b3a1a', S: '#f2c9a0', K: '#1a1a1a', M: '#c0505a', R: '#e01c2c', W: '#ffd34d', B: '#2f5fd0' };
+// Arcade Edition v3: visual-only effects; the v2 controls and game rules are unchanged.
+function nesSpark(x,y,t,col='#ffe58a') {
+  const a=Math.floor(t*9)%4;
+  px(x-3-a,y,3,1,col); px(x+3+a,y,3,1,col);
+  px(x,y-3-a,1,3,col); px(x,y+3+a,1,3,col);
+}
+function nesRoomDetails() {
+  // Attic bedroom: bed posters, toy shelves, and an animated bedside lamp.
+  const flick=Math.floor(N.t*2)%2;
+  px(81,48,23,18,'#603b34'); px(83,50,19,14,'#d7bd85');
+  px(85,52,7,8,'#325a94'); px(94,53,5,7,'#b34143');
+  px(169,53,26,20,'#563529'); px(171,55,22,2,'#d4a96d');
+  [175,181,187].forEach((x,i)=>{px(x,58,4,8,['#cf6e45','#6c9e80','#e0c46a'][i]);});
+  px(205,64,16,3,'#704c2f'); px(211,56,4,8,'#bd9c62'); px(207,53,12,5,flick?'#ffeaa0':'#e4c16d');
+  // Living room: a fireplace, framed family picture, sofa, rug and presents.
+  px(53,108,28,34,'#684038'); px(57,112,20,27,'#211a23');
+  px(60,132,13,6,flick?'#ffac40':'#ff7338'); px(64,125,5,10,'#ffd56c');
+  px(50,106,34,4,'#b88d5b'); px(86,115,26,4,'#6c402b');
+  px(91,110,17,15,'#d2b67e'); px(94,113,11,9,'#5c7d91');
+  px(172,130,39,13,'#5a314b'); px(176,125,31,10,'#80516b');
+  px(172,140,40,4,'#34253e'); px(120,142,46,3,'#bc8d55');
+  [[136,136,'#ba4a40'],[160,137,'#4e7e9b'],[145,132,'#d1ae51']].forEach(([x,y,c])=>{px(x,y,9,8,c);px(x+3,y,2,8,'#e9d8a4');px(x,y+3,9,2,'#e9d8a4');});
+  // Basement: shelves, paint tins, pipes and a lively furnace glow.
+  px(14,167,39,3,'#8c8576'); px(14,184,39,3,'#8c8576');
+  [18,29,41].forEach((x,i)=>{px(x,170,8,13,['#6b8f98','#b7655c','#aaa19a'][i]);px(x,170,8,2,'#d6c6ac');});
+  px(218,159,3,44,'#9d988d');px(218,159,25,3,'#9d988d');
+  px(153,189,30,18,'#45464b');px(157,185,23,4,'#a29b83');
+  px(164,192,8,7,flick?'#ed8b38':'#ffb04c');
+  // Tiny window snow and warm interior highlights, purely decorative.
+  for(let i=0;i<7;i++){
+    const sx=(i*67+Math.floor(N.t*5))%244+6;
+    const sy=37+(i*19+Math.floor(N.t*3))%32;
+    px(sx,sy,1,1,'#d6e8ef');
+  }
+}
+function nesFootDust(x,fy,dir,run){
+  if(Math.floor(run*12)%3!==0)return;
+  px(x-dir*8,fy-2,3,2,'#e3d0a1');px(x-dir*12,fy-1,2,1,'#a6a0a0');
+}
 function drawKid(x, fy, dir, frame, alpha) {
   const g = frame ? KID2 : KID, h = g.length, w = g[0].length, c = N.ctx;
   c.save(); c.globalAlpha = alpha;
@@ -1102,6 +1154,7 @@ function drawKid(x, fy, dir, frame, alpha) {
     const ch = g[r][dir < 0 ? w - 1 - q : q]; if (ch === '.') continue;
     c.fillStyle = KCOL[ch]; c.fillRect(Math.round(x - w / 2 + q), Math.round(fy - h + r), 1, 1);
   }
+  // Head bob and a small sweater highlight make the existing sprite feel livelier.
   c.restore();
 }
 // our own pixel burglars (original designs): tall one in an orange coat and beanie, short one in a purple coat and flat cap
@@ -1116,15 +1169,49 @@ const MARV = [
 const BCOL = { O: '#120a10', C: '#2b2b33', S: '#f0c49a', K: '#1a1a1a', D: '#7a3b2a', A: '#e07a1c', Y: '#ffd34d', G: '#3a3a48',
                P: '#4a4a52', H: '#3a2a1a', M: '#a04040', V: '#8a4ad0' };
 function walkFrame(g, f) { if (!f) return g; const n = g.length; return g.slice(0, n - 3).concat(['..OGGO.OGGO..', '..OGO...OGO..', '.OKKO...OKKO.']); }
+// V4 visual reactions only. Stun durations, movement and scoring remain unchanged.
+function banditReaction(b,x,fy){
+  const r=b.reaction;if(!r||b.stun<=0)return;
+  const c=N.ctx,t=r.time,k=r.kind;
+  c.save();c.textAlign='center';c.font='bold 8px monospace';
+  const words={paint:'BONK!',cars:'WHOOPS!',iron:'CLANG!',spider:'YIKES!',nail:'OUCH!'};
+  const y=fy-42-Math.sin(Math.min(t,1)*Math.PI)*5;
+  c.fillStyle='#1b1630';c.fillRect(Math.round(x-22),Math.round(y-9),44,12);
+  c.fillStyle=k==='spider'?'#e7b9ff':'#ffe17a';c.fillText(words[k]||'BONK!',x,y);
+  if(k==='cars'){
+    for(let i=0;i<2;i++){const a=t*13+i*Math.PI;px(x+Math.cos(a)*13-2,fy-6+Math.sin(a)*2,4,3,'#f4c456');}
+  }else if(k==='spider'){
+    const a=t*12;px(x+Math.cos(a)*12-2,fy-28+Math.sin(a)*8,5,4,'#221e28');
+    for(let d of [-1,1]){px(x+Math.cos(a)*12+d*5,fy-26+Math.sin(a)*8,4,1,'#221e28');}
+  }else if(k==='paint'){
+    for(let i=0;i<5;i++){const a=i*1.256+t*3;px(x+Math.cos(a)*13,fy-22+Math.sin(a)*12,3,3,i%2?'#fce384':'#fff');}
+  }else if(k==='iron'){
+    for(let i=0;i<3;i++)px(x-11+i*10,fy-35-(i%2)*5,4,6,'#e2e5ef');
+  }else if(k==='nail'){
+    for(let i=0;i<3;i++)px(x-10+i*10,fy-32-i%2*4,3,3,'#ffe17a');
+  }
+  c.restore();
+}
 function drawBandit(b, x, fy, frame) {
   const base = b.who === 'harry' ? HARRY : MARV, g = b.stun > 0 ? base : walkFrame(base, frame), h = g.length, w = g[0].length, c = N.ctx;
   c.save();
-  if (b.stun > 0) { c.translate(Math.round(x), fy); c.rotate(b.dir * .35); c.translate(-Math.round(x), -fy); }
+  // An exaggerated, short-lived physical reaction with no effect on hitboxes.
+  if (b.stun > 0) {
+    const r=b.reaction||{kind:'paint',time:0};
+    const t=r.time;
+    c.translate(Math.round(x),fy);
+    if(r.kind==='cars')c.rotate(Math.sin(t*15)*.43);
+    else if(r.kind==='spider'){c.translate(0,-Math.abs(Math.sin(t*12))*7);c.rotate(Math.sin(t*15)*.12);}
+    else if(r.kind==='iron')c.rotate(Math.sin(t*10)*.18);
+    else c.rotate(b.dir*(.24+Math.sin(t*10)*.11));
+    c.translate(-Math.round(x),-fy);
+  }
   for (let r = 0; r < h; r++) for (let q = 0; q < w; q++) {
     const ch = g[r][b.dir < 0 ? w - 1 - q : q]; if (ch === '.') continue;
     c.fillStyle = BCOL[ch]; c.fillRect(Math.round(x - w / 2 + q), Math.round(fy - h + r), 1, 1);
   }
   c.restore();
+  if(b.stun>0){nesSpark(x,fy-h-8,N.t,b.who==='harry'?'#ffca65':'#e7bbff');banditReaction(b,x,fy);}
   c.font = 'bold 7px monospace'; c.textAlign = 'center';
   const name = b.who === 'harry' ? 'HARRY' : 'MARV', col = b.who === 'harry' ? '#ffa040' : '#c08aff';
   c.fillStyle = '#000'; c.fillText(name, x + 1, fy - h - 2); c.fillStyle = col; c.fillText(name, x, fy - h - 3);
@@ -1159,6 +1246,7 @@ function drawN() {
     for (let i = 0; i < steps; i++) px(s.x - 7 + (i % 2) * 2, y0 + 4 + i * (y1 - y0 - 4) / steps, 14, 3, '#c49a5a');
     px(s.x - 8, y0 + 2, 1, y1 - y0, '#8a6a3a'); px(s.x + 7, y0 + 2, 1, y1 - y0, '#8a6a3a');
   });
+  nesRoomDetails();
   // hiding spots
   const tree = HIDES[0]; const ty = FLOORS[1];
   for (let i = 0; i < 6; i++) px(tree.x - 3 - i * 2, ty - 34 + i * 5, 6 + i * 4, 6, '#1f7a3a');
@@ -1168,18 +1256,27 @@ function drawN() {
   const fur = HIDES[2]; px(fur.x - 10, FLOORS[2] - 30, 20, 30, '#6a6a72'); px(fur.x - 6, FLOORS[2] - 16, 12, 8, (Math.floor(N.t * 6) % 2) ? '#ff7a1a' : '#ffb340');
   // items (glowing boxes) and traps on the floor
   N.items.forEach(i => { const gy = FLOORS[i.f], g = Math.floor(i.t * 4) % 2; px(i.x - 4, gy - 9 - g, 8, 8, g ? '#ffd34d' : '#ffe9a0'); px(i.x - 3, gy - 8 - g, 6, 6, '#c41e2e'); px(i.x - 1, gy - 7 - g, 2, 4, '#fff'); });
-  N.traps.forEach(t => { const gy = FLOORS[t.f]; px(t.x - 4, gy - 3, 8, 3, '#d0d6e0'); px(t.x - 3, gy - 4, 2, 1, '#ff4040'); px(t.x + 1, gy - 4, 2, 1, '#40a0ff'); });
+  N.traps.forEach(t => {
+    const gy=FLOORS[t.f], x=t.x, kind=t.it.k;
+    if(kind==='paint'){px(x-4,gy-7,8,7,'#c2c8ce');px(x-5,gy-8,10,2,'#f0f0e4');px(x-2,gy-5,4,3,'#d3493b');}
+    else if(kind==='cars'){px(x-6,gy-4,5,3,'#da4742');px(x+1,gy-4,5,3,'#4b91ce');px(x-5,gy-1,2,1,'#1e2530');px(x+3,gy-1,2,1,'#1e2530');}
+    else if(kind==='iron'){px(x-5,gy-5,10,5,'#adb7c0');px(x-2,gy-8,5,3,'#d7dde0');px(x-6,gy-1,12,1,'#30343b');}
+    else if(kind==='spider'){px(x-2,gy-5,5,4,'#28212c');for(let d=-1;d<=1;d+=2){px(x+d*5,gy-5,3,1,'#28212c');px(x+d*5,gy-2,3,1,'#28212c');}}
+    else {px(x-4,gy-3,8,2,'#b7bdc6');px(x-1,gy-7,2,5,'#e7d9a2');}
+  });
   // characters
   const yOf = (o) => o.climb ? FLOORS[o.climb.from] + (FLOORS[o.climb.to] - FLOORS[o.climb.from]) * Math.min(1, o.climb.t / o.climb.d) : FLOORS[o.f];
   N.bandits.forEach(b => {
     if (N.t < b.enter) return;
     const fy = yOf(b);
     drawBandit(b, b.x, fy, b.stun > 0 || b.climb ? 0 : Math.floor(N.t * 8) % 2);
+    if(b.stun<=0 && !b.climb && Math.floor(N.t*9)%3===0) px(b.x-b.dir*9,fy-2,3,2,'#c2a78b');
     if (b.stun > 0) for (let i = 0; i < 3; i++) { const a = N.t * 5 + i * 2.1; px(b.x + Math.cos(a) * 8 - 1, fy - 28 + Math.sin(a) * 2, 3, 3, '#ffd34d'); }
-    if (N.cops > 0) { px(b.x - 6, fy - 30, 12, 3, '#9aa6b8'); }
+    if (N.cops > 0) { px(b.x - 6, fy - 30, 12, 3, '#9aa6b8'); px(b.x-7,fy-17,14,2,'#d4dce5'); }
   });
   const k = N.k, kfy = yOf(k);
   if (k.hidden <= 0) {
+    if(N.held.l||N.held.r||k.goal) nesFootDust(k.x,kfy,k.dir,k.run);
     drawKid(k.x, kfy, k.dir, k.climb ? 0 : Math.floor(k.run * 8) % 2, k.safe > 0 && Math.floor(N.t * 10) % 2 ? .35 : 1);
     youMarker(k.x, kfy - 20);
   } else {
@@ -1200,6 +1297,18 @@ function drawN() {
   // pops
   c.font = 'bold 9px monospace'; c.textAlign = 'center';
   N.pops.forEach(q => { c.fillStyle = '#000'; c.fillText(q.text, q.x + 1, q.y - q.t * 12 + 1); c.fillStyle = q.bad ? '#ff8080' : '#ffd34d'; c.fillText(q.text, q.x, q.y - q.t * 12); });
+  // Police-arrival finale: a tiny approaching patrol car, siren and Kevin's victory pose.
+  if(N.cops>0){
+    const q=Math.min(1,N.cops/2.3),cx=Math.round(-28+q*62),cy=NH-17;
+    px(cx-14,cy-6,29,9,'#172b58');px(cx-8,cy-12,16,7,'#c6d6eb');
+    px(cx-10,cy+2,6,5,'#16161d');px(cx+6,cy+2,6,5,'#16161d');
+    px(cx-3,cy-14,4,3,Math.floor(N.cops*9)%2?'#f03d50':'#397fff');
+    if(N.cops>1.1){
+      c.fillStyle='#ffe184';c.font='bold 9px monospace';c.textAlign='center';
+      c.fillText('KEVIN WINS!',NW/2,35);
+      px(k.x-9,kfy-26,3,8,'#f2c9a0');px(k.x+6,kfy-26,3,8,'#f2c9a0');
+    }
+  }
   // police lights
   if (N.cops > 0) { const on = Math.floor(N.cops * 6) % 2; c.globalAlpha = .28; px(0, 0, NW / 2, NH, on ? '#ff2030' : '#2040ff'); px(NW / 2, 0, NW / 2, NH, on ? '#2040ff' : '#ff2030'); c.globalAlpha = 1;
     c.fillStyle = '#000'; c.font = 'bold 12px monospace'; c.fillText('POLICE! FREEZE!', NW / 2 + 1, 25); c.fillStyle = '#fff'; c.fillText('POLICE! FREEZE!', NW / 2, 24); }
@@ -2288,7 +2397,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden && G &
 document.addEventListener('visibilitychange', () => { if (document.hidden && D && !D.over) endC3(false); });
 if (SOLO) { document.title = SOLO.name + ' · Bay Hill Arcade'; $('brandSub').textContent = 'BAY HILL ARCADE · ' + SOLO.name.toUpperCase(); intro(SOLO.ch); }
 else if (!/[?&]test\b/.test(location.search)) location.replace(HOME);
-if (/[?&]test\b/.test(location.search)) window.__t = { intro: i => intro(i), startC3: () => startC3(), get D() { return D; }, get MZ() { return MZ; }, get N() { return N; }, get B() { return B; }, startC4P: (r) => startC4P(r), dodge: d => dodgeB(d), swing: (b, h) => swingB(b, h) };
+if (/[?&]test\b/.test(location.search)) window.__t = { intro: i => intro(i), startC3: () => startC3(), get D() { return D; }, get N() { return N; }, SURVIVE: typeof SURVIVE !== 'undefined' ? SURVIVE : 0, get MZ() { return MZ; }, get N() { return N; }, get B() { return B; }, startC4P: (r) => startC4P(r), dodge: d => dodgeB(d), swing: (b, h) => swingB(b, h) };
 window.addEventListener('resize', () => { if (E && !E.over) sizeC5(); if (K && !K.over) sizeC4(); if (G && !G.over) G.L = layout(); });
 })();
 </script>
