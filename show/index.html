@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bay Hill Show Player</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  #pick{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1a10;padding:20px;box-sizing:border-box;text-align:center}
+  #pick h1{margin:0 0 6px;color:#ffd75b;font-size:clamp(22px,4vw,40px)}
+  #pick p{margin:0 0 10px;color:#cfe3d3;font-size:clamp(14px,2vw,20px);max-width:760px}
+  #pick .grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px;width:min(900px,100%)}
+  #pick a{display:block;padding:18px 10px;border-radius:12px;background:#1f6b35;color:#fff;text-decoration:none;font-weight:700;font-size:clamp(16px,2.2vw,24px);border:3px solid transparent}
+  #pick a:focus,#pick a:hover{border-color:#ffd75b;outline:none;background:#2a8a46}
+  #pick .test{background:#7a1f1f}
+  #dbg{position:fixed;left:10px;bottom:10px;font:600 clamp(12px,1.6vw,20px)/1.35 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;display:none;white-space:pre}
+  #tap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);font-size:clamp(18px,3vw,34px);color:#ffd75b;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="pick">
+  <h1>Bay Hill Show Player</h1>
+  <p>Pick which window this projector is. (Red buttons = TEST mode: a mini show every 2 minutes.)</p>
+  <div class="grid" id="grid"></div>
+</div>
+<div id="dbg"></div>
+<div id="tap">Tap / press OK once to go full screen</div>
+<script>
+/* ======================================================================
+   Bay Hill Show Player
+   Every window opens this page with ?w=<window>. All devices read the
+   internet-synced clock and play the same timeline, so they switch together.
+   Real schedule (Central time): 9:00 PM "The Wet Bandits Arrive", 9:20 PM "Police! Freeze!"
+   TEST mode (?test=1): a mini show every 2 minutes so you can check the sync.
+   This version draws placeholder animations; the real version swaps in your videos.
+   ====================================================================== */
+const WINDOWS = {
+  'closet-left':  { name: 'Closet · Left',   kind: 'party', order: 0 },
+  'closet-mid':   { name: 'Closet · Middle', kind: 'party', order: 1 },
+  'closet-right': { name: 'Closet · Right',  kind: 'party', order: 2 },
+  'attic-left':   { name: 'Attic · Left',    kind: 'attic', order: 3 },
+  'attic-right':  { name: 'Attic · Right',   kind: 'attic', order: 4 },
+};
+const SHOWS = [ { at: [21, 0, 0], len: 180, id: 'arrive' }, { at: [21, 20, 0], len: 120, id: 'police' } ];
+const TEST_CYCLE = 120, TEST_SHOWS = [ { at: 45, len: 35, id: 'arrive' }, { at: 90, len: 22, id: 'police' } ];
+
+const q = new URLSearchParams(location.search);
+const W = q.get('w'), TEST = q.get('test') === '1', DEBUG = TEST || q.get('debug') === '1';
+const win = WINDOWS[W];
+
+// ---------- window picker ----------
+if (!win) {
+  const g = document.getElementById('grid');
+  for (const [k, v] of Object.entries(WINDOWS)) {
+    g.insertAdjacentHTML('beforeend', `<a href="?w=${k}">${v.name}</a>`);
+  }
+  for (const [k, v] of Object.entries(WINDOWS)) {
+    g.insertAdjacentHTML('beforeend', `<a class="test" href="?w=${k}&test=1">TEST · ${v.name}</a>`);
+  }
+  document.getElementById('pick').style.display = 'flex';
+  const first = g.querySelector('a'); if (first) first.focus();
+}
+
+// ---------- clock: device time, nudged by the web server's clock if far off ----------
+let offset = 0;
+async function syncClock() {
+  try {
+    const samples = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = Date.now(); const r = await fetch(location.pathname + '?clock=' + t0, { method: 'HEAD', cache: 'no-store' });
+      const t1 = Date.now(); const d = r.headers.get('Date'); if (!d) continue;
+      samples.push(Date.parse(d) + 500 - (t0 + t1) / 2);   // server Date has 1 s resolution
+    }
+    if (samples.length) { samples.sort((a, b) => a - b); const o = samples[Math.floor(samples.length / 2)]; offset = Math.abs(o) > 1500 ? o : 0; }
+  } catch (e) {}
+}
+const now = () => Date.now() + offset;
+function centralSeconds(ms) {        // seconds since midnight, America/Chicago, from any device timezone
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms));
+  const g = t => +p.find(x => x.type === t).value;
+  return (g('hour') % 24) * 3600 + g('minute') * 60 + g('second') + (ms % 1000) / 1000;
+}
+function state(ms) {
+  if (TEST) {
+    const t = (ms / 1000) % TEST_CYCLE;
+    for (const s of TEST_SHOWS) if (t >= s.at && t < s.at + s.len) return { mode: s.id, t: t - s.at, len: s.len, next: null };
+    const nxt = TEST_SHOWS.find(s => s.at > t) || TEST_SHOWS[0];
+    return { mode: 'idle', t, next: ((nxt.at - t) + TEST_CYCLE) % TEST_CYCLE, nextId: nxt.id };
+  }
+  const t = centralSeconds(ms);
+  for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
+  return { mode: 'idle', t };
+}
+
+// ---------- drawing ----------
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', resize); resize();
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function person(x, y, h, phase, hands) {     // simple party silhouette
+  c.fillStyle = '#000';
+  const bob = Math.sin(phase) * h * .04;
+  c.beginPath(); c.arc(x, y - h * .86 + bob, h * .1, 0, Math.PI * 2); c.fill();                 // head
+  c.beginPath(); c.ellipse(x, y - h * .5 + bob, h * .14, h * .28, 0, 0, Math.PI * 2); c.fill(); // body
+  c.lineWidth = h * .06; c.lineCap = 'round'; c.strokeStyle = '#000';
+  const a = hands ? -1.2 : Math.sin(phase * 2) * .9;
+  c.beginPath(); c.moveTo(x - h * .1, y - h * .66 + bob); c.lineTo(x - h * .3, y - h * (.62 + .25 * Math.sin(a)) + bob); c.stroke();
+  c.beginPath(); c.moveTo(x + h * .1, y - h * .66 + bob); c.lineTo(x + h * .3, y - h * (.62 - .25 * Math.sin(a)) + bob); c.stroke();
+  c.beginPath(); c.moveTo(x - h * .06, y - h * .25 + bob); c.lineTo(x - h * .12 - Math.sin(phase) * h * .05, y); c.stroke();
+  c.beginPath(); c.moveTo(x + h * .06, y - h * .25 + bob); c.lineTo(x + h * .12 + Math.sin(phase) * h * .05, y); c.stroke();
+}
+function bandit(x, y, h, tall) {
+  c.fillStyle = '#000';
+  c.beginPath(); c.arc(x, y - h * .84, h * .11, 0, Math.PI * 2); c.fill();
+  if (!tall) { c.fillRect(x - h * .13, y - h * .98, h * .26, h * .07); }                       // Harry's hat brim
+  c.beginPath(); c.ellipse(x, y - h * .48, h * .17, h * .3, 0, 0, Math.PI * 2); c.fill();
+  c.fillRect(x - h * .14, y - h * .25, h * .1, h * .25); c.fillRect(x + h * .04, y - h * .25, h * .1, h * .25);
+}
+function glowBg(col, a) { const w = cv.width, h = cv.height; const g = c.createRadialGradient(w / 2, h * .45, 0, w / 2, h * .45, Math.max(w, h) * .7); g.addColorStop(0, col); g.addColorStop(1, '#000'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+
+function drawIdle(T) {
+  const w = cv.width, h = cv.height, k = win.order;
+  if (win.kind === 'party') {        // Kevin's "party": warm room, colour wash, dancing shadows
+    c.fillStyle = '#2a1708'; c.fillRect(0, 0, w, h);
+    const hue = (T * 40 + k * 120) % 360; glowBg(`hsl(${hue},80%,55%)`, .55); glowBg('#ffd59a', .45);
+    for (let i = 0; i < 3; i++) person(w * (.25 + .25 * i), h * .98, h * (.55 + .1 * rnd(i + k)), T * (3 + i * .7) + k + i, false);
+  } else {                           // attic: dim, a bandit lurks, sometimes peeks
+    c.fillStyle = '#0c0f1c'; c.fillRect(0, 0, w, h); glowBg('#3a4a7a', .5);
+    const peek = Math.max(0, Math.sin(T * .35 + k * 1.7)); bandit(w * (.15 + .7 * peek), h * .98, h * .7, k === 4);
+  }
+}
+function drawArrive(t, len) {        // "The Wet Bandits Arrive" placeholder storyboard
+  const w = cv.width, h = cv.height, k = win.order;
+  const offAt = 2 + k * .8;          // party windows shut off one after another
+  if (win.kind === 'party' && t < offAt) { drawIdle(t); return; }
+  c.fillStyle = '#05060a'; c.fillRect(0, 0, w, h);
+  // a flashlight beam travels across all five windows: attic first, then down the closets
+  const sweepStart = 6, perWin = 2.2, my = [3, 4, 0, 1, 2].indexOf(k);
+  const u = (t - sweepStart - my * perWin) / perWin;
+  if (u > 0 && u < 1) { const x = w * (-.2 + 1.4 * u); const g = c.createRadialGradient(x, h * .5, 0, x, h * .5, h * .6); g.addColorStop(0, 'rgba(255,245,200,.95)'); g.addColorStop(1, 'rgba(255,245,200,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); bandit(x - w * .15, h * .98, h * .75, my % 2); }
+  // trap hits: every window flashes on the same beat
+  const hits = [sweepStart + 5 * perWin + 2, sweepStart + 5 * perWin + 5, sweepStart + 5 * perWin + 8];
+  for (const ht of hits) { const d = t - ht; if (d > 0 && d < .5) { c.globalAlpha = 1 - d / .5; c.fillStyle = '#fff2b0'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; c.fillStyle = '#c8102e'; c.font = `900 ${h * .28}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BONK!', w / 2, h / 2); } }
+  if (t > len - 6) { c.fillStyle = '#ffd75b'; c.font = `800 ${h * .12}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(win.kind === 'attic' ? 'HOLD OUT TILL 9:20…' : '', w / 2, h / 2); }
+}
+function drawPolice(t, len) {
+  const w = cv.width, h = cv.height, k = win.order;
+  const flip = Math.floor(t * 4) % 2;         // all windows alternate red/blue together
+  c.fillStyle = flip ? '#d10a1e' : '#0a3cd1'; c.fillRect(0, 0, w, h);
+  if (Math.floor(t * 8) % 4 === 0) { c.globalAlpha = .5; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+  if (win.kind === 'attic' && t > 4) bandit(w / 2, h * .98, h * .8, k === 4);     // hands-up poses come with the real video
+  if (t > len - 5) { const a = (t - (len - 5)) / 5; c.globalAlpha = a; drawIdle(t); c.globalAlpha = 1; }
+}
+
+// ---------- debug overlay ----------
+const dbg = document.getElementById('dbg');
+function fmt(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+function loop() {
+  if (win) {
+    const ms = now(), st = state(ms), T = ms / 1000;
+    c.globalAlpha = 1;
+    if (st.mode === 'arrive') drawArrive(st.t, st.len);
+    else if (st.mode === 'police') drawPolice(st.t, st.len);
+    else drawIdle(T);
+    if (DEBUG) {
+      dbg.style.display = 'block';
+      const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n` +
+        (st.mode === 'idle' ? (TEST ? `next: ${st.nextId} in ${fmt(st.next)}` : 'between shows') : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+// ---------- keep the screen awake; go full screen on first tap/OK ----------
+async function wake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+if (win) {
+  syncClock(); setInterval(syncClock, 10 * 60 * 1000); wake();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+  const tap = document.getElementById('tap');
+  if (!document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
+  const go = () => { tap.style.display = 'none'; document.documentElement.requestFullscreen?.().catch(() => {}); wake(); };
+  addEventListener('click', go, { once: true }); addEventListener('keydown', go, { once: true });
+  setTimeout(() => { tap.style.display = 'none'; }, 8000);
+  loop();
+}
+</script>
+</body>
+</html>
