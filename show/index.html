@@ -66,7 +66,7 @@ function ownVideoDuringShow(id, t) {
 }
 
 const q = new URLSearchParams(location.search);
-const W = q.get('w'), TEST = q.get('test') === '1', DEBUG = TEST || q.get('debug') === '1';
+const W = q.get('w'), TEST = q.get('test') === '1', EMBED = q.get('embed') === '1', DEBUG = !EMBED && (TEST || q.get('debug') === '1');
 const win = WINDOWS[W];
 
 // ---------- window picker ----------
@@ -78,6 +78,7 @@ if (!win) {
   for (const [k, v] of Object.entries(WINDOWS)) {
     g.insertAdjacentHTML('beforeend', `<a class="test" href="?w=${k}&test=1">TEST · ${v.name}</a>`);
   }
+  g.insertAdjacentHTML('afterend', `<p style="margin-top:14px"><a href="grid.html?test=1" style="display:inline-block;background:#1f3f8b">All screens at once (TEST)</a> &nbsp; <a href="grid.html" style="display:inline-block;background:#1f3f8b">All screens at once (real schedule)</a></p>`);
   document.getElementById('pick').style.display = 'flex';
   const first = g.querySelector('a'); if (first) first.focus();
 }
@@ -264,6 +265,7 @@ function loop() {
         (st.mode === 'idle' ? `next: ${st.nextId} in ${fmt(st.next)}` : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
     }
   }
+  if (EMBED && win) { const st = state(now()); window.__status = { mode: st.mode, t: st.t, len: st.len, next: st.next, nextId: st.nextId, vid: vidStatus, shows: showStatus, muted: svid.muted, clicked: !!window.__clicked }; }
   requestAnimationFrame(loop);
 }
 
@@ -273,8 +275,9 @@ if (win) {
   syncClock().then(() => syncVideo(true)); setInterval(syncClock, 10 * 60 * 1000); wake(); loadVideo();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
   const tap = document.getElementById('tap');
-  if (!document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
-  const go = () => { tap.style.display = 'none'; document.documentElement.requestFullscreen?.().catch(() => {}); wake(); };
+  if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
+  const go = () => { window.__clicked = true; tap.style.display = 'none'; if (!EMBED) document.documentElement.requestFullscreen?.().catch(() => {}); wake();
+                     if (showOn && win.kind === 'yard') { svid.muted = false; svid.play().catch(() => {}); } };
   addEventListener('click', go, { once: true }); addEventListener('keydown', go, { once: true });
   setTimeout(() => { tap.style.display = 'none'; }, 8000);
   loop();
