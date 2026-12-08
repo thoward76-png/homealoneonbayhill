@@ -7,6 +7,7 @@
 <style>
   html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
   canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;background:#000;display:none}
   #pick{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1a10;padding:20px;box-sizing:border-box;text-align:center}
   #pick h1{margin:0 0 6px;color:#ffd75b;font-size:clamp(22px,4vw,40px)}
   #pick p{margin:0 0 10px;color:#cfe3d3;font-size:clamp(14px,2vw,20px);max-width:760px}
@@ -15,16 +16,21 @@
   #pick a:focus,#pick a:hover{border-color:#ffd75b;outline:none;background:#2a8a46}
   #pick .test{background:#7a1f1f}
   #dbg{position:fixed;left:10px;bottom:10px;font:600 clamp(12px,1.6vw,20px)/1.35 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;display:none;white-space:pre}
+  #next{position:fixed;right:2.5vw;top:2.5vh;display:none;background:rgba(200,16,46,.92);color:#fff;font:800 clamp(14px,2.6vw,34px)/1.2 system-ui,sans-serif;padding:.5em .9em;border-radius:.5em;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #next b{color:#ffd75b}
   #tap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);font-size:clamp(18px,3vw,34px);color:#ffd75b;text-align:center;padding:20px}
 </style>
 </head>
 <body>
+<video id="vid" muted playsinline preload="auto"></video>
+<video id="svid" playsinline preload="auto"></video>
 <canvas id="cv"></canvas>
 <div id="pick">
   <h1>Bay Hill Show Player</h1>
-  <p>Pick which window this projector is. (Red buttons = TEST mode: a mini show every 2 minutes.)</p>
+  <p>Pick which screen this projector is. (Red buttons = TEST mode: both shows play every 5 minutes.)</p>
   <div class="grid" id="grid"></div>
 </div>
+<div id="next"></div>
 <div id="dbg"></div>
 <div id="tap">Tap / press OK once to go full screen</div>
 <script>
@@ -33,8 +39,9 @@
    Every window opens this page with ?w=<window>. All devices read the
    internet-synced clock and play the same timeline, so they switch together.
    Real schedule (Central time): 9:00 PM "The Wet Bandits Arrive", 9:20 PM "Police! Freeze!"
-   TEST mode (?test=1): a mini show every 2 minutes so you can check the sync.
-   This version draws placeholder animations; the real version swaps in your videos.
+   TEST mode (?test=1): 9:00 show at :20 and 9:20 show at 2:50 of every 5-minute cycle.
+   Each window plays its own show video (show/<show>-<window>.mp4); the yard's has the soundtrack.
+   If a show video can't load, the window falls back to a simple drawn version.
    ====================================================================== */
 const WINDOWS = {
   'closet-left':  { name: 'Closet · Left',   kind: 'party', order: 0 },
@@ -42,9 +49,21 @@ const WINDOWS = {
   'closet-right': { name: 'Closet · Right',  kind: 'party', order: 2 },
   'attic-left':   { name: 'Attic · Left',    kind: 'attic', order: 3 },
   'attic-right':  { name: 'Attic · Right',   kind: 'attic', order: 4 },
+  'yard':         { name: 'Yard screen',     kind: 'yard',  order: 5 },
 };
-const SHOWS = [ { at: [21, 0, 0], len: 180, id: 'arrive' }, { at: [21, 20, 0], len: 120, id: 'police' } ];
-const TEST_CYCLE = 120, TEST_SHOWS = [ { at: 45, len: 35, id: 'arrive' }, { at: 90, len: 22, id: 'police' } ];
+// Between-show loop for each window (your own videos). They stay in step with the clock on every device.
+const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
+                'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
+                'yard': 'media/yard.mp4' };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
+const SHOWS = [ { at: [21, 0, 0], len: 132, id: 'arrive' }, { at: [21, 20, 0], len: 96, id: 'police' } ];
+const TEST_CYCLE = 300, TEST_SHOWS = [ { at: 20, len: 132, id: 'arrive' }, { at: 170, len: 96, id: 'police' } ];
+const MEDIA_V = 2;   // bump when you upload new videos so devices don't use an old copy
+// Parts of a show where a window keeps playing its own between-show video instead of the show video
+function ownVideoDuringShow(id, t) {
+  if (win.kind === 'party') return id === 'arrive' ? (t < 5 + win.order * .5 || t >= 128) : t >= 72;
+  if (win.kind === 'attic') return id === 'arrive' ? t >= 128 : t >= 78;
+  return false;
+}
 
 const q = new URLSearchParams(location.search);
 const W = q.get('w'), TEST = q.get('test') === '1', DEBUG = TEST || q.get('debug') === '1';
@@ -91,7 +110,9 @@ function state(ms) {
   }
   const t = centralSeconds(ms);
   for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
-  return { mode: 'idle', t };
+  let next = null, nextId = null;
+  for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; const d = (st - t + 86400) % 86400; if (next === null || d < next) { next = d; nextId = s.id; } }
+  return { mode: 'idle', t, next, nextId };
 }
 
 // ---------- drawing ----------
@@ -123,6 +144,7 @@ function glowBg(col, a) { const w = cv.width, h = cv.height; const g = c.createR
 
 function drawIdle(T) {
   const w = cv.width, h = cv.height, k = win.order;
+  if (win.kind === 'yard') { c.fillStyle = '#0b1530'; c.fillRect(0, 0, w, h); glowBg('#3a2a10', .5); return; }
   if (win.kind === 'party') {        // Kevin's "party": warm room, colour wash, dancing shadows
     c.fillStyle = '#2a1708'; c.fillRect(0, 0, w, h);
     const hue = (T * 40 + k * 120) % 360; glowBg(`hsl(${hue},80%,55%)`, .55); glowBg('#ffd59a', .45);
@@ -134,7 +156,7 @@ function drawIdle(T) {
 }
 function drawArrive(t, len) {        // "The Wet Bandits Arrive" placeholder storyboard
   const w = cv.width, h = cv.height, k = win.order;
-  const offAt = 2 + k * .8;          // party windows shut off one after another
+  const offAt = 5 + k * .5;          // party windows shut off one after another
   if (win.kind === 'party' && t < offAt) { drawIdle(t); return; }
   c.fillStyle = '#05060a'; c.fillRect(0, 0, w, h);
   // a flashlight beam travels across all five windows: attic first, then down the closets
@@ -152,8 +174,56 @@ function drawPolice(t, len) {
   c.fillStyle = flip ? '#d10a1e' : '#0a3cd1'; c.fillRect(0, 0, w, h);
   if (Math.floor(t * 8) % 4 === 0) { c.globalAlpha = .5; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
   if (win.kind === 'attic' && t > 4) bandit(w / 2, h * .98, h * .8, k === 4);     // hands-up poses come with the real video
-  if (t > len - 5) { const a = (t - (len - 5)) / 5; c.globalAlpha = a; drawIdle(t); c.globalAlpha = 1; }
+  if (t > len - 3) { c.globalAlpha = Math.min(1, (t - (len - 3)) / 2); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }   // fade out, then the window's own video returns
 }
+
+// ---------- videos: loaded once into memory, kept in step with the clock ----------
+const vid = document.getElementById('vid'), svid = document.getElementById('svid');
+let vidReady = false, vidStatus = 'loading video…';
+const showSrc = {}, showStatus = {};
+async function blobUrl(src) { const r = await fetch(src + '?v=' + MEDIA_V); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }
+async function loadVideo() {
+  const src = MEDIA[W];
+  if (src) {
+    try { vid.src = await blobUrl(src); vidStatus = 'video loaded (in memory)'; }
+    catch (e) { vidStatus = win.kind === 'yard' ? 'no yard.mp4 (shows only)' : 'video missing'; }
+    vid.loop = true;
+    vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
+  }
+  for (const id of ['arrive', 'police']) {           // the show videos for this window
+    showStatus[id] = 'loading';
+    try { showSrc[id] = await blobUrl(`shows/${id}-${W}.mp4`); showStatus[id] = 'ready'; }
+    catch (e) { showStatus[id] = 'missing (drawn fallback)'; }
+  }
+}
+function syncVideo(force) {
+  if (!vidReady || !vid.duration) return;
+  const target = (now() / 1000) % vid.duration;
+  let diff = vid.currentTime - target;
+  if (diff > vid.duration / 2) diff -= vid.duration; if (diff < -vid.duration / 2) diff += vid.duration;
+  if (force || Math.abs(diff) > .35) vid.currentTime = target;
+  if (vid.paused) vid.play().catch(() => {});
+}
+let showOn = null;
+function playShow(id, t) {                          // returns true when the show video is on screen
+  if (!showSrc[id]) return false;
+  if (showOn !== id) { showOn = id; svid.src = showSrc[id]; svid.muted = win.kind !== 'yard'; svid.load(); }
+  if (svid.readyState >= 1 && !svid.seeking) {
+    const d = svid.currentTime - t;
+    if (Math.abs(d) > 1) svid.currentTime = t + .4;                      // joined late: jump (a little ahead, seeking takes time)
+    else if (Math.abs(d) > .12) svid.playbackRate = d > 0 ? .95 : 1.05;  // small drift: ease back in step
+    else svid.playbackRate = 1;
+    if (svid.paused) svid.play().catch(() => { svid.muted = true; svid.play().catch(() => {}); });  // no sound allowed yet: play muted
+  }
+  return svid.readyState >= 2;
+}
+function stopShow() { if (showOn) { svid.pause(); showOn = null; svid.removeAttribute('src'); svid.load(); } }
+function layer(which) {                             // 'vid' | 'svid' | 'cv'
+  vid.style.display = which === 'vid' ? 'block' : 'none';
+  svid.style.display = which === 'svid' ? 'block' : 'none';
+  cv.style.display = which === 'cv' ? 'block' : 'none';
+}
+const nx = document.getElementById('next');
 
 // ---------- debug overlay ----------
 const dbg = document.getElementById('dbg');
@@ -163,14 +233,35 @@ function loop() {
   if (win) {
     const ms = now(), st = state(ms), T = ms / 1000;
     c.globalAlpha = 1;
-    if (st.mode === 'arrive') drawArrive(st.t, st.len);
-    else if (st.mode === 'police') drawPolice(st.t, st.len);
-    else drawIdle(T);
+    const inShow = st.mode !== 'idle';
+    const own = !inShow || ownVideoDuringShow(st.mode, st.t);
+    if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
+    else {
+      if (inShow && own && showOn && !svid.paused) svid.pause();
+      if (!inShow && st.next != null && st.next < 15 && showSrc[st.nextId]) {    // get the next show ready, paused at 0:00
+        if (showOn !== st.nextId) { showOn = st.nextId; svid.src = showSrc[st.nextId]; svid.muted = win.kind !== 'yard'; svid.load(); }
+        if (svid.readyState >= 1 && !svid.paused) svid.pause();
+        if (svid.readyState >= 1 && svid.currentTime !== 0 && !svid.seeking) svid.currentTime = 0;
+      } else if (!inShow && showOn) stopShow();
+      if (own && vidReady) { layer('vid'); if (!loop.last || ms - loop.last > 1000) { syncVideo(false); loop.last = ms; } }
+      else {
+        layer('cv');
+        if (!own && st.mode === 'arrive') drawArrive(st.t, st.len);
+        else if (!own && st.mode === 'police') drawPolice(st.t, st.len);
+        else drawIdle(T);
+      }
+    }
+    // yard: "next show" tag in the corner for the last 30 minutes before each show
+    if (win.kind === 'yard' && !inShow && st.next != null && st.next <= (TEST ? TEST_CYCLE : 1800)) {
+      nx.style.display = 'block';
+      nx.innerHTML = `<b>${st.nextId === 'arrive' ? 'THE WET BANDITS ARRIVE' : 'POLICE! FREEZE!'}</b><br>next show in ${fmt(st.next)}`;
+    } else nx.style.display = 'none';
     if (DEBUG) {
       dbg.style.display = 'block';
       const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
-      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n` +
-        (st.mode === 'idle' ? (TEST ? `next: ${st.nextId} in ${fmt(st.next)}` : 'between shows') : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
+        `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
+        (st.mode === 'idle' ? `next: ${st.nextId} in ${fmt(st.next)}` : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
     }
   }
   requestAnimationFrame(loop);
@@ -179,7 +270,7 @@ function loop() {
 // ---------- keep the screen awake; go full screen on first tap/OK ----------
 async function wake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
 if (win) {
-  syncClock(); setInterval(syncClock, 10 * 60 * 1000); wake();
+  syncClock().then(() => syncVideo(true)); setInterval(syncClock, 10 * 60 * 1000); wake(); loadVideo();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
   const tap = document.getElementById('tap');
   if (!document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
