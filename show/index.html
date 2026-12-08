@@ -32,7 +32,7 @@
 </div>
 <div id="next"></div>
 <div id="dbg"></div>
-<div id="tap">Tap / press OK once to go full screen</div>
+<div id="tap">Tap / press OK once to go full screen (and turn on sound)</div>
 <script>
 /* ======================================================================
    Bay Hill Show Player
@@ -66,7 +66,7 @@ function ownVideoDuringShow(id, t) {
 }
 
 const q = new URLSearchParams(location.search);
-const W = q.get('w'), TEST = q.get('test') === '1', EMBED = q.get('embed') === '1', DEBUG = !EMBED && (TEST || q.get('debug') === '1');
+const W = q.get('w'), TEST = q.get('test') === '1', EMBED = q.get('embed') === '1', NOSHOWS = q.get('shows') === '0', DEBUG = !EMBED && (TEST || q.get('debug') === '1');
 const win = WINDOWS[W];
 
 // ---------- window picker ----------
@@ -110,6 +110,7 @@ function state(ms) {
     return { mode: 'idle', t, next: ((nxt.at - t) + TEST_CYCLE) % TEST_CYCLE, nextId: nxt.id };
   }
   const t = centralSeconds(ms);
+  if (NOSHOWS) return { mode: 'idle', t, next: null, nextId: null };   // ?shows=0: between-show video only
   for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
   let next = null, nextId = null;
   for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; const d = (st - t + 86400) % 86400; if (next === null || d < next) { next = d; nextId = s.id; } }
@@ -188,9 +189,10 @@ async function loadVideo() {
   if (src) {
     try { vid.src = await blobUrl(src); vidStatus = 'video loaded (in memory)'; }
     catch (e) { vidStatus = win.kind === 'yard' ? 'no yard.mp4 (shows only)' : 'video missing'; }
-    vid.loop = true;
+    vid.loop = true; vid.muted = win.kind !== 'yard';   // the yard video has the music
     vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
   }
+  if (NOSHOWS) { showStatus.arrive = showStatus.police = 'off (shows=0)'; return; }
   for (const id of ['arrive', 'police']) {           // the show videos for this window
     showStatus[id] = 'loading';
     try { showSrc[id] = await blobUrl(`shows/${id}-${W}.mp4`); showStatus[id] = 'ready'; }
@@ -203,7 +205,7 @@ function syncVideo(force) {
   let diff = vid.currentTime - target;
   if (diff > vid.duration / 2) diff -= vid.duration; if (diff < -vid.duration / 2) diff += vid.duration;
   if (force || Math.abs(diff) > .35) vid.currentTime = target;
-  if (vid.paused) vid.play().catch(() => {});
+  if (vid.paused) vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });   // sound not allowed yet: play muted
 }
 let showOn = null;
 function playShow(id, t) {                          // returns true when the show video is on screen
@@ -262,7 +264,7 @@ function loop() {
       const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
       dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
-        (st.mode === 'idle' ? `next: ${st.nextId} in ${fmt(st.next)}` : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
+        (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
     }
   }
   if (EMBED && win) { const st = state(now()); window.__status = { mode: st.mode, t: st.t, len: st.len, next: st.next, nextId: st.nextId, vid: vidStatus, shows: showStatus, muted: svid.muted, clicked: !!window.__clicked }; }
@@ -277,7 +279,7 @@ if (win) {
   const tap = document.getElementById('tap');
   if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
   const go = () => { window.__clicked = true; tap.style.display = 'none'; if (!EMBED) document.documentElement.requestFullscreen?.().catch(() => {}); wake();
-                     if (showOn && win.kind === 'yard') { svid.muted = false; svid.play().catch(() => {}); } };
+                     if (win.kind === 'yard') { vid.muted = false; if (showOn) { svid.muted = false; svid.play().catch(() => {}); } } };
   addEventListener('click', go, { once: true }); addEventListener('keydown', go, { once: true });
   setTimeout(() => { tap.style.display = 'none'; }, 8000);
   loop();
