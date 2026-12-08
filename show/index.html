@@ -52,9 +52,10 @@ const WINDOWS = {
   'yard':         { name: 'Yard screen',     kind: 'yard',  order: 5 },
 };
 // Between-show loop for each window (your own videos). They stay in step with the clock on every device.
+const MEDIA_YARD = new URLSearchParams(location.search).get('lite') === '1' ? 'media/yard-lite.mp4' : 'media/yard.mp4';
 const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
                 'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
-                'yard': 'media/yard.mp4' };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
+                'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
 const SHOWS = [ { at: [21, 0, 0], len: 132, id: 'arrive' }, { at: [21, 20, 0], len: 96, id: 'police' } ];
 const TEST_CYCLE = 300, TEST_SHOWS = [ { at: 20, len: 132, id: 'arrive' }, { at: 170, len: 96, id: 'police' } ];
 const MEDIA_V = 2;   // bump when you upload new videos so devices don't use an old copy
@@ -199,13 +200,27 @@ async function loadVideo() {
     catch (e) { showStatus[id] = 'missing (drawn fallback)'; }
   }
 }
+// Keep the between-show loop in step with the clock, gently. Slow players (some projectors) can't keep up with
+// repeated jumps, so: small drift is eased out by playing 3% faster/slower; a jump happens only if it's 2+ s off,
+// at most once every 20 s; and if a player keeps falling behind, it just plays the loop on its own.
+// The yard screen is the only one of its kind, so it never needs to match anything: it just loops.
+let seeks = [], freeRun = win_kind_yard();
+function win_kind_yard() { return (q.get('w') || '') === 'yard' || q.get('sync') === '0'; }
 function syncVideo(force) {
   if (!vidReady || !vid.duration) return;
+  if (vid.paused) vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });   // sound not allowed yet: play muted
+  if (freeRun) { if (vid.playbackRate !== 1) vid.playbackRate = 1; return; }
   const target = (now() / 1000) % vid.duration;
   let diff = vid.currentTime - target;
   if (diff > vid.duration / 2) diff -= vid.duration; if (diff < -vid.duration / 2) diff += vid.duration;
-  if (force || Math.abs(diff) > .35) vid.currentTime = target;
-  if (vid.paused) vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });   // sound not allowed yet: play muted
+  const t = performance.now();
+  if (force || (Math.abs(diff) > 2 && (!seeks.length || t - seeks[seeks.length - 1] > 20000))) {
+    if (!vid.seeking) { vid.currentTime = target; seeks.push(t); }
+    seeks = seeks.filter(x => t - x < 120000);
+    if (!force && seeks.length > 3) { freeRun = true; vidStatus += ' · too slow to sync, looping on its own'; }
+    vid.playbackRate = 1;
+  } else if (Math.abs(diff) > .15) vid.playbackRate = diff > 0 ? .97 : 1.03;
+  else vid.playbackRate = 1;
 }
 let showOn = null;
 function playShow(id, t) {                          // returns true when the show video is on screen
