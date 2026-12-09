@@ -1,863 +1,304 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A Home Alone Christmas display in Conway, Arkansas, with life-size characters hand-painted by Angie Howard. Opening night is Thanksgiving. Lights on nightly 6–10:30 PM.">
-    <!-- Share preview (Facebook, texts). SITE ADDRESS: change both URLs if your site lives at a different address -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://thoward76-png.github.io/">
-    <meta property="og:title" content="Home Alone on Bay Hill: 2026 Christmas Display">
-    <meta property="og:description" content="Life-size Home Alone characters, hand-painted by Angie Howard. Opening night: Thanksgiving, 6 PM. Conway, AR.">
-    <meta property="og:image" content="https://thoward76-png.github.io/media/share.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <title>Home Alone on Bay Hill - 2026</title>
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#12462c">
-    <script src="config.js"></script>
-    <script>
-/* Backup copy of config.js: used only if config.js is missing from the site */
-if (!window.BAYHILL) {
-/* =====================================================================
-   HOME ALONE ON BAY HILL — SITE SETTINGS
-   This one file feeds the homepage, the Spotlights page and Have Your Say.
-   ===================================================================== */
-window.BAYHILL = {
-
-    /* Paste your Google Apps Script web-app URL here (see SETUP.md).
-       Leave it "" and the site still works: normal schedule, no alerts,
-       giving numbers come from the GIVING block in index.html. */
-    controlURL: "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec",
-
-    /* Display schedule (Central time) */
-    openingNight: "2026-11-26",   // Thanksgiving
-    lightsOn:  "18:00",           // 6:00 PM
-    lightsOff: "22:30",           // 10:30 PM
-    lastNight: "2026-12-25",      // Christmas night is the last night
-
-    /* Weather spot for the forecast (Conway, AR) */
-    lat: 35.0887, lon: -92.4421,
-
-    /* Character Spotlights. A video only appears on the site on its date,
-       so future ones (and surprises) stay hidden until that day.
-       Put the .mp4 files in a folder named "spotlights" in the repo. */
-    spotlights: [
-        { date: "2026-11-17", name: "The Pizza Boy",    tag: "Little Nero's delivers", file: "spotlights/01_pizza_boy.mp4" },
-        { date: "2026-11-18", name: "Gus Polinski",     tag: "The Polka King of the Midwest", file: "spotlights/02_gus.mp4" },
-        { date: "2026-11-19", name: "Kate McCallister", tag: "KEVIN!!!",               file: "spotlights/03_kate.mp4" },
-        { date: "2026-11-20", name: "Old Man Marley",   tag: "Shovel Slayer… or Shovel Hero?", file: "spotlights/04_marley.mp4" },
-        { date: "2026-11-21", name: "Buzz",             tag: "",                        file: "spotlights/05_buzz.mp4" },
-        { date: "2026-11-22", name: "Meet the Artist",  tag: "Angie Howard",            file: "spotlights/06_angie.mp4" },
-        { date: "2026-11-23", name: "Marv",             tag: "",                        file: "spotlights/07_marv.mp4" },
-        { date: "2026-11-24", name: "Harry",            tag: "",                        file: "spotlights/08_harry.mp4" },
-        { date: "2026-11-25", name: "Kevin",            tag: "The star of the show", file: "spotlights/09_kevin.mp4" },
-        { date: "2026-11-26", name: "Opening Night",    tag: "Our 4th season starts tonight!", file: "spotlights/10_opening_night.mp4" },
-        { date: "2026-11-27", name: "Kevin's Wish",     tag: "One request for Santa", file: "spotlights/11_kevins_wish.mp4" },
-        { date: "2026-12-01", name: "Step Inside",      tag: "A peek inside the house", file: "spotlights/12_step_inside.mp4" }
-    ],
-
-    /* Characters people can vote for, and "teams" for giving */
-    characters: ["Kevin", "Marv", "Harry", "Kate (Mom)", "Old Man Marley",
-                 "Gus Polinski", "The Pizza Boy", "Buzz"]
-};
-
-/* ---------- shared helpers (no need to edit below) ---------- */
-window.BAYHILL.now = function () {
-    const o = {};
-    new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit",
-        day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-        .formatToParts(new Date()).forEach(p => o[p.type] = p.value);
-    return { ymd: `${o.year}-${o.month}-${o.day}`, mins: (+o.hour) * 60 + (+o.minute) };
-};
-/* Central time, Nov–Mar is always CST (UTC-6) */
-window.BAYHILL.at = (ymd, hm) => new Date(`${ymd}T${hm}:00-06:00`);
-window.BAYHILL.addDays = (ymd, n) => { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-window.BAYHILL.dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
-window.BAYHILL.released = function () {
-    const today = this.now().ymd;
-    return this.spotlights.filter(s => s.date <= today);
-};
-window.BAYHILL.getControl = function () {
-    if (!this._ctl) {
-        this._ctl = this.controlURL
-            ? fetch(this.controlURL).then(r => r.json()).catch(() => null)
-            : Promise.resolve(null);
-    }
-    return this._ctl;
-};
-window.BAYHILL.send = function (payload) {
-    if (!this.controlURL) return Promise.reject(new Error("controlURL not set"));
-    return fetch(this.controlURL, { method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-};
-
-}
-    </script>
-    <style>[hidden]{display:none !important;}</style>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: url('AdobeStock_375652874.jpeg') no-repeat center center fixed;
-            background-size: cover;
-            color: black;
-            text-align: center;
-        }
-        .container {
-            max-width: 560px;
-            margin: 22px auto;
-            padding: 22px;
-            background: rgba(255, 255, 255, 0.93);
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
-        }
-
-        /* 🎄 VOTE BANNER STYLE (chasing lights) */
-        .vote-banner {
-            background: #fff8e6;
-            border: 2px solid #d62828;
-            padding: 14px;
-            border-radius: 10px;
-            margin: 20px 0 30px 0;
-            font-size: 18px;
-            font-weight: bold;
-            color: #b30000;
-            position: relative;
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.25);
-        }
-        .vote-banner::before,
-        .vote-banner::after,
-        .giving::before {
-            content: "";
-            position: absolute;
-            left: 6%;
-            right: 6%;
-            height: 6px;
-            background-size: 160px 6px;
-            background-image: repeating-linear-gradient(90deg, #ff4d4d 0 10px, #32cd32 10px 20px, #ffd700 20px 30px, #1e90ff 30px 40px);
-            border-radius: 4px;
-            animation: chaseLights 2.4s linear infinite;
-        }
-        .vote-banner::before { top: -10px; }
-        .vote-banner::after  { bottom: -10px; }
-        @keyframes chaseLights {
-            0%   { background-position: 0 0; }
-            100% { background-position: 160px 0; }
-        }
-        .vote-button {
-            display: inline-block;
-            margin-top: 8px;
-            padding: 10px 18px;
-            background: darkgreen;
-            color: white;
-            font-size: 17px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        .vote-button:hover { background: #b30000; }
-
-        .logo img { max-width: 100%; height: auto; margin-bottom: 5px; }
-        h1 { color: darkred; font-size: 32px; margin-top: 0; }
-        .verse { font-style: italic; font-size: 18px; color: #333; margin: 10px 0 20px 0; }
-        .intro { font-size: 17px; line-height: 1.5; margin: 8px auto 6px; }
-        .section-title {
-            font-weight: bold;
-            font-size: 22px;
-            color: darkred;
-            margin-top: 32px;
-            border-bottom: 2px solid darkgreen;
-            padding-bottom: 5px;
-        }
-
-        /* Simple vertical menu */
-        .link-button {
-            display: block;
-            margin: 12px auto;
-            padding: 14px 20px;
-            width: 92%;
-            max-width: 420px;
-            box-sizing: border-box;
-            background-color: darkgreen;
-            color: white;
-            border-radius: 6px;
-            font-size: 19px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        .link-button:hover, .link-button:focus-visible { background-color: darkred; }
-        .social-strip { width: 92%; max-width: 420px; margin: 12px auto 6px; box-sizing: border-box; background: #fff8e6; border: 1px solid #e8d6a8; border-radius: 10px; padding: 10px 12px; text-align: center; }
-        .social-lead { font-size: 14px; color: #333; margin-bottom: 8px; }
-        .social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .soc { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 6px; border-radius: 8px; color: #fff; font: bold 15px sans-serif; text-decoration: none; }
-        .soc svg { width: 19px; height: 19px; flex: none; }
-        .soc.fb { background: #1877f2; }
-        .soc.ig { background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af); }
-        .soc:active { transform: translateY(1px); }
-        .arcade-sub { text-align: center; color: #555; font-size: 14px; margin: -4px auto 4px; }
-        .arcade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 92%; max-width: 420px; margin: 10px auto 18px; }
-        .arcade .game { position: relative; display: flex; flex-direction: column; background: #0c2a17; border: 2px solid #1f6b35; border-radius: 10px; overflow: hidden; color: #fff; text-decoration: none; text-align: left; box-shadow: 0 3px 10px rgba(0,0,0,.35); transition: transform .12s, border-color .12s; }
-        .arcade .game:active, .arcade .game:hover { transform: translateY(-2px); border-color: #ffd75b; }
-        .arcade .game img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; background: #000; }
-        .arcade .game.feature { grid-column: 1 / -1; border-color: #c9a227; }
-        .arcade .gname { display: block; font-weight: bold; font-size: 15px; padding: 8px 10px 2px; line-height: 1.2; }
-        .arcade .feature .gname { font-size: 18px; }
-        .arcade .gsub { display: block; font-size: 12.5px; color: #d8e6da; padding: 0 10px 10px; line-height: 1.35; }
-        .arcade .badge { position: absolute; top: 7px; left: 7px; background: #c8102e; color: #fff; font: bold 11px/1 sans-serif; letter-spacing: 1px; padding: 4px 6px; border-radius: 4px; }
-        .arcade .badge.beta { background: #ffd75b; color: #3a2a00; }
-        .arcade .shot { position: relative; display: block; overflow: hidden; }
-        .arcade .ribbon { position: absolute; top: 18px; right: -42px; transform: rotate(35deg); background: #ffd75b; color: #3a2a00; font: 900 17px/1 sans-serif; letter-spacing: 3px; padding: 7px 52px; box-shadow: 0 2px 8px rgba(0,0,0,.5); border: 2px solid #3a2a00; }
-        .arcade .betabar { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(135deg, #ffd75b 0 14px, #f4c430 14px 28px); color: #2b1d00; font: bold 13px/1.25 sans-serif; text-align: center; padding: 7px 8px; border-top: 2px solid #3a2a00; }
-        .originals-title { text-align: center; color: #8b0000; font-weight: bold; font-size: 20px; margin: 18px auto 0; }
-        .originals-title small { display: block; color: #555; font-weight: normal; font-size: 13px; }
-        .arcade .badge.orig { background: #1d4f91; }
-        .arcade .tile { padding-top: 22px; }
-        .arcade .tile { background: linear-gradient(160deg, #13462a, #0c2a17); }
-        .arcade .tile .emoji { display: block; font-size: 34px; text-align: center; padding: 14px 0 0; }
-        .arcade .tile .gname { text-align: center; }
-        .arcade .tile .gsub { text-align: center; }
-        .link-button small { display: block; font-size: 14px; color: #f0f0e6; margin-top: 4px; }
-        .link-button.soon { background: #5b5b5b; cursor: default; border: 2px dashed #d9b44a; }
-        .link-button.soon:hover { background: #5b5b5b; }
-        .soon-tag { display: inline-block; background: #d9b44a; color: #3a2a00; font-size: 12px; font-weight: bold;
-                    padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: .5px; }
-        .new-badge { font-weight: bold; color: yellow; margin-left: 6px; font-size: 14px; }
-
-        /* ❤️ Giving section */
-        .giving {
-            position: relative;
-            background: #fff8e6;
-            border: 2px solid darkgreen;
-            padding: 20px 16px 16px;
-            margin-top: 26px;
-            border-radius: 10px;
-        }
-        .giving::before { top: -10px; }
-        .giving h2 { color: darkred; margin: 0 0 6px; font-size: 24px; }
-        .giving p { margin: 6px 8px 12px; font-size: 16px; line-height: 1.45; }
-        .give-total { font-size: 46px; font-weight: bold; color: darkgreen; margin: 4px 0 0; line-height: 1.1; }
-        .give-total-label { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: #555; }
-        .give-stats { display: flex; justify-content: center; gap: 10px; margin: 16px 0 10px; flex-wrap: wrap; }
-        .give-stat { background: white; border: 1px solid #dfd3b5; border-radius: 8px; padding: 10px 8px; min-width: 120px; flex: 1; }
-        .give-stat b { display: block; font-size: 22px; color: darkred; }
-        .give-stat span { font-size: 13px; color: #444; }
-        .progress { margin: 14px 4px 4px; text-align: left; font-size: 14px; color: #333; }
-        .bar { height: 16px; background: #e8e0cc; border-radius: 8px; overflow: hidden; margin-top: 6px; }
-        .bar div { height: 100%; width: 0; background: linear-gradient(90deg, darkgreen, #3aa35c); border-radius: 8px; transition: width 1.2s ease; }
-        .give-history { font-size: 14px; color: #444; margin: 10px 0 0; }
-        .donation-buttons a {
-            display: inline-block;
-            margin: 8px;
-            padding: 12px 22px;
-            background: darkred;
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 6px;
-            text-decoration: none;
-        }
-        .donation-buttons a:hover { background: #990000; }
-        .give-updated { font-size: 12px; color: #666; margin-top: 6px; }
-
-
-
-
-        /* 📰 latest news bar */
-        .newsbar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 12px; border-radius: 8px;
-                   background: #fff8e6; border: 1px solid #e3cf9d; color: #222; text-decoration: none; text-align: left; font-size: 15px; line-height: 1.3; }
-        .newsbar .tag { flex: none; background: darkred; color: #fff; font-size: 11px; font-weight: bold; letter-spacing: .08em; padding: 4px 7px; border-radius: 4px; }
-        .newsbar .txt { flex: 1; }
-        .newsbar .go { flex: none; color: darkgreen; font-weight: bold; white-space: nowrap; }
-        .newsbar:hover { background: #fff1cc; }
-        .newsbar + .newsbar { margin-top: -6px; }
-        .newsbar .tag.tv { background: #1d4f91; }
-        .newsbar .tag.ev { background: darkgreen; }
-
-        /* 🏠 2026 display hero clip */
-        .hero { position: relative; margin: 6px 0 16px; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.45); background: #0a0f1c; }
-        .hero video, .hero img { display: block; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
-        .hero .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 9px; color: white; font-size: 14px; font-weight: bold;
-                     background: linear-gradient(transparent, rgba(0,0,0,.75)); text-shadow: 0 1px 3px #000; }
-
-
-        /* 📺 As Seen On (folded) */
-        details.press { margin: 14px 0 6px; border: 2px solid darkgreen; border-radius: 8px; background: #f6fbf6; text-align: left; }
-        details.press summary { cursor: pointer; list-style: none; padding: 13px 40px 13px 14px; font-size: 18px; font-weight: bold; color: darkgreen; position: relative; }
-        details.press summary::-webkit-details-marker { display: none; }
-        details.press summary::after { content: "▾"; position: absolute; right: 14px; top: 12px; font-size: 20px; transition: transform .2s; }
-        details.press[open] summary::after { transform: rotate(180deg); }
-        details.press summary span { display: block; font-size: 13px; font-weight: normal; color: #444; margin-top: 3px; }
-        .press-list { padding: 0 10px 10px; }
-        .press-link { display: block; padding: 11px 6px; border-top: 1px solid #d6e6d6; color: #123; text-decoration: none; font-size: 16px; }
-        .press-link::after { content: " ›"; color: darkgreen; font-weight: bold; }
-        .press-link:hover { background: #e7f3e7; }
-        .where { margin-top: 6px; font-size: 14px; color: #dfe8e2; }
-        .trust { font-size: 14px; font-weight: bold; color: darkgreen; margin: 10px 0 0; }
-
-        /* 🌙 Tonight status card */
-        .status { border-radius: 10px; padding: 14px 14px 12px; margin: 4px 0 18px; color: white;
-                  background: linear-gradient(160deg, #0d2a4a, #123d2a); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
-        .status.on { background: linear-gradient(160deg, #0f5a2c, #0b3b1d); }
-        .status.closed { background: linear-gradient(160deg, #8a1010, #4d0808); }
-        .status-head { font-size: 21px; font-weight: bold; line-height: 1.3; }
-        .status-head .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #5dff8a;
-                            box-shadow: 0 0 8px #5dff8a; margin-right: 7px; animation: blink 1.6s ease-in-out infinite; }
-        @keyframes blink { 50% { opacity: .35; } }
-        .status-sub { font-size: 15px; color: #e8efe9; margin-top: 4px; }
-        .clock { display: flex; justify-content: center; gap: 8px; margin: 10px 0 4px; }
-        .clock div { background: rgba(255,255,255,.12); border-radius: 8px; min-width: 62px; padding: 6px 4px; }
-        .clock b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
-        .clock span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #cfe; }
-        .xmas { margin-top: 8px; font-size: 15px; color: #ffe7a3; font-weight: bold; }
-        .alert { background: #ffe7a3; color: #4a2d00; border-radius: 8px; padding: 9px 10px; margin-top: 10px; font-size: 15px; font-weight: bold; }
-        .wx { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.2); font-size: 15px; color: #f2f6f3; }
-        .wx .warn { display: block; margin-top: 5px; color: #ffd27a; font-weight: bold; }
-
-        /* 🎬 Today's spotlight button */
-        .link-button.spot { background: linear-gradient(90deg, #8b0000, #b8860b); border: 2px solid #ffd700; }
-        .link-button.spot:hover { background: #5a0000; }
-
-        /* ❤️ give-in-honor pickers */
-        .pick-label { font-size: 14px; font-weight: bold; color: #333; margin: 12px 0 4px; }
-        .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-        .chips button { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 20px; border: 2px solid darkgreen;
-                        background: white; color: darkgreen; cursor: pointer; }
-        .chips button.sel { background: darkgreen; color: white; }
-        .give-note { font-size: 13px; color: #555; margin: 6px 0 0; }
-        .teams { text-align: left; margin: 14px 4px 4px; font-size: 14px; }
-        .teams h3 { text-align: center; font-size: 16px; color: darkred; margin: 0 0 6px; }
-        .team-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
-        .team-row .nm { width: 112px; flex: none; }
-        .team-row .tb { flex: 1; height: 12px; background: #e8e0cc; border-radius: 6px; overflow: hidden; }
-        .team-row .tb div { height: 100%; background: linear-gradient(90deg, darkred, #d64545); width: 0; transition: width 1.2s ease; }
-        .team-row .amt { width: 58px; text-align: right; font-weight: bold; }
-
-        #stats-box { margin-top: 30px; font-size: 17px; line-height: 1.6; }
-        .stats-note { font-size: 12px; color: #555; line-height: 1.4; margin: 8px 0; }
-        footer { margin-top: 15px; font-size: 14px; color: #333; }
-
-        @media (max-width: 560px) {
-            .container { margin: 10px; padding: 15px; }
-            h1 { font-size: 26px; }
-            .give-total { font-size: 40px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .hero video { display: none; } .hero { background: url(media/house2026.jpg) center/cover; aspect-ratio: 6 / 5; }
-            .vote-banner::before, .vote-banner::after, .giving::before, .status-head .dot { animation: none; }
-            .bar div { transition: none; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bay Hill Show Player</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+  canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+  video{position:fixed;inset:0;width:100vw;height:100vh;object-fit:contain;background:#000;display:none}
+  #pick{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1a10;padding:20px;box-sizing:border-box;text-align:center}
+  #pick h1{margin:0 0 6px;color:#ffd75b;font-size:clamp(22px,4vw,40px)}
+  #pick p{margin:0 0 10px;color:#cfe3d3;font-size:clamp(14px,2vw,20px);max-width:760px}
+  #pick .grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px;width:min(900px,100%)}
+  #pick a{display:block;padding:18px 10px;border-radius:12px;background:#1f6b35;color:#fff;text-decoration:none;font-weight:700;font-size:clamp(16px,2.2vw,24px);border:3px solid transparent}
+  #pick a:focus,#pick a:hover{border-color:#ffd75b;outline:none;background:#2a8a46}
+  #pick .test{background:#7a1f1f}
+  #dbg{position:fixed;left:10px;bottom:10px;font:600 clamp(12px,1.6vw,20px)/1.35 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;display:none;white-space:pre}
+  #next{position:fixed;right:2.5vw;top:2.5vh;display:none;background:rgba(200,16,46,.92);color:#fff;font:800 clamp(14px,2.6vw,34px)/1.2 system-ui,sans-serif;padding:.5em .9em;border-radius:.5em;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #next b{color:#ffd75b}
+  #tap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);font-size:clamp(18px,3vw,34px);color:#ffd75b;text-align:center;padding:20px}
+</style>
 </head>
-
 <body>
-<div class="container">
-    <!-- 📰 LATEST NEWS: newest on top; swap or remove when it's no longer new -->
-    <!-- data-from / data-until="YYYY-MM-DD": a bar shows only between those dates -->
-    <a class="newsbar" data-from="2026-12-02" data-until="2026-12-16" href="#arcade" data-track="click_arcade_newsbar">
-        <span class="tag ev">PLAY</span>
-        <span class="txt"><b>NEW: The Bay Hill Arcade.</b> Whack-a-Bandit, an 8-bit chase, and a boxing showdown with Old Man Marley!</span>
-        <span class="go">Play ›</span>
-    </a>
-    <a class="newsbar" data-from="2026-12-01" data-until="2026-12-10" href="spotlights.html#2026-12-01" data-track="click_step_inside_video">
-        <span class="tag">NEW</span>
-        <span class="txt"><b>Step Inside:</b> the fun doesn't stop at the front lawn. Take a peek inside the house</span>
-        <span class="go">Watch ›</span>
-    </a>
-    <a class="newsbar" href="interview.html" data-track="click_katv_interview">
-        <span class="tag tv">ON TV</span>
-        <span class="txt">Angie on <b>KATV Channel 7</b>: the story behind the display</span>
-        <span class="go">Watch ›</span>
-    </a>
-
-
-    <div class="logo">
-        <img src="IMG_5930.PNG" alt="Home Alone on Bay Hill">
-    </div>
-
-    <h1>Home Alone on Bay Hill – 2026</h1>
-
-    <div class="verse">
-        “For unto us a child is born…” — Isaiah 9:6 <br>
-        Merry Christmas from our family to yours!
-    </div>
-
-    <!-- <div class="vote-banner">
-        ⭐ WE'VE BEEN NOMINATED! ⭐<br>
-        Help us shine in the Conway Light Up Contest!<br>
-        <a href="https://www.surveymonkey.com/r/LightUpConwayVote2025"
-           target="_blank"
-           onclick="track('click_vote')"
-           class="vote-button">
-            CLICK HERE TO CAST YOUR VOTE
-        </a>
-    </div> -->
-
-    <!-- 🏠 This year's display (muted loop) -->
-    <div class="hero">
-        <video src="media/house2026.mp4" poster="media/house2026.jpg" autoplay muted loop playsinline preload="metadata"
-               aria-label="Walking past the 2026 Home Alone display at night"></video>
-        <div class="cap">The 2026 display · every character hand-painted by Angie Howard</div>
-    </div>
-
-    <!-- 🌙 TONIGHT STATUS: driven by config.js + the Control sheet -->
-    <div class="status" id="status" aria-live="polite">
-        <div class="status-head" id="stHead">Home Alone on Bay Hill</div>
-        <div class="status-sub" id="stSub"></div>
-        <div class="clock" id="stClock" hidden></div>
-        <div class="xmas" id="stXmas"></div>
-        <div class="where">📍 Bay Hill Drive · Conway, Arkansas</div>
-        <div class="alert" id="stAlert" hidden></div>
-        <div class="wx" id="stWx" hidden></div>
-    </div>
-
-    <!-- 📣 Daily updates live on our social pages -->
-    <div class="social-strip">
-        <div class="social-lead">📣 <b>Weather calls &amp; special events</b> are posted every day</div>
-        <div class="social-btns">
-            <a class="soc fb" href="https://www.facebook.com/share/1CsF7r5wZN/" target="_blank" rel="noopener" data-track="click_facebook_top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 8V6.2c0-.8.2-1.2 1.4-1.2H17V2h-2.6C11.4 2 10.5 3.6 10.5 6v2H8v3h2.5v11H14V11h2.6l.4-3z"/></svg>Facebook</a>
-            <a class="soc ig" href="https://www.instagram.com/kevininconway" target="_blank" rel="noopener" data-track="click_instagram_top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>Instagram</a>
-        </div>
-    </div>
-
-    <a class="link-button spot" id="todaySpot" href="spotlights.html" data-track="click_spotlight_today" hidden></a>
-
-    <p class="intro">Welcome to our family's Home Alone-inspired Christmas display! Explore the decorations, test your movie knowledge, and try our interactive adventures. All games are free to play.</p>
-
-    <!-- ❤️ CHRISTMAS WITH PURPOSE — numbers are set in the GIVING block in the script at the bottom -->
-    <div class="giving" id="giving">
-        <h2>❤️ Christmas with Purpose</h2>
-        <p>Every visit helps us support <strong>Compass Academy</strong>, a school for amazing kids with special needs.</p>
-
-        <div id="giveTotalWrap">
-            <div class="give-total" id="giveTotal">$0</div>
-            <div class="give-total-label">given by our visitors since <span id="giveSince"></span></div>
-        </div>
-
-        <div class="give-stats" id="giveStats"></div>
-
-        <div class="progress" id="giveProgress">
-            <span id="giveProgressText"></span>
-            <div class="bar"><div id="giveBar"></div></div>
-        </div>
-
-        <div class="give-history" id="giveHistory"></div>
-
-        <p style="margin-top:14px;"><strong>If you feel led, give directly:</strong></p>
-        <div class="pick-label">Pick an amount</div>
-        <div class="chips" id="amtChips"></div>
-        <div class="pick-label">Give in honor of a character <span style="font-weight:normal">(optional)</span></div>
-        <div class="chips" id="teamChips"></div>
-        <div class="donation-buttons">
-            <a id="venmoBtn" href="https://account.venmo.com/u/Compass-Academy" target="_blank" onclick="track('support_venmo'); giveClick('Venmo')">Venmo</a>
-            <a id="cashBtn" href="https://cash.app/$EmandChan?qr=1" target="_blank" onclick="track('support_cashapp'); giveClick('Cash App')">Cash App</a>
-        </div>
-        <p class="trust">💯 Every gift goes straight to Compass Academy. We never handle the money.</p>
-        <p class="give-note" id="giveNote"></p>
-        <div class="teams" id="teams" hidden></div>
-        <div class="give-updated" id="giveUpdated"></div>
-    </div>
-
-    <div class="section-title" id="arcade"><span id="games"></span>🕹️ Bay Hill Arcade</div>
-    <p class="arcade-sub">Free games. No sign-up, just tap and play.</p>
-    <div class="arcade">
-        <a class="game feature" href="arcade/?play=boxing" data-track="play_boxing">
-            <span class="shot"><img src="media/arcade/boxing.jpg" alt="Old Man Marley squares off with Marv in the ring" loading="lazy">
-                <span class="ribbon">BETA</span>
-                <span class="betabar">🚧 BETA: still in the works. Try it and tell us what you think!</span></span>
-            <span class="gname">🥊 Marley's Shovel Showdown</span>
-            <span class="gsub">Old-school arcade boxing. Dodge the Wet Bandits' punches, then swing the shovel!</span>
-        </a>
-        <a class="game" href="arcade/?play=nes" data-track="play_nes">
-            <img src="media/arcade/nes.jpg" alt="8-bit Kevin running through the house" loading="lazy">
-            <span class="badge">NEW</span>
-            <span class="gname">👾 Hold Out Till 9:20</span>
-            <span class="gsub">A retro 8-bit chase. Run, hide and trap them till the police arrive.</span>
-        </a>
-        <a class="game" href="arcade/?play=whack" data-track="play_whack">
-            <img src="media/arcade/whack.jpg" alt="A bandit peeking out a window of our house" loading="lazy">
-            <span class="badge">NEW</span>
-            <span class="gname">🔨 Whack-a-Bandit</span>
-            <span class="gsub">Tap Harry and Marv in our windows. Don't bop Kevin!</span>
-        </a>
-    </div>
-    <div class="originals-title">⭐ The Originals <small>Where it all started</small></div>
-    <div class="arcade">
-        <a class="game tile" href="homealoneonbayhill_findit_1.html" data-track="play_scavenger">
-            <span class="badge orig">ORIGINAL</span>
-            <span class="emoji">📋✔️</span>
-            <span class="gname">Search & Find</span>
-            <span class="gsub">A scavenger hunt in our yard. Find the props, rack up 100 points.</span>
-        </a>
-        <a class="game tile" href="homealoneonbayhill_findit_2.html" data-track="play_trivia">
-            <span class="badge orig">ORIGINAL</span>
-            <span class="emoji">❓🎄</span>
-            <span class="gname">Home Alone Trivia</span>
-            <span class="gsub">10 questions. Miss one? Retry just those.</span>
-        </a>
-    </div>
-
-    <div class="section-title">🎬 Character Spotlights</div>
-    <a class="link-button" href="spotlights.html" data-track="click_spotlights">
-        Watch the Spotlights <small>Meet the cast and watch our Opening Night preview</small>
-    </a>
-
-    <div class="section-title">🗳️ Have Your Say</div>
-    <a class="link-button" href="have-your-say.html" data-track="click_haveyoursay">
-        Share Your Ideas <small>Your favorite part, who we should add next, and feedback</small>
-    </a>
-
-    <div class="section-title">📣 Follow Along</div>
-    <a class="link-button" href="https://www.facebook.com/share/1CsF7r5wZN/" target="_blank" onclick="track('click_facebook')">
-        Follow Us on Facebook <small>Nightly updates, spotlights and weather news</small>
-    </a>
-    <a class="link-button" href="https://www.instagram.com/kevininconway" target="_blank" rel="noopener" onclick="track('click_instagram')">
-        Follow Us on Instagram <small>@kevininconway · reels, photos and nightly updates</small>
-    </a>
-
-    <details class="press" id="press">
-        <summary>📺 As Seen On <span>KATV (new!) · KTHV · Fox 16 · 501 Life · AY Magazine +more</span></summary>
-        <div class="press-list">
-            <a class="press-link" href="interview.html" data-track="click_katv_interview_list">KATV Channel 7: Interview with Angie Howard (Nov 2026)</a>
-    <a class="press-link" href="https://www.tiktok.com/@juan_awesome77/video/7584246934089583886?_r=1&_t=ZP-92GAkS5uNLS" target="_blank" onclick="track('click_tiktok')">
-        TikTok Juan Awesome Video
-    </a>
-    <a class="press-link" href="https://www.youtube.com/watch?v=S943S5fzK_I" target="_blank" onclick="track('click_channel5_501 Life')">
-        Conway Channel 5 – 501 Life Interview
-    </a>
-    <a class="press-link" href="https://www.instagram.com/reel/DSNuzzfjhCd/?igsh=MW1nMWdjZ2tpbHhkYg%3D%3D" target="_blank" onclick="track('click_uca_channel6_instagram')">
-        UCA Channel 6 Interview (Instagram)
-    </a>
-    <a class="press-link" href="https://501lifemag.com/conways-home-alone-home-starring-tim-and-angie-howard/" target="_blank" onclick="track('click_501life')">
-        501Life Magazine Feature
-    </a>
-    <a class="press-link" href="https://aymag.com/conway-home-alone-house/" target="_blank" onclick="track('click_aymag')">
-        AY Magazine Feature
-    </a>
-    <a class="press-link" href="https://www.tiktok.com/t/ZP8UyaDDa/" target="_blank" onclick="track('click_scheduling_adventures_tiktok')">
-        Scheduling Adventures (TikTok)
-    </a>
-    <a class="press-link" href="https://www.thv11.com/video/life/holidays/this-home-alone-inspired-house-turns-into-christmas-destination/91-d48a7e87-3a20-40ea-9069-0f427773aaca" target="_blank" onclick="track('click_kthv')">
-        KTHV Interview
-    </a>
-    <a class="press-link" href="https://katv.com/community/little-rock-arc/conway-family-transforms-home-into-home-alone-holiday-wonderland-angie-howard-talks-with-little-rock-arc-about-the-display-tiktok#" target="_blank" onclick="track('click_katv')">
-        KATV Interview
-    </a>
-    <a class="press-link" href="https://www.fox16.com/video/%e2%80%98home-alone%e2%80%99-house-in-conway-brings-movie-fans-to-central-arkansas/10320795/" target="_blank" onclick="track('click_fox16')">
-        Fox 16 News Interview
-    </a>
-        </div>
-    </details>
-
-    <div id="stats-box" hidden>
-        <span class="stat" hidden>🎯 Visitors Tonight: <span id="visitorsTonight">0</span><br></span>
-        <span class="stat" hidden>⭐ Season Total: <span id="totalVisitors">0</span><br></span>
-        <span class="stat" hidden>🕹 Total Game Plays: <span id="totalGamePlays">0</span><br></span>
-        <p class="stats-note">Counts come from our site tracker and may include link clicks rather than unique visitors or completed games.</p>
-    </div>
-
-    <footer>
-        — The Howard Family —<br>
-        Bay Hill Drive · Conway, Arkansas
-    </footer>
-
+<video id="vid" muted playsinline preload="auto"></video>
+<video id="svid" playsinline preload="auto"></video>
+<canvas id="cv"></canvas>
+<div id="pick">
+  <h1>Bay Hill Show Player</h1>
+  <p>Pick which screen this projector is. (Red buttons = TEST mode: both shows play every 5 minutes.)</p>
+  <div class="grid" id="grid"></div>
 </div>
-
+<div id="next"></div>
+<div id="dbg"></div>
+<div id="tap">Tap / press OK once to go full screen (and turn on sound)</div>
 <script>
-/* hide news bars whose data-until date has passed */
-(function () { const t = window.BAYHILL.now().ymd;
-  document.querySelectorAll('[data-until],[data-from]').forEach(e => { if ((e.dataset.until && t > e.dataset.until) || (e.dataset.from && t < e.dataset.from)) e.remove(); }); })();
-</script>
-<script>
-/* ===================== ❤️ GIVING NUMBERS — EDIT HERE =====================
-   Update these as the season goes. Leave a value as null to hide that item.
-   - history: one line per season (oldest first). Add this season when known.
-   - seasonGoal: set a number to show the progress bar, or null to hide it.
-   ======================================================================= */
-const GIVING = {
-    since: "2024",              // first year you started giving
-    history: [
-        // { year: 2024, amount: 0 },
-        // { year: 2025, amount: 0 },
-    ],
-    seasonRaised: null,         // 2026 so far, e.g. 850
-    seasonGoal: null,           // e.g. 2000
-    showAfter: 250,             // keep the 2026 number, goal bar and team standings hidden until pledges reach this
-    families: null,             // optional extra stat, e.g. number of students helped
-    familiesLabel: "students supported",
-    updated: ""                 // e.g. "Nov 20, 2026"
+/* ======================================================================
+   Bay Hill Show Player
+   Every window opens this page with ?w=<window>. All devices read the
+   internet-synced clock and play the same timeline, so they switch together.
+   Real schedule (Central time): 9:00 PM "The Wet Bandits Arrive", 9:20 PM "Police! Freeze!"
+   TEST mode (?test=1): 9:00 show at :20 and 9:20 show at 2:50 of every 5-minute cycle.
+   Each window plays its own show video (show/<show>-<window>.mp4); the yard's has the soundtrack.
+   If a show video can't load, the window falls back to a simple drawn version.
+   ====================================================================== */
+const WINDOWS = {
+  'closet-left':  { name: 'Closet · Left',   kind: 'party', order: 0 },
+  'closet-mid':   { name: 'Closet · Middle', kind: 'party', order: 1 },
+  'closet-right': { name: 'Closet · Right',  kind: 'party', order: 2 },
+  'attic-left':   { name: 'Attic · Left',    kind: 'attic', order: 3 },
+  'attic-right':  { name: 'Attic · Right',   kind: 'attic', order: 4 },
+  'yard':         { name: 'Yard screen',     kind: 'yard',  order: 5 },
 };
-/* ======================================================================= */
-
-const usd = n => "$" + Math.round(n).toLocaleString("en-US");
-
-function renderGiving() {
-    const past = GIVING.history.reduce((s, h) => s + (Number(h.amount) || 0), 0);
-    const total = past + (Number(GIVING.seasonRaised) || 0);
-    const wrap = document.getElementById("giveTotalWrap");
-    if (total > 0) {
-        document.getElementById("giveSince").textContent = GIVING.since;
-        // count-up animation
-        const el = document.getElementById("giveTotal"); const start = performance.now();
-        const step = now => { const p = Math.min(1, (now - start) / 1500); el.textContent = usd(total * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-    } else { wrap.style.display = "none"; }
-
-    const stats = [];
-    const showSeason = GIVING.seasonRaised != null && GIVING.seasonRaised >= GIVING.showAfter;
-    if (showSeason) stats.push([usd(GIVING.seasonRaised), "pledged in 2026"]);
-    if (GIVING.history.length) stats.push([String(GIVING.history.length + (GIVING.seasonRaised != null ? 1 : 0)), "Christmas seasons of giving"]);
-    if (GIVING.families != null) stats.push([String(GIVING.families), GIVING.familiesLabel]);
-    document.getElementById("giveStats").innerHTML = stats.map(s => `<div class="give-stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
-
-    const prog = document.getElementById("giveProgress");
-    if (GIVING.seasonGoal && showSeason) {
-        const pct = Math.min(100, GIVING.seasonRaised / GIVING.seasonGoal * 100);
-        document.getElementById("giveProgressText").textContent = `2026 goal: ${usd(GIVING.seasonRaised)} pledged of ${usd(GIVING.seasonGoal)}`;
-        setTimeout(() => document.getElementById("giveBar").style.width = pct + "%", 200);
-    } else { prog.style.display = "none"; }
-
-    document.getElementById("giveHistory").innerHTML = GIVING.history
-        .filter(h => h.amount != null).map(h => `${h.year}: <strong>${usd(h.amount)}</strong>`).join(" &nbsp;·&nbsp; ");
-    if (GIVING.updated) document.getElementById("giveUpdated").textContent = "Updated " + GIVING.updated;
-}
-renderGiving();
-
-/* ===================== 🌙 TONIGHT STATUS + WEATHER ===================== */
-const B = window.BAYHILL;
-const $ = id => document.getElementById(id);
-const hm = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-const fmt12 = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,"0")} ${ap}` : `${h} ${ap}`; };
-let CTL = {};          // values from the Control sheet (alerts, giving, teams)
-let clockTarget = null;
-
-function alertForToday(today) {
-    const type = (CTL.alert_type || "").toLowerCase().trim();
-    if (!type || !CTL.alert_message) return null;
-    if (CTL.alert_date && CTL.alert_date !== today) return null;   // dated alerts only show that night
-    return { type, msg: CTL.alert_message };
+// Between-show loop for each window (your own videos). They stay in step with the clock on every device.
+const MEDIA_YARD = new URLSearchParams(location.search).get('lite') === '1' ? 'media/yard-lite.mp4' : 'media/yard.mp4';
+const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
+                'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
+                'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
+const SHOWS = [ { at: [21, 0, 0], len: 132, id: 'arrive' }, { at: [21, 20, 0], len: 96, id: 'police' } ];
+const TEST_CYCLE = 300, TEST_SHOWS = [ { at: 20, len: 132, id: 'arrive' }, { at: 170, len: 96, id: 'police' } ];
+const MEDIA_V = 2;   // bump when you upload new videos so devices don't use an old copy
+// Parts of a show where a window keeps playing its own between-show video instead of the show video
+function ownVideoDuringShow(id, t) {
+  if (win.kind === 'party') return id === 'arrive' ? (t < 5 + win.order * .5 || t >= 128) : t >= 72;
+  if (win.kind === 'attic') return id === 'arrive' ? t >= 128 : t >= 78;
+  return false;
 }
 
-function renderStatus() {
-    const { ymd: today, mins } = B.now();
-    const on = hm(B.lightsOn), off = hm(B.lightsOff);
-    const card = $("status"); card.className = "status";
-    const al = alertForToday(today);
-    let head = "", sub = "", target = null, wxNight = today;
+const q = new URLSearchParams(location.search);
+const W = q.get('w'), TEST = q.get('test') === '1', EMBED = q.get('embed') === '1', NOSHOWS = q.get('shows') === '0', DEBUG = !EMBED && (TEST || q.get('debug') === '1');
+const win = WINDOWS[W];
 
-    if (today < B.openingNight || (today === B.openingNight && mins < on)) {
-        head = "🎄 Opening Night: Thanksgiving";
-        sub = `Thursday, Nov 26 · lights on at ${fmt12(B.lightsOn)}`;
-        target = B.at(B.openingNight, B.lightsOn);
-        wxNight = B.openingNight;
-    } else if (today > B.lastNight) {
-        head = "Thanks for a wonderful season!";
-        sub = "The lights are packed away. See you next Christmas!";
-    } else if (al && al.type === "closed") {
-        card.classList.add("closed");
-        head = "Closed tonight";
-        sub = al.msg;
-        wxNight = null;
-    } else if (mins < on) {
-        head = `Lights on tonight at ${fmt12(B.lightsOn)}`;
-        sub = `Open nightly ${fmt12(B.lightsOn)} – ${fmt12(B.lightsOff)}, weather permitting`;
-        target = B.at(today, B.lightsOn);
-    } else if (mins < off) {
-        card.classList.add("on");
-        head = `<span class="dot"></span>The lights are ON!`;
-        sub = `Come on by. We're open until ${fmt12(B.lightsOff)} tonight.`;
-    } else if (today === B.lastNight) {
-        head = "That's a wrap for 2026!";
-        sub = "Thank you for a wonderful season. Merry Christmas, ya filthy animal!";
-        wxNight = null;
-    } else {
-        head = "Lights are off for tonight";
-        sub = `Back tomorrow at ${fmt12(B.lightsOn)}. Sleep tight, ya filthy animal.`;
-        wxNight = B.addDays(today, 1);
+// ---------- window picker ----------
+if (!win) {
+  const g = document.getElementById('grid');
+  for (const [k, v] of Object.entries(WINDOWS)) {
+    g.insertAdjacentHTML('beforeend', `<a href="?w=${k}">${v.name}</a>`);
+  }
+  for (const [k, v] of Object.entries(WINDOWS)) {
+    g.insertAdjacentHTML('beforeend', `<a class="test" href="?w=${k}&test=1">TEST · ${v.name}</a>`);
+  }
+  g.insertAdjacentHTML('afterend', `<p style="margin-top:14px"><a href="grid.html?test=1" style="display:inline-block;background:#1f3f8b">All screens at once (TEST)</a> &nbsp; <a href="grid.html" style="display:inline-block;background:#1f3f8b">All screens at once (real schedule)</a></p>`);
+  document.getElementById('pick').style.display = 'flex';
+  const first = g.querySelector('a'); if (first) first.focus();
+}
+
+// ---------- clock: device time, nudged by the web server's clock if far off ----------
+let offset = 0;
+async function syncClock() {
+  try {
+    const samples = [];
+    for (let i = 0; i < 3; i++) {
+      const t0 = Date.now(); const r = await fetch(location.pathname + '?clock=' + t0, { method: 'HEAD', cache: 'no-store' });
+      const t1 = Date.now(); const d = r.headers.get('Date'); if (!d) continue;
+      samples.push(Date.parse(d) + 500 - (t0 + t1) / 2);   // server Date has 1 s resolution
     }
-    $("stHead").innerHTML = head;
-    $("stSub").textContent = sub;
-
-    const toXmas = B.dayDiff(today, today.slice(0, 4) + "-12-25");
-    $("stXmas").textContent = toXmas > 1 ? `🎁 ${toXmas} days until Christmas`
-                            : toXmas === 1 ? "🎁 1 day until Christmas!" : toXmas === 0 ? "🎄 Merry Christmas!" : "";
-
-    const a = $("stAlert");
-    if (al && al.type !== "closed") { a.textContent = "📣 " + al.msg; a.hidden = false; } else a.hidden = true;
-
-    clockTarget = target; $("stClock").hidden = !target; tick();
-    if (wxNight) loadWeather(wxNight, wxNight === B.openingNight && today < B.openingNight);
-    else $("stWx").hidden = true;
+    if (samples.length) { samples.sort((a, b) => a - b); const o = samples[Math.floor(samples.length / 2)]; offset = Math.abs(o) > 1500 ? o : 0; }
+  } catch (e) {}
+}
+const now = () => Date.now() + offset;
+function centralSeconds(ms) {        // seconds since midnight, America/Chicago, from any device timezone
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms));
+  const g = t => +p.find(x => x.type === t).value;
+  return (g('hour') % 24) * 3600 + g('minute') * 60 + g('second') + (ms % 1000) / 1000;
+}
+function state(ms) {
+  if (TEST) {
+    const t = (ms / 1000) % TEST_CYCLE;
+    for (const s of TEST_SHOWS) if (t >= s.at && t < s.at + s.len) return { mode: s.id, t: t - s.at, len: s.len, next: null };
+    const nxt = TEST_SHOWS.find(s => s.at > t) || TEST_SHOWS[0];
+    return { mode: 'idle', t, next: ((nxt.at - t) + TEST_CYCLE) % TEST_CYCLE, nextId: nxt.id };
+  }
+  const t = centralSeconds(ms);
+  if (NOSHOWS) return { mode: 'idle', t, next: null, nextId: null };   // ?shows=0: between-show video only
+  for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
+  let next = null, nextId = null;
+  for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; const d = (st - t + 86400) % 86400; if (next === null || d < next) { next = d; nextId = s.id; } }
+  return { mode: 'idle', t, next, nextId };
 }
 
-function tick() {
-    if (!clockTarget) return;
-    let s = Math.max(0, Math.floor((clockTarget - Date.now()) / 1000));
-    if (s === 0) { renderStatus(); return; }
-    const parts = s >= 86400
-        ? [[Math.floor(s / 86400), "days"], [Math.floor(s % 86400 / 3600), "hrs"], [Math.floor(s % 3600 / 60), "min"], [s % 60, "sec"]]
-        : [[Math.floor(s / 3600), "hrs"], [Math.floor(s % 3600 / 60), "min"], [s % 60, "sec"]];
-    $("stClock").innerHTML = parts.map(([n, l]) => `<div><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
-}
-setInterval(tick, 1000);
-setInterval(renderStatus, 60000);
+// ---------- drawing ----------
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+function resize() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; }
+addEventListener('resize', resize); resize();
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
-/* Forecast for the display hours (6–10:30 PM) from Open-Meteo: free, no key */
-const WX = { 0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],45:["🌫️","Foggy"],48:["🌫️","Foggy"],
-    51:["🌦️","Light drizzle"],53:["🌦️","Drizzle"],55:["🌧️","Drizzle"],56:["🧊","Freezing drizzle"],57:["🧊","Freezing drizzle"],
-    61:["🌧️","Light rain"],63:["🌧️","Rain"],65:["🌧️","Heavy rain"],66:["🧊","Freezing rain"],67:["🧊","Freezing rain"],
-    71:["🌨️","Light snow"],73:["🌨️","Snow"],75:["❄️","Heavy snow"],77:["🌨️","Snow"],80:["🌦️","Showers"],81:["🌧️","Showers"],
-    82:["⛈️","Heavy showers"],85:["🌨️","Snow showers"],86:["❄️","Snow showers"],95:["⛈️","Thunderstorms"],96:["⛈️","Thunderstorms"],99:["⛈️","Thunderstorms"] };
-let wxCache = null;
-async function loadWeather(night, isOpening) {
-    try {
-        if (!wxCache) {
-            const u = `https://api.open-meteo.com/v1/forecast?latitude=${B.lat}&longitude=${B.lon}` +
-                `&hourly=temperature_2m,precipitation_probability,weather_code,wind_gusts_10m` +
-                `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago&forecast_days=16`;
-            wxCache = await (await fetch(u)).json();
-        }
-        const h = wxCache.hourly, idx = [];
-        h.time.forEach((t, i) => { if (t.startsWith(night) && +t.slice(11, 13) >= 18 && +t.slice(11, 13) <= 22) idx.push(i); });
-        if (!idx.length) { $("stWx").hidden = true; return; }
-        const temps = idx.map(i => h.temperature_2m[i]);
-        const rain = Math.max(...idx.map(i => h.precipitation_probability[i] ?? 0));
-        const gust = Math.max(...idx.map(i => h.wind_gusts_10m[i] ?? 0));
-        const code = Math.max(...idx.map(i => h.weather_code[i] ?? 0));     // worst sky of the evening
-        const [ico, desc] = WX[code] || ["🌡️", ""];
-        const hi = Math.round(temps[0]), lo = Math.round(Math.min(...temps));
-        const label = isOpening ? "Thanksgiving night forecast" : (night === B.now().ymd ? "Tonight" : "Tomorrow night");
-        let html = `${ico} <b>${label}:</b> ${hi}°${lo !== hi ? "→" + lo + "°" : ""} · ${desc} · ${rain}% rain`;
-        let warn = "";
-        if (code >= 95) warn = "⛈️ Storms are possible. If we have to close, we'll post it right here.";
-        else if ([56,57,66,67].includes(code)) warn = "🧊 Icy roads are possible. Please check back before heading out.";
-        else if (rain >= 60) warn = "☔ Rain is likely. Check back here before you head over.";
-        else if (gust >= 35) warn = "💨 Strong wind gusts. Some inflatables may be down tonight.";
-        else if (lo <= 32) warn = "🧣 Bundle up, it'll be below freezing!";
-        if (warn) html += `<span class="warn">${warn}</span>`;
-        $("stWx").innerHTML = html; $("stWx").hidden = false;
-    } catch (e) { $("stWx").hidden = true; }
+function person(x, y, h, phase, hands) {     // simple party silhouette
+  c.fillStyle = '#000';
+  const bob = Math.sin(phase) * h * .04;
+  c.beginPath(); c.arc(x, y - h * .86 + bob, h * .1, 0, Math.PI * 2); c.fill();                 // head
+  c.beginPath(); c.ellipse(x, y - h * .5 + bob, h * .14, h * .28, 0, 0, Math.PI * 2); c.fill(); // body
+  c.lineWidth = h * .06; c.lineCap = 'round'; c.strokeStyle = '#000';
+  const a = hands ? -1.2 : Math.sin(phase * 2) * .9;
+  c.beginPath(); c.moveTo(x - h * .1, y - h * .66 + bob); c.lineTo(x - h * .3, y - h * (.62 + .25 * Math.sin(a)) + bob); c.stroke();
+  c.beginPath(); c.moveTo(x + h * .1, y - h * .66 + bob); c.lineTo(x + h * .3, y - h * (.62 - .25 * Math.sin(a)) + bob); c.stroke();
+  c.beginPath(); c.moveTo(x - h * .06, y - h * .25 + bob); c.lineTo(x - h * .12 - Math.sin(phase) * h * .05, y); c.stroke();
+  c.beginPath(); c.moveTo(x + h * .06, y - h * .25 + bob); c.lineTo(x + h * .12 + Math.sin(phase) * h * .05, y); c.stroke();
 }
+function bandit(x, y, h, tall) {
+  c.fillStyle = '#000';
+  c.beginPath(); c.arc(x, y - h * .84, h * .11, 0, Math.PI * 2); c.fill();
+  if (!tall) { c.fillRect(x - h * .13, y - h * .98, h * .26, h * .07); }                       // Harry's hat brim
+  c.beginPath(); c.ellipse(x, y - h * .48, h * .17, h * .3, 0, 0, Math.PI * 2); c.fill();
+  c.fillRect(x - h * .14, y - h * .25, h * .1, h * .25); c.fillRect(x + h * .04, y - h * .25, h * .1, h * .25);
+}
+function glowBg(col, a) { const w = cv.width, h = cv.height; const g = c.createRadialGradient(w / 2, h * .45, 0, w / 2, h * .45, Math.max(w, h) * .7); g.addColorStop(0, col); g.addColorStop(1, '#000'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
 
-/* ===================== 🎬 TODAY'S SPOTLIGHT BUTTON ===================== */
-(function () {
-    const out = B.released(); if (!out.length) return;
-    const last = out[out.length - 1], isToday = last.date === B.now().ymd;
-    const b = $("todaySpot");
-    b.href = "spotlights.html#" + last.date;
-    b.innerHTML = `🎬 ${isToday ? "Today's" : "Latest"} Character Spotlight: <b>${last.name}</b><small>${last.tag || "Tap to watch"}</small>`;
-    b.hidden = false;
-})();
-
-/* ===================== ❤️ GIVE IN HONOR OF A CHARACTER ===================== */
-const VENMO_USER = "Compass-Academy", CASHTAG = "$EmandChan";
-let giveAmt = null, giveTeam = null;
-function chipRow(el, items, onPick) {
-    el.innerHTML = items.map(v => `<button type="button">${v}</button>`).join("");
-    [...el.children].forEach((btn, i) => btn.onclick = () => {
-        const was = btn.classList.contains("sel");
-        [...el.children].forEach(c => c.classList.remove("sel"));
-        if (!was) btn.classList.add("sel");
-        onPick(was ? null : items[i]); updateGiveLinks();
-    });
+function drawIdle(T) {
+  const w = cv.width, h = cv.height, k = win.order;
+  if (win.kind === 'yard') { c.fillStyle = '#0b1530'; c.fillRect(0, 0, w, h); glowBg('#3a2a10', .5); return; }
+  if (win.kind === 'party') {        // Kevin's "party": warm room, colour wash, dancing shadows
+    c.fillStyle = '#2a1708'; c.fillRect(0, 0, w, h);
+    const hue = (T * 40 + k * 120) % 360; glowBg(`hsl(${hue},80%,55%)`, .55); glowBg('#ffd59a', .45);
+    for (let i = 0; i < 3; i++) person(w * (.25 + .25 * i), h * .98, h * (.55 + .1 * rnd(i + k)), T * (3 + i * .7) + k + i, false);
+  } else {                           // attic: dim, a bandit lurks, sometimes peeks
+    c.fillStyle = '#0c0f1c'; c.fillRect(0, 0, w, h); glowBg('#3a4a7a', .5);
+    const peek = Math.max(0, Math.sin(T * .35 + k * 1.7)); bandit(w * (.15 + .7 * peek), h * .98, h * .7, k === 4);
+  }
 }
-chipRow($("amtChips"), ["$5", "$10", "$25", "$50", "$100"], v => giveAmt = v ? Number(v.slice(1)) : null);
-chipRow($("teamChips"), B.characters, v => giveTeam = v);
-function updateGiveLinks() {
-    const note = "Christmas with Purpose 🎄" + (giveTeam ? ` Team ${giveTeam}` : "");
-    const q = new URLSearchParams({ txn: "pay", note }); if (giveAmt) q.set("amount", giveAmt);
-    $("venmoBtn").href = `https://venmo.com/${VENMO_USER}?${q}`;
-    $("cashBtn").href = `https://cash.app/${CASHTAG}${giveAmt ? "/" + giveAmt : ""}`;
-    $("giveNote").textContent = !giveAmt ? "Pick an amount so your gift counts toward the 2026 total and team standings."
-        : giveTeam ? `Venmo will fill in "Team ${giveTeam}" for you. On Cash App, add "Team ${giveTeam}" in the note too.` : "";
+function drawArrive(t, len) {        // "The Wet Bandits Arrive" placeholder storyboard
+  const w = cv.width, h = cv.height, k = win.order;
+  const offAt = 5 + k * .5;          // party windows shut off one after another
+  if (win.kind === 'party' && t < offAt) { drawIdle(t); return; }
+  c.fillStyle = '#05060a'; c.fillRect(0, 0, w, h);
+  // a flashlight beam travels across all five windows: attic first, then down the closets
+  const sweepStart = 6, perWin = 2.2, my = [3, 4, 0, 1, 2].indexOf(k);
+  const u = (t - sweepStart - my * perWin) / perWin;
+  if (u > 0 && u < 1) { const x = w * (-.2 + 1.4 * u); const g = c.createRadialGradient(x, h * .5, 0, x, h * .5, h * .6); g.addColorStop(0, 'rgba(255,245,200,.95)'); g.addColorStop(1, 'rgba(255,245,200,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); bandit(x - w * .15, h * .98, h * .75, my % 2); }
+  // trap hits: every window flashes on the same beat
+  const hits = [sweepStart + 5 * perWin + 2, sweepStart + 5 * perWin + 5, sweepStart + 5 * perWin + 8];
+  for (const ht of hits) { const d = t - ht; if (d > 0 && d < .5) { c.globalAlpha = 1 - d / .5; c.fillStyle = '#fff2b0'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; c.fillStyle = '#c8102e'; c.font = `900 ${h * .28}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BONK!', w / 2, h / 2); } }
+  if (t > len - 6) { c.fillStyle = '#ffd75b'; c.font = `800 ${h * .12}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(win.kind === 'attic' ? 'HOLD OUT TILL 9:20…' : '', w / 2, h / 2); }
 }
-updateGiveLinks();
-/* logs the tap (team + amount picked) to the Give Clicks tab so gifts are easier to match up */
-function giveClick(app) {
-    // count each gift once: tapping again (or trying the other app) within 15 minutes isn't a second gift
-    const key = (giveTeam || "") + "|" + (giveAmt || ""), now = Date.now();
-    try { const last = JSON.parse(localStorage.getItem("bh_lastGive") || "{}"); if (last.k === key && now - last.t < 15 * 60 * 1000) return;
-          localStorage.setItem("bh_lastGive", JSON.stringify({ k: key, t: now })); } catch (e) {}
-    try { B.send({ type: "giveclick", team: giveTeam || "", amount: giveAmt || "", app }).catch(() => {}); } catch (e) {}
+function drawPolice(t, len) {
+  const w = cv.width, h = cv.height, k = win.order;
+  const flip = Math.floor(t * 4) % 2;         // all windows alternate red/blue together
+  c.fillStyle = flip ? '#d10a1e' : '#0a3cd1'; c.fillRect(0, 0, w, h);
+  if (Math.floor(t * 8) % 4 === 0) { c.globalAlpha = .5; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+  if (win.kind === 'attic' && t > 4) bandit(w / 2, h * .98, h * .8, k === 4);     // hands-up poses come with the real video
+  if (t > len - 3) { c.globalAlpha = Math.min(1, (t - (len - 3)) / 2); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }   // fade out, then the window's own video returns
 }
 
-function renderTeams() {
-    const rows = B.characters.map(c => [c, Number(CTL["team:" + c]) || 0]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
-    const box = $("teams");
-    const ready = GIVING.seasonRaised != null && GIVING.seasonRaised >= GIVING.showAfter;
-    if (!ready || rows.length < 2) { box.hidden = true; return; }
-    const max = rows[0][1];
-    box.innerHTML = `<h3>🏆 Team Standings</h3>` + rows.map(([n, v]) =>
-        `<div class="team-row"><span class="nm">Team ${n}</span><span class="tb"><div data-w="${v / max * 100}"></div></span><span class="amt">${usd(v)}</span></div>`).join("") +
-        `<p class="give-note" style="text-align:center">Based on gifts started with our Give buttons (amount + character). We can't see Venmo or Cash App, so these are estimates.</p>`;
-    box.hidden = false;
-    setTimeout(() => box.querySelectorAll(".tb div").forEach(d => d.style.width = d.dataset.w + "%"), 200);
+// ---------- videos: loaded once into memory, kept in step with the clock ----------
+const vid = document.getElementById('vid'), svid = document.getElementById('svid');
+let vidReady = false, vidStatus = 'loading video…';
+const showSrc = {}, showStatus = {};
+async function blobUrl(src) { const r = await fetch(src + '?v=' + MEDIA_V); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }
+async function loadVideo() {
+  const src = MEDIA[W];
+  if (src) {
+    try { vid.src = await blobUrl(src); vidStatus = 'video loaded (in memory)'; }
+    catch (e) { vidStatus = win.kind === 'yard' ? 'no yard.mp4 (shows only)' : 'video missing'; }
+    vid.loop = true; vid.muted = win.kind !== 'yard';   // the yard video has the music
+    vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
+  }
+  if (NOSHOWS) { showStatus.arrive = showStatus.police = 'off (shows=0)'; return; }
+  for (const id of ['arrive', 'police']) {           // the show videos for this window
+    showStatus[id] = 'loading';
+    try { showSrc[id] = await blobUrl(`shows/${id}-${W}.mp4`); showStatus[id] = 'ready'; }
+    catch (e) { showStatus[id] = 'missing (drawn fallback)'; }
+  }
+}
+// Keep the between-show loop in step with the clock, gently. Slow players (some projectors) can't keep up with
+// repeated jumps, so: small drift is eased out by playing 3% faster/slower; a jump happens only if it's 2+ s off,
+// at most once every 20 s; and if a player keeps falling behind, it just plays the loop on its own.
+// The yard screen is the only one of its kind, so it never needs to match anything: it just loops.
+let seeks = [], freeRun = win_kind_yard();
+function win_kind_yard() { return (q.get('w') || '') === 'yard' || q.get('sync') === '0'; }
+function syncVideo(force) {
+  if (!vidReady || !vid.duration) return;
+  if (vid.paused) vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });   // sound not allowed yet: play muted
+  if (freeRun) { if (vid.playbackRate !== 1) vid.playbackRate = 1; return; }
+  const target = (now() / 1000) % vid.duration;
+  let diff = vid.currentTime - target;
+  if (diff > vid.duration / 2) diff -= vid.duration; if (diff < -vid.duration / 2) diff += vid.duration;
+  const t = performance.now();
+  if (force || (Math.abs(diff) > 2 && (!seeks.length || t - seeks[seeks.length - 1] > 20000))) {
+    if (!vid.seeking) { vid.currentTime = target; seeks.push(t); }
+    seeks = seeks.filter(x => t - x < 120000);
+    if (!force && seeks.length > 3) { freeRun = true; vidStatus += ' · too slow to sync, looping on its own'; }
+    vid.playbackRate = 1;
+  } else if (Math.abs(diff) > .15) vid.playbackRate = diff > 0 ? .97 : 1.03;
+  else vid.playbackRate = 1;
+}
+let showOn = null;
+function playShow(id, t) {                          // returns true when the show video is on screen
+  if (!showSrc[id]) return false;
+  if (showOn !== id) { showOn = id; svid.src = showSrc[id]; svid.muted = win.kind !== 'yard'; svid.load(); }
+  if (svid.readyState >= 1 && !svid.seeking) {
+    const d = svid.currentTime - t;
+    if (Math.abs(d) > 1) svid.currentTime = t + .4;                      // joined late: jump (a little ahead, seeking takes time)
+    else if (Math.abs(d) > .12) svid.playbackRate = d > 0 ? .95 : 1.05;  // small drift: ease back in step
+    else svid.playbackRate = 1;
+    if (svid.paused) svid.play().catch(() => { svid.muted = true; svid.play().catch(() => {}); });  // no sound allowed yet: play muted
+  }
+  return svid.readyState >= 2;
+}
+function stopShow() { if (showOn) { svid.pause(); showOn = null; svid.removeAttribute('src'); svid.load(); } }
+function layer(which) {                             // 'vid' | 'svid' | 'cv'
+  vid.style.display = which === 'vid' ? 'block' : 'none';
+  svid.style.display = which === 'svid' ? 'block' : 'none';
+  cv.style.display = which === 'cv' ? 'block' : 'none';
+}
+const nx = document.getElementById('next');
+
+// ---------- debug overlay ----------
+const dbg = document.getElementById('dbg');
+function fmt(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+function loop() {
+  if (win) {
+    const ms = now(), st = state(ms), T = ms / 1000;
+    c.globalAlpha = 1;
+    const inShow = st.mode !== 'idle';
+    const own = !inShow || ownVideoDuringShow(st.mode, st.t);
+    if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
+    else {
+      if (inShow && own && showOn && !svid.paused) svid.pause();
+      if (!inShow && st.next != null && st.next < 15 && showSrc[st.nextId]) {    // get the next show ready, paused at 0:00
+        if (showOn !== st.nextId) { showOn = st.nextId; svid.src = showSrc[st.nextId]; svid.muted = win.kind !== 'yard'; svid.load(); }
+        if (svid.readyState >= 1 && !svid.paused) svid.pause();
+        if (svid.readyState >= 1 && svid.currentTime !== 0 && !svid.seeking) svid.currentTime = 0;
+      } else if (!inShow && showOn) stopShow();
+      if (own && vidReady) { layer('vid'); if (!loop.last || ms - loop.last > 1000) { syncVideo(false); loop.last = ms; } }
+      else {
+        layer('cv');
+        if (!own && st.mode === 'arrive') drawArrive(st.t, st.len);
+        else if (!own && st.mode === 'police') drawPolice(st.t, st.len);
+        else drawIdle(T);
+      }
+    }
+    // yard: "next show" tag in the corner for the last 30 minutes before each show
+    if (win.kind === 'yard' && !inShow && st.next != null && st.next <= (TEST ? TEST_CYCLE : 1800)) {
+      nx.style.display = 'block';
+      nx.innerHTML = `<b>${st.nextId === 'arrive' ? 'THE WET BANDITS ARRIVE' : 'POLICE! FREEZE!'}</b><br>next show in ${fmt(st.next)}`;
+    } else nx.style.display = 'none';
+    if (DEBUG) {
+      dbg.style.display = 'block';
+      const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
+        `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
+        (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
+    }
+  }
+  if (EMBED && win) { const st = state(now()); window.__status = { mode: st.mode, t: st.t, len: st.len, next: st.next, nextId: st.nextId, vid: vidStatus, shows: showStatus, muted: svid.muted, clicked: !!window.__clicked }; }
+  requestAnimationFrame(loop);
 }
 
-/* ===================== LIVE SETTINGS FROM THE CONTROL SHEET ===================== */
-renderStatus();
-B.getControl().then(d => {
-    if (!d || !d.control) return;
-    CTL = d.control;
-    const num = k => (CTL[k] === "" || CTL[k] == null) ? null : Number(CTL[k]);
-    if (CTL.giving_history) GIVING.history = String(CTL.giving_history).split(",").map(p => p.split(":"))
-        .filter(p => p.length === 2).map(([y, a]) => ({ year: y.trim(), amount: Number(a.replace(/[$,\s]/g, "")) }));
-    if (CTL.giving_since) GIVING.since = CTL.giving_since;
-    if (num("giving_raised_2026") != null) GIVING.seasonRaised = num("giving_raised_2026");
-    if (num("giving_goal_2026") != null) GIVING.seasonGoal = num("giving_goal_2026");
-    if (num("giving_extra_number") != null) { GIVING.families = num("giving_extra_number"); GIVING.familiesLabel = CTL.giving_extra_label || GIVING.familiesLabel; }
-    if (CTL.giving_updated) GIVING.updated = CTL.giving_updated;
-    if (num("giving_show_after") != null) GIVING.showAfter = num("giving_show_after");
-    $("giveTotalWrap").style.display = ""; $("giveProgress").style.display = "";
-    renderGiving(); renderTeams(); renderStatus();
-});
-
-//const scriptURL = "https://script.google.com/macros/s/AKfycbwksAKDDe9cUQ1tfuMjtC46MYklu4S8UgZgfs4ybPNd_mxcX48ZFSBqnESOR9eB364/exec";
-const scriptURL = "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec";
-
-function track(eventName) {
-    fetch(scriptURL, {
-        method: "POST",
-        body: JSON.stringify({ event: eventName }),
-    }).catch(console.error);
+// ---------- keep the screen awake; go full screen on first tap/OK ----------
+async function wake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+if (win) {
+  syncClock().then(() => syncVideo(true)); setInterval(syncClock, 10 * 60 * 1000); wake(); loadVideo();
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+  const tap = document.getElementById('tap');
+  if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
+  const go = () => { window.__clicked = true; tap.style.display = 'none'; if (!EMBED) document.documentElement.requestFullscreen?.().catch(() => {}); wake();
+                     if (win.kind === 'yard') { vid.muted = false; if (showOn) { svid.muted = false; svid.play().catch(() => {}); } } };
+  addEventListener('click', go, { once: true }); addEventListener('keydown', go, { once: true });
+  setTimeout(() => { tap.style.display = 'none'; }, 8000);
+  loop();
 }
-
-document.querySelectorAll('a[data-track]').forEach(link => {
-    link.addEventListener('click', () => track(link.dataset.track));
-});
-
-function updateStats() {
-    fetch(scriptURL)
-        .then(r => r.json())
-        .then(d => {
-            // Only show a count once it's worth showing (no "0 visitors")
-            const show = (id, v, min) => {
-                const n = Number(v) || 0, el = document.getElementById(id);
-                el.innerText = n.toLocaleString();
-                el.parentElement.hidden = n < min;
-                return n >= min;
-            };
-            const any = [show("visitorsTonight", d.visitorsTonight, 10),
-                         show("totalVisitors", d.totalVisitors, 25),
-                         show("totalGamePlays", d.totalGamePlays, 25)].some(Boolean);
-            document.getElementById("stats-box").hidden = !any;
-        }).catch(console.error);
-}
-
-if (!sessionStorage.getItem("visited_homepage")) {
-    track("visit_homepage");
-    sessionStorage.setItem("visited_homepage", "true");
-}
-
-updateStats();
-setInterval(updateStats, 15000);
 </script>
-
 </body>
 </html>
