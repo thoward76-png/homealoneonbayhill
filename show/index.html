@@ -388,6 +388,7 @@ function loop() {
       const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
       dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
+        (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
     }
   }
@@ -396,16 +397,45 @@ function loop() {
 }
 
 // ---------- keep the screen awake; go full screen on first tap/OK ----------
-async function wake() { try { if ('wakeLock' in navigator) await navigator.wakeLock.request('screen'); } catch (e) {} }
+let wl = null;
+async function wake() { try { if ('wakeLock' in navigator && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+// Keep-awake for TV sticks that go to sleep while a web page plays (Fire TV / Silk). It makes the page look like
+// a media app that's playing: a near-silent tone (far below hearing) keeps an audio session running, and the page
+// reports itself as 'playing'. Needs one OK/tap press to start, because browsers only allow sound after a press.
+// On automatically on Fire TV / Silk; force with &keepawake=1, turn off with &keepawake=0.
+const UA = navigator.userAgent;
+const KEEPAWAKE = q.get('keepawake') === '1' || (q.get('keepawake') !== '0' && /Silk|AFT|Vega|KFTV|FireTV/i.test(UA));
+let kaCtx = null;
+function keepAwake() {
+  if (!KEEPAWAKE) return;
+  try {
+    if (!kaCtx) {
+      kaCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = kaCtx.createOscillator(), g = kaCtx.createGain();
+      o.frequency.value = 40; g.gain.value = 0.002;          // ~ -54 dB at 40 Hz: effectively silent on a projector speaker
+      o.connect(g); g.connect(kaCtx.destination); o.start();
+    }
+    if (kaCtx.state !== 'running') kaCtx.resume();
+  } catch (e) {}
+  try {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Bay Hill Show · ' + (win ? win.name : ''), artist: 'Home Alone House on Bay Hill' });
+      navigator.mediaSession.playbackState = 'playing';
+    }
+  } catch (e) {}
+  wake();
+}
+setInterval(() => { if (KEEPAWAKE && kaCtx) keepAwake(); else wake(); }, 30000);
 if (win) {
   syncClock().then(() => syncVideo(true)); setInterval(syncClock, 10 * 60 * 1000); wake(); loadVideo();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
   const tap = document.getElementById('tap');
   if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
-  const go = () => { window.__clicked = true; tap.style.display = 'none'; if (!EMBED) document.documentElement.requestFullscreen?.().catch(() => {}); wake();
+  const go = () => { window.__clicked = true; tap.style.display = 'none'; keepAwake(); if (!EMBED) document.documentElement.requestFullscreen?.().catch(() => {}); wake();
                      if (win.kind === 'yard') { vid.muted = false; if (showOn) { svid.muted = false; svid.play().catch(() => {}); } } };
   addEventListener('click', go, { once: true }); addEventListener('keydown', go, { once: true });
-  setTimeout(() => { tap.style.display = 'none'; }, 8000);
+  if (KEEPAWAKE) tap.textContent = 'Press OK once to start (keeps this screen awake)';
+  else setTimeout(() => { tap.style.display = 'none'; }, 8000);
   if (CAL) startCalibration();
   loop();
 }
