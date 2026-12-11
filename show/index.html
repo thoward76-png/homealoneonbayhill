@@ -37,7 +37,7 @@
 <div id="calhelp"></div>
 <div id="pick">
   <h1>Bay Hill Show Player</h1>
-  <p>Pick which screen this projector is. (Red buttons = TEST mode: both shows play every 5 minutes.)</p>
+  <p>Pick which screen this projector is. (Red buttons = TEST mode: both shows play every 7 minutes.)</p>
   <div class="grid" id="grid"></div>
 </div>
 <div id="next"></div>
@@ -49,7 +49,7 @@
    Every window opens this page with ?w=<window>. All devices read the
    internet-synced clock and play the same timeline, so they switch together.
    Real schedule (Central time): 9:00 PM "The Wet Bandits Arrive", 9:20 PM "Police! Freeze!"
-   TEST mode (?test=1): 9:00 show at :20 and 9:20 show at 2:50 of every 5-minute cycle.
+   TEST mode (?test=1): 9:00 show at :20 and 9:20 show at 3:40 of every 7-minute cycle.
    Each window plays its own show video (show/<show>-<window>.mp4); the yard's has the soundtrack.
    If a show video can't load, the window falls back to a simple drawn version.
    ====================================================================== */
@@ -66,15 +66,11 @@ const MEDIA_YARD = new URLSearchParams(location.search).get('lite') === '1' ? 'm
 const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
                 'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
                 'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
-const SHOWS = [ { at: [21, 0, 0], len: 132, id: 'arrive' }, { at: [21, 20, 0], len: 96, id: 'police' } ];
-const TEST_CYCLE = 300, TEST_SHOWS = [ { at: 20, len: 132, id: 'arrive' }, { at: 170, len: 96, id: 'police' } ];
-const MEDIA_V = 3;   // bump when you upload new videos so devices don't use an old copy
+const SHOWS = [ { at: [21, 0, 0], len: 180, id: 'arrive' }, { at: [21, 20, 0], len: 180, id: 'police' } ];
+const TEST_CYCLE = 420, TEST_SHOWS = [ { at: 20, len: 180, id: 'arrive' }, { at: 220, len: 180, id: 'police' } ];
+const MEDIA_V = 4;   // bump when you upload new videos so devices don't use an old copy
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
-function ownVideoDuringShow(id, t) {
-  if (win.kind === 'party') return id === 'arrive' ? (t < 5 + win.order * .5 || t >= 128) : t >= 72;
-  if (win.kind === 'attic') return id === 'arrive' ? t >= 128 : t >= 78;
-  return false;
-}
+function ownVideoDuringShow(id, t) { return false; }   // the show videos cover every window for the whole show
 
 const q = new URLSearchParams(location.search);
 const W = q.get('w'), TEST = q.get('test') === '1', EMBED = q.get('embed') === '1', NOSHOWS = q.get('shows') === '0', DEBUG = !EMBED && (TEST || q.get('debug') === '1');
@@ -138,7 +134,7 @@ const cv = document.getElementById('cv'), c = cv.getContext('2d');
 // land on the glass's four corners. That straightens out a projector that sits at an angle (keystone) and lets
 // the picture fill the glass. Corners are fractions of the projector's screen: TL, TR, BR, BL as x,y pairs.
 // Set them with ?calibrate=1; they're saved on the device and can also be put in the link as &warp=...
-const ASPECT = { attic: 1, party: 16 / 9, yard: 4 / 3 };
+const ASPECT = { attic: 1, party: 31.5 / 66.75, yard: 4 / 3 };   // glass sizes: attic 26.5 x 26.5 in, closets 31.5 x 66.75 in
 const stage = document.getElementById('stage');
 const CAL = q.get('calibrate') === '1';
 function defaultCorners() {
@@ -298,7 +294,8 @@ async function loadVideo() {
   if (src) {
     try { vid.src = await blobUrl(src); vidStatus = 'video loaded (in memory)'; }
     catch (e) { vidStatus = win.kind === 'yard' ? 'no yard.mp4 (shows only)' : 'video missing'; }
-    vid.loop = true; vid.muted = win.kind !== 'yard';   // the yard video has the music
+    vid.loop = true; vid.muted = win.kind !== 'yard';
+    if (win.kind === 'party') vid.style.objectFit = 'contain';   // the wide party videos sit across the tall closet glass   // the yard video has the music
     vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
   }
   if (NOSHOWS) { showStatus.arrive = showStatus.police = 'off (shows=0)'; return; }

@@ -36,7 +36,7 @@ const SCREENS = [
   ['closet-left', 'Closet · Left (Window 1)'], ['closet-mid', 'Closet · Middle (Window 2)'], ['closet-right', 'Closet · Right (Window 3)'],
 ];
 const TEST = new URLSearchParams(location.search).get('test') === '1';
-document.getElementById('mode').textContent = TEST ? 'TEST mode: 9:00 show at 0:20 and 9:20 show at 2:50 of every 5 minutes' : 'Real schedule: 9:00 PM and 9:20 PM Central';
+document.getElementById('mode').textContent = TEST ? 'TEST mode: 9:00 show at 0:20 and 9:20 show at 3:40 of every 7 minutes' : 'Real schedule: 9:00 PM and 9:20 PM Central';
 const sw = document.getElementById('swap'); sw.textContent = TEST ? 'Switch to real schedule' : 'Switch to TEST mode'; sw.href = TEST ? 'grid.html' : 'grid.html?test=1';
 const grid = document.getElementById('grid'), frames = {};
 for (const [w, name] of SCREENS) {
