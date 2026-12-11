@@ -25,6 +25,11 @@
   <b>Bay Hill Show · all screens</b>
   <span id="mode"></span>
   <a id="swap" href="#"></a>
+  <span id="restart" style="display:none;gap:8px">
+    <button data-t="0" title="Start the 7-minute test cycle over: 20 seconds of between-show video, then the 9:00 show">⟲ Restart cycle</button>
+    <button data-t="10" title="The 9:00 show starts in 10 seconds">▶ 9:00 show</button>
+    <button data-t="210" title="The 9:20 show starts in 10 seconds">▶ 9:20 show</button>
+  </span>
   <a href="./" class="alt">Single-window picker</a>
   <span id="clock"></span>
 </div>
@@ -39,6 +44,14 @@ const TEST = new URLSearchParams(location.search).get('test') === '1';
 document.getElementById('mode').textContent = TEST ? 'TEST mode: 9:00 show at 0:20 and 9:20 show at 3:40 of every 7 minutes' : 'Real schedule: 9:00 PM and 9:20 PM Central';
 const sw = document.getElementById('swap'); sw.textContent = TEST ? 'Switch to real schedule' : 'Switch to TEST mode'; sw.href = TEST ? 'grid.html' : 'grid.html?test=1';
 const grid = document.getElementById('grid'), frames = {};
+// TEST restart: every screen gets the same start moment, so they stay in sync. No reload, so the yard keeps its sound.
+if (TEST) {
+  const r = document.getElementById('restart'); r.style.display = 'inline-flex';
+  r.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const at = Date.now() - b.dataset.t * 1000;
+    for (const f of Object.values(frames)) f.contentWindow.postMessage({ type: 'testRestart', at }, '*');
+  });
+}
 for (const [w, name] of SCREENS) {
   const d = document.createElement('div'); d.className = 'tile';
   d.innerHTML = `<div class="tag">${name}</div><div class="st" id="st-${w}">loading…</div>` +

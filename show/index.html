@@ -112,9 +112,15 @@ function centralSeconds(ms) {        // seconds since midnight, America/Chicago,
   const g = t => +p.find(x => x.type === t).value;
   return (g('hour') % 24) * 3600 + g('minute') * 60 + g('second') + (ms % 1000) / 1000;
 }
+// TEST cycle start. The grid's Restart buttons move it with a message, so the cycle starts over without reloading.
+let TEST_T0 = +(q.get('t0') || 0);
+window.addEventListener('message', e => {
+  const m = e.data;
+  if (m && m.type === 'testRestart' && TEST) { TEST_T0 = now() + (m.at - Date.now()); loop.last = 0; }
+});
 function state(ms) {
   if (TEST) {
-    const t = (ms / 1000) % TEST_CYCLE;
+    const t = ((((ms - TEST_T0) / 1000) % TEST_CYCLE) + TEST_CYCLE) % TEST_CYCLE;
     for (const s of TEST_SHOWS) if (t >= s.at && t < s.at + s.len) return { mode: s.id, t: t - s.at, len: s.len, next: null };
     const nxt = TEST_SHOWS.find(s => s.at > t) || TEST_SHOWS[0];
     return { mode: 'idle', t, next: ((nxt.at - t) + TEST_CYCLE) % TEST_CYCLE, nextId: nxt.id };
