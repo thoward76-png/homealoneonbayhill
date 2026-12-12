@@ -163,6 +163,10 @@ window.BAYHILL.send = function (payload) {
             font-weight: bold;
         }
         .vote-button:hover { background: #b30000; }
+        .vote-banner .vote-sub { display: inline-block; font-size: 15px; font-weight: normal; color: #333; line-height: 1.45; margin-top: 6px; }
+        .vote-banner .vote-button { font-size: 19px; padding: 12px 22px; margin-top: 12px; }
+        .vote-banner .vote-more { display: inline-block; margin-top: 8px; font-size: 14px; color: darkgreen; }
+        .newsbar .tag.vote { background: #b30000; }
 
         .logo img { max-width: 100%; height: auto; margin-bottom: 5px; }
         h1 { color: darkred; font-size: 32px; margin-top: 0; }
@@ -360,6 +364,11 @@ window.BAYHILL.send = function (payload) {
 <div class="container">
     <!-- 📰 LATEST NEWS: newest on top; swap or remove when it's no longer new -->
     <!-- data-from / data-until="YYYY-MM-DD": a bar shows only between those dates -->
+    <a class="newsbar" data-from="2026-12-12" data-until="2026-12-20" href="#vote" data-track="click_vote_newsbar">
+        <span class="tag vote">VOTE</span>
+        <span class="txt"><b>We're a Light Up Conway finalist!</b> Thank you, Conway. Voting is open through Dec 20</span>
+        <span class="go">Vote ›</span>
+    </a>
     <a class="newsbar" data-from="2026-12-02" data-until="2026-12-16" href="#arcade" data-track="click_arcade_newsbar">
         <span class="tag ev">PLAY</span>
         <span class="txt"><b>NEW: The Bay Hill Arcade.</b> Whack-a-Bandit, an 8-bit chase, and a boxing showdown with Old Man Marley!</span>
@@ -388,16 +397,16 @@ window.BAYHILL.send = function (payload) {
         Merry Christmas from our family to yours!
     </div>
 
-    <!-- <div class="vote-banner">
-        ⭐ WE'VE BEEN NOMINATED! ⭐<br>
-        Help us shine in the Conway Light Up Contest!<br>
-        <a href="https://www.surveymonkey.com/r/LightUpConwayVote2025"
-           target="_blank"
-           onclick="track('click_vote')"
-           class="vote-button">
-            CLICK HERE TO CAST YOUR VOTE
-        </a>
-    </div> -->
+    <!-- 🗳️ LIGHT UP CONWAY VOTE: shows Dec 12–20, 2026 (voting closes Dec 20) -->
+    <div class="vote-banner" id="vote" data-from="2026-12-12" data-until="2026-12-20">
+        ⭐ WE'RE A TOP 10 FINALIST! ⭐<br>
+        <span class="vote-sub">Thank you, Conway! We're honored to be chosen for the <b>Light Up Conway</b> decorating contest,
+        and congratulations to all of our fellow finalists.</span><br>
+        <span class="vote-sub">Voting is open through <b>December 20</b>. Pick <b>4835 Bay Hill Drive</b>.</span><br>
+        <a href="https://www.surveymonkey.com/r/LightUpConwayVote2026" target="_blank" rel="noopener"
+           data-track="click_vote_2026" class="vote-button">🗳️ VOTE FOR BAY HILL</a><br>
+        <a class="vote-more" href="vote.html" data-track="click_vote_info">How to vote &amp; more ›</a>
+    </div>
 
     <!-- 🏠 This year's display (muted loop) -->
     <div class="hero">

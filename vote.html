@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote for Bay Hill - Light Up Conway 2026</title>
+    <link rel="icon" href="favicon.ico" sizes="any">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="site.webmanifest">
+    <meta name="theme-color" content="#12462c">
+    <meta property="og:title" content="We're a Light Up Conway finalist! Vote for Bay Hill">
+    <meta property="og:description" content="Thank you, Conway! The Home Alone House on Bay Hill is one of ten finalists. Voting is open through December 20.">
+    <meta property="og:image" content="https://kevininconway.com/media/house2026.jpg">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; background: url('AdobeStock_375652874.jpeg') no-repeat center center fixed;
+               background-size: cover; color: black; text-align: center; }
+        .container { max-width: 720px; margin: 22px auto; padding: 22px; background: rgba(255,255,255,.93);
+                     border-radius: 12px; box-shadow: 0 4px 14px rgba(0,0,0,.5); }
+        .back { display: inline-block; margin-bottom: 14px; color: darkgreen; font-weight: bold; text-decoration: none; }
+        h1 { color: darkred; font-size: 30px; margin: 0 0 8px; }
+        .lead { font-size: 17px; line-height: 1.55; color: #333; margin: 0 0 14px; }
+        .photo { width: 100%; border-radius: 8px; display: block; margin: 6px 0 16px; }
+        .vote { display: inline-block; padding: 14px 26px; background: darkgreen; color: #fff; font-size: 21px; font-weight: bold;
+                border-radius: 8px; text-decoration: none; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+        .vote:hover { background: #b30000; }
+        .deadline { font-size: 15px; color: #b30000; font-weight: bold; margin: 10px 0 18px; }
+        .steps { text-align: left; max-width: 470px; margin: 0 auto 18px; padding: 14px 18px 14px 40px; background: #fff8e6;
+                 border: 2px solid #d62828; border-radius: 10px; font-size: 16px; line-height: 1.6; }
+        .steps b { color: darkred; }
+        h2 { color: darkred; font-size: 20px; margin: 22px 0 6px; }
+        p { font-size: 16px; line-height: 1.55; color: #333; margin: 0 0 12px; }
+        .share { margin-top: 6px; font: inherit; font-size: 15px; padding: 10px 16px; border: 0; border-radius: 6px; background: #1d4f91; color: white; cursor: pointer; }
+        .note { font-size: 13px; color: #555; margin-top: 16px; }
+        .note a { color: darkgreen; }
+        @media (max-width: 560px) { .container { margin: 10px; padding: 15px; } h1 { font-size: 24px; } .vote { font-size: 19px; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <a class="back" href="index.html">← Back to Home</a>
+    <h1>⭐ We're a Light Up Conway Finalist! ⭐</h1>
+    <p class="lead">We're so thankful to be chosen as one of the Top 10 finalists in the City of Conway's
+        <b>Light Up Conway</b> decorating contest. Thank you to everyone who has stopped by, walked the yard,
+        shared a photo, or brought the kids to meet Kevin. You are the reason we do this.</p>
+
+    <img class="photo" src="media/house2026.jpg" alt="The Home Alone display on Bay Hill Drive at night">
+
+    <a class="vote" href="https://www.surveymonkey.com/r/LightUpConwayVote2026" target="_blank" rel="noopener"
+       data-track="click_vote_2026_page">🗳️ VOTE FOR BAY HILL</a>
+    <div class="deadline">Voting is open now through December 20</div>
+
+    <ol class="steps">
+        <li>Tap <b>Vote for Bay Hill</b> above. The city's voting page will open.</li>
+        <li>Choose <b>4835 Bay Hill Drive</b>.</li>
+        <li>Submit your vote. That's it, and thank you!</li>
+    </ol>
+
+    <h2>🎄 Congratulations to every finalist</h2>
+    <p>Conway is full of families who pour their hearts into making the season bright. Congratulations to all of
+        our fellow finalists, and thank you to everyone who entered. Every house on the Light Up Conway map is worth
+        a drive, so make a night of it and see them all!</p>
+
+    <h2>❤️ Thank you for every vote</h2>
+    <p>Whether you vote for us or for another favorite, thank you for supporting Light Up Conway and the families
+        who keep Christmas glowing all over town. If you'd like to help us, please share this page with a friend.</p>
+    <button class="share" type="button" id="share">Share this page</button>
+
+    <p class="note">Light Up Conway is run by the City of Conway. Contest updates are posted on the
+        <a href="https://share.google/79LLg40hElDtfqPyF" target="_blank" rel="noopener">Light Up Conway Facebook page</a>.</p>
+</div>
+<script>
+const scriptURL = "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec";
+function track(eventName) { fetch(scriptURL, { method: "POST", body: JSON.stringify({ event: eventName }) }).catch(console.error); }
+document.querySelectorAll('a[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track)));
+document.getElementById('share').onclick = async function () {
+    const data = { title: "Vote for the Home Alone House on Bay Hill!",
+                   text: "We're a Light Up Conway finalist! Voting is open through Dec 20. Pick 4835 Bay Hill Drive.",
+                   url: "https://kevininconway.com/vote.html" };
+    track('click_vote_share');
+    try {
+        if (navigator.share) { await navigator.share(data); }
+        else { await navigator.clipboard.writeText(data.url); this.textContent = 'Link copied!'; }
+    } catch (e) {}
+};
+</script>
+</body>
+</html>
