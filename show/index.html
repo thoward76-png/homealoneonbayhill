@@ -140,7 +140,7 @@ const cv = document.getElementById('cv'), c = cv.getContext('2d');
 // land on the glass's four corners. That straightens out a projector that sits at an angle (keystone) and lets
 // the picture fill the glass. Corners are fractions of the projector's screen: TL, TR, BR, BL as x,y pairs.
 // Set them with ?calibrate=1; they're saved on the device and can also be put in the link as &warp=...
-const ASPECT = { attic: 1, party: 31.5 / 66.75, yard: 4 / 3 };   // glass sizes: attic 26.5 x 26.5 in, closets 31.5 x 66.75 in
+const ASPECT = { attic: 1, yard: 4 / 3 };   // closets use the whole projector frame, as they always did   // glass sizes: attic 26.5 x 26.5 in, closets 31.5 x 66.75 in
 const stage = document.getElementById('stage');
 const CAL = q.get('calibrate') === '1';
 function defaultCorners() {
@@ -292,6 +292,7 @@ function drawPolice(t, len) {
 
 // ---------- videos: loaded once into memory, kept in step with the clock ----------
 const vid = document.getElementById('vid'), svid = document.getElementById('svid');
+if (win && win.kind === 'party') svid.style.objectFit = 'contain';   // the tall show videos sit in the middle of the closet frame
 let vidReady = false, vidStatus = 'loading video…';
 const showSrc = {}, showStatus = {};
 async function blobUrl(src) { const r = await fetch(src + '?v=' + MEDIA_V); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }
@@ -301,7 +302,6 @@ async function loadVideo() {
     try { vid.src = await blobUrl(src); vidStatus = 'video loaded (in memory)'; }
     catch (e) { vidStatus = win.kind === 'yard' ? 'no yard.mp4 (shows only)' : 'video missing'; }
     vid.loop = true; vid.muted = win.kind !== 'yard';
-    if (win.kind === 'party') vid.style.objectFit = 'contain';   // the wide party videos sit across the tall closet glass   // the yard video has the music
     vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
   }
   if (NOSHOWS) { showStatus.arrive = showStatus.police = 'off (shows=0)'; return; }
