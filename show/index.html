@@ -66,11 +66,13 @@ const MEDIA_YARD = new URLSearchParams(location.search).get('lite') === '1' ? 'm
 const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
                 'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
                 'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
-const SHOWS = [ { at: [21, 0, 0], len: 180, id: 'arrive' }, { at: [21, 20, 0], len: 180, id: 'police' } ];
-const TEST_CYCLE = 420, TEST_SHOWS = [ { at: 20, len: 180, id: 'arrive' }, { at: 220, len: 180, id: 'police' } ];
-const MEDIA_V = 6;   // bump when you upload new videos so devices don't use an old copy
+const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 180, id: 'police' } ];
+const TEST_CYCLE = 420, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 220, len: 180, id: 'police' } ];
+const MEDIA_V = 7;   // bump when you upload new videos so devices don't use an old copy
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
-function ownVideoDuringShow(id, t) { return false; }   // the show videos cover every window for the whole show
+// 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
+const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
+function ownVideoDuringShow(id, t) { return id === 'arrive' && (q.get('w') || '') in PRE_OFF && t < PRE_OFF[q.get('w')] + .5; }
 
 const q = new URLSearchParams(location.search);
 const W = q.get('w'), TEST = q.get('test') === '1', EMBED = q.get('embed') === '1', NOSHOWS = q.get('shows') === '0', DEBUG = !EMBED && (TEST || q.get('debug') === '1');
@@ -367,12 +369,13 @@ function loop() {
     const own = !inShow || ownVideoDuringShow(st.mode, st.t);
     if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
     else {
-      if (inShow && own && showOn && !svid.paused) svid.pause();
+      if (inShow && own && showSrc[st.mode]) playShow(st.mode, st.t);   // keep the show running underneath, ready to take over
       if (!inShow && st.next != null && st.next < 15 && showSrc[st.nextId]) {    // get the next show ready, paused at 0:00
         if (showOn !== st.nextId) { showOn = st.nextId; svid.src = showSrc[st.nextId]; svid.muted = win.kind !== 'yard'; svid.load(); }
         if (svid.readyState >= 1 && !svid.paused) svid.pause();
         if (svid.readyState >= 1 && svid.currentTime !== 0 && !svid.seeking) svid.currentTime = 0;
       } else if (!inShow && showOn) stopShow();
+      vid.style.opacity = (inShow && own) ? Math.max(0, Math.min(1, (PRE_OFF[W] + .5 - st.t) / .5)) : 1;   // the switch-off fade
       if (own && vidReady) { layer('vid'); if (!loop.last || ms - loop.last > 1000) { syncVideo(false); loop.last = ms; } }
       else {
         layer('cv');
