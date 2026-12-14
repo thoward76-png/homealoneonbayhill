@@ -163,7 +163,7 @@ function build(arr, host, isBonus) {
     });
     const btn = d.querySelector('.hintbtn');
     btn.addEventListener('click', () => {
-      if (!img.src) img.src = 'findit3/' + f.id + '.jpg';
+      if (!img.src) { img.src = 'findit3/' + f.id + '.jpg'; track('findit2_hint'); }
       const open = d.classList.toggle('open');
       btn.textContent = open ? '🙈 Hide' : '📷 Show me';
     });
@@ -195,6 +195,7 @@ function update(fromClick) {
   }
 }
 
+track('findit2_open');
 build(FINDS, document.getElementById('list'), false);
 build(BONUS, document.getElementById('bonus'), true);
 document.getElementById('starMax').textContent = BONUS.length;
