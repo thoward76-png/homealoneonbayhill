@@ -127,15 +127,24 @@ window.addEventListener('message', e => {
 //   mode: test            both shows every 7m50s, starting right away
 //   mode: test 22:45      both shows every 7m50s, cycle starts at 10:45 PM (9:00 show at 22:45:20, 9:20 show at 22:48:45)
 //   reload: 1             change the number and every projector reloads once (picks up new uploads)
+//   extra: 2026-12-14 22:00   an extra run on that date only: 9:00 show at 22:00, then the 9:20 show 30 s after it ends (22:03:46)
+//                             (more than one extra: line is fine; lines for other dates are ignored)
 // Safety: test mode is ignored 5:00–10:30 PM, so a forgotten "test" never runs over the real shows.
 const GUARD = [17 * 3600, 22.5 * 3600];
-let remoteMode = 'live';
+let remoteMode = 'live', EXTRA = [];
+function centralDate(ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms)); }
 async function pollControl() {
   try {
     const r = await fetch('mode.txt?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
     const txt = (await r.text()).toLowerCase();
     const rl = /reload:\s*(\S+)/.exec(txt);
     if (rl) { if (pollControl.rl != null && pollControl.rl !== rl[1]) { location.reload(); return; } pollControl.rl = rl[1]; }
+    const today = centralDate(now()), ex = [];
+    for (const x of txt.matchAll(/extra:\s*(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})/g)) if (x[1] === today) {
+      const h = +x[2], mi = +x[3];
+      ex.push({ at: [h, mi, 0], len: SHOWS[0].len, id: 'arrive' }, { at: [h, mi, SHOWS[0].len + 30], len: SHOWS[1].len, id: 'police' });   // 9:20 show 30 s after the 9:00 show ends
+    }
+    EXTRA = ex;
     if (URLTEST || NOSHOWS) return;
     const m = /mode:\s*(live|test)(?:\s+(\d{1,2}):(\d{2}))?/.exec(txt);
     const cs = centralSeconds(now()), guarded = cs >= GUARD[0] && cs < GUARD[1];
@@ -155,9 +164,10 @@ function state(ms) {
   }
   const t = centralSeconds(ms);
   if (NOSHOWS) return { mode: 'idle', t, next: null, nextId: null };   // ?shows=0: between-show video only
-  for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
+  const ALL = SHOWS.concat(EXTRA);
+  for (const s of ALL) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
   let next = null, nextId = null;
-  for (const s of SHOWS) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; const d = (st - t + 86400) % 86400; if (next === null || d < next) { next = d; nextId = s.id; } }
+  for (const s of ALL) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; const d = (st - t + 86400) % 86400; if (next === null || d < next) { next = d; nextId = s.id; } }
   return { mode: 'idle', t, next, nextId };
 }
 
@@ -418,7 +428,7 @@ function loop() {
     if (DEBUG) {
       dbg.style.display = 'block';
       const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
-      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
