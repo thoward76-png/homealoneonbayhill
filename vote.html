@@ -72,7 +72,8 @@
 </div>
 <script>
 const scriptURL = "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec";
-function track(eventName) { fetch(scriptURL, { method: "POST", body: JSON.stringify({ event: eventName }) }).catch(console.error); }
+function track(eventName) { fetch(scriptURL, { method: "POST", body: JSON.stringify({ event: eventName }), keepalive: true }).catch(console.error); }
+track('visit_vote_page');   // someone opened the "how to vote" page
 document.querySelectorAll('a[data-track]').forEach(a => a.addEventListener('click', () => track(a.dataset.track)));
 document.getElementById('share').onclick = async function () {
     const data = { title: "Vote for the Home Alone House on Bay Hill!",

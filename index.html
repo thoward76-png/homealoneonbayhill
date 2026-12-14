@@ -379,11 +379,6 @@ window.BAYHILL.send = function (payload) {
         <span class="txt"><b>Step Inside:</b> the fun doesn't stop at the front lawn. Take a peek inside the house</span>
         <span class="go">Watch ›</span>
     </a>
-    <a class="newsbar" href="interview.html" data-track="click_katv_interview">
-        <span class="tag tv">ON TV</span>
-        <span class="txt">Angie on <b>KATV Channel 7</b>: the story behind the display</span>
-        <span class="go">Watch ›</span>
-    </a>
 
 
     <div class="logo">
@@ -834,6 +829,7 @@ function track(eventName) {
     fetch(scriptURL, {
         method: "POST",
         body: JSON.stringify({ event: eventName }),
+        keepalive: true,   // the click still gets counted when the link opens the ballot right away
     }).catch(console.error);
 }
 
