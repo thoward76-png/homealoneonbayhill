@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Search &amp; Find 2 · Home Alone House on Bay Hill</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif; margin: 0; padding: 0;
+    background: #0b2213 url('AdobeStock_375652874.jpeg?nocache=12345') no-repeat center center fixed;
+    background-size: cover;
+  }
+  .container {
+    max-width: 600px; margin: 20px auto; padding: 20px;
+    background: rgba(255,255,255,.93); border-radius: 10px;
+    box-shadow: 0 4px 8px rgba(0,0,0,.2);
+  }
+  .logo { text-align: center; border-bottom: 3px solid darkgreen; }
+  .logo img { max-width: 100%; height: auto; }
+  h1 { color: darkred; font-weight: normal; font-size: 30px; margin: 4px 0 0; }
+  .intro { color: #333; font-size: 15px; margin: 4px 0 12px; line-height: 1.35; }
+
+  .bar { position: sticky; top: 0; z-index: 5; background: rgba(255,255,255,.97); padding: 8px 0 10px; }
+  .score { display: flex; justify-content: space-between; font-weight: bold; color: darkgreen; font-size: 18px; }
+  .score .stars { color: #b8860b; }
+  .track { height: 12px; background: #e3eee5; border-radius: 6px; overflow: hidden; margin-top: 6px; }
+  .fill { height: 100%; width: 0; background: linear-gradient(90deg, darkgreen, #3fa34d); transition: width .3s; }
+
+  .item { border-bottom: 1px solid #d9e6db; padding: 10px 0; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .row label { flex: 1; display: flex; align-items: center; gap: 10px; font-size: 20px; color: darkgreen; cursor: pointer; }
+  .row input { width: 22px; height: 22px; flex: none; accent-color: darkgreen; }
+  .item.found label { text-decoration: line-through; color: #6c8f72; }
+  .points { font-weight: bold; color: darkgreen; white-space: nowrap; }
+  .clue { font-size: 14px; color: #555; margin: 3px 0 0 32px; }
+  .hintbtn {
+    margin: 6px 0 0 32px; background: none; border: 1px solid darkgreen; color: darkgreen;
+    border-radius: 14px; padding: 3px 10px; font-size: 13px; cursor: pointer;
+  }
+  .hintbtn:hover { background: #eaf4ec; }
+  .hintimg { display: none; margin: 8px 0 0 32px; max-width: calc(100% - 32px); border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+  .item.open .hintimg { display: block; }
+
+  .section { margin: 22px 0 4px; padding-top: 10px; border-top: 3px solid darkgreen; }
+  .section h2 { color: darkred; font-weight: normal; font-size: 24px; margin: 0; }
+  .section p { margin: 4px 0 0; font-size: 14px; color: #444; }
+  .bonus .row label { color: #7a5a00; }
+  .bonus .points { color: #b8860b; }
+
+  .foot { text-align: center; margin-top: 18px; font-size: 15px; }
+  .foot a { color: darkgreen; font-weight: bold; }
+  .reset { background: none; border: none; color: #888; text-decoration: underline; cursor: pointer; font-size: 13px; margin-top: 10px; }
+
+  .celebration {
+    display: none; position: fixed; top: 50%; left: 50%; width: 90%; max-width: 600px; max-height: 85%;
+    transform: translate(-50%,-50%); background: #fff; border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,.5); z-index: 1000; flex-direction: column;
+    justify-content: center; align-items: center; text-align: center; padding: 20px; overflow: auto;
+  }
+  .celebration img { max-width: 100%; height: auto; margin-bottom: 14px; }
+  .celebration h2 { font-size: 1.5em; margin: 6px 0; color: darkred; }
+  .celebration p { margin: 4px 0 14px; color: #333; }
+  .btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  .btn { background: darkgreen; color: #fff; border: none; border-radius: 5px; padding: 10px 18px; font-size: 16px; cursor: pointer; text-decoration: none; }
+  .btn.alt { background: #fff; color: darkgreen; border: 2px solid darkgreen; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="logo"><img src="IMG_5930.PNG?nocache=12345" alt="Home Alone House on Bay Hill"></div>
+  <h1>Search &amp; Find 2</h1>
+  <p class="intro">Brand-new finds for this year! Walk the yard and check off each one. Hit 100 points to win.
+    Stuck? Tap <b>📷 Show me</b> for a peek. Then try the <b>Look Closer</b> bonus round for sharp eyes.</p>
+
+  <div class="bar">
+    <div class="score"><span>Points: <span id="total">0</span> / 100</span><span class="stars">⭐ <span id="stars">0</span> / <span id="starMax">0</span></span></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="section">
+    <h2>🔍 Look Closer</h2>
+    <p>Bonus stars for the details most people walk right past.</p>
+  </div>
+  <div id="bonus" class="bonus"></div>
+
+  <div class="foot">
+    Done this one? Try the original <a href="homealoneonbayhill_findit_1.html">Search &amp; Find</a> · <a href="index.html">Home</a><br>
+    <button class="reset" id="reset">Start over</button>
+  </div>
+</div>
+
+<div class="celebration" id="celebration">
+  <img src="kevin_celebration.gif?nocache=12345" alt="Kevin celebrating">
+  <h2 id="celTitle">You Found Them All!</h2>
+  <p id="celText">100 points! Now try the Look Closer bonus round.</p>
+  <div class="btns">
+    <button class="btn" id="keep">Keep looking</button>
+    <a class="btn alt" href="index.html">Back to Home</a>
+  </div>
+</div>
+
+<script>
+const FINDS = [
+  { id: 'marley',      name: "Old Man Marley's Shovel",     pts: 9, clue: "The neighbor everyone was scared of, with his snow shovel and trash can." },
+  { id: 'battleplan',  name: "Kevin's Battle Plan",          pts: 9, clue: "Look up! Kevin's map of every trap in the house." },
+  { id: 'maccheese',   name: "Kevin's Mac & Cheese",         pts: 7, clue: "A very nutritious microwave dinner, next to his big comfy chair." },
+  { id: 'gangster_tv', name: "Angels with Filthy Souls",     pts: 9, clue: "The gangster movie playing on Kevin's TV." },
+  { id: 'gus',         name: "Gus, the Polka King",          pts: 9, clue: "The Polka King of the Midwest, giving Kate a ride home." },
+  { id: 'nero_car',    name: "Little Nero's Pizza Car",      pts: 7, clue: "A lovely cheese pizza, just for me." },
+  { id: 'van',         name: "The Wet Bandits' Van",         pts: 7, clue: "Disguised as a plumbing van. Crowbars up!" },
+  { id: 'lookout',     name: "Be On The Lookout Poster",     pts: 7, clue: "Wanted: Harry and Marv. Bonus fun: put your face in a mugshot!" },
+  { id: 'buzz',        name: "Buzz in His Letter Jacket",    pts: 9, clue: "Kevin's big brother, hands in his pockets." },
+  { id: 'mom_kevin',   name: "Mom Yelling “KEVIN!”",         pts: 9, clue: "Look way up for a purple glow. She just realized..." },
+  { id: 'potatoes',    name: "Howard Family Mashed Potatoes", pts: 9, clue: "If you know, you know." },
+  { id: 'ice',         name: "Marv & Harry on the Ice",      pts: 9, clue: "Watch your step on the front porch!" }
+];
+const BONUS = [
+  { id: 'b_ornamints', name: "A spelling mistake on the Battle Plan", clue: "Kevin is only 8. Check what's under the heavy cans." },
+  { id: 'b_fiddle',    name: "The fiddle on the pizza sign",          clue: "Little Nero's promises no fiddlin' around." },
+  { id: 'b_toes',      name: "Marv's bare toes",                      clue: "Somebody forgot his shoes and socks!" },
+  { id: 'b_iykyk',     name: "The “iykyk!” snowflake",                clue: "One snowflake is in on the joke." },
+  { id: 'b_sundae',    name: "Kevin's ice cream sundae",              clue: "Dessert before dinner, right by the chair." },
+  { id: 'b_scream',    name: "Kevin's scream (be the face!)",         clue: "By the Christmas tree. Put your face in it and snap a selfie." }
+];
+
+const KEY = 'bayhill_findit3_v1';
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} }
+
+const scriptURL = "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec";
+function track(ev) {
+  try { fetch(scriptURL, { method: 'POST', body: JSON.stringify({ event: ev }), keepalive: true }).catch(() => {}); } catch (e) {}
+}
+
+function build(arr, host, isBonus) {
+  arr.forEach(f => {
+    const d = document.createElement('div');
+    d.className = 'item';
+    d.innerHTML =
+      '<div class="row"><label><input type="checkbox"> <span></span></label>' +
+      '<span class="points">' + (isBonus ? '⭐' : f.pts + ' pts') + '</span></div>' +
+      '<div class="clue"></div>' +
+      '<button type="button" class="hintbtn">📷 Show me</button>' +
+      '<img class="hintimg" alt="" loading="lazy">';
+    d.querySelector('label span').textContent = f.name;
+    d.querySelector('.clue').textContent = f.clue;
+    const img = d.querySelector('.hintimg');
+    img.alt = f.name;
+    const cb = d.querySelector('input');
+    cb.checked = !!saved[f.id];
+    d.classList.toggle('found', cb.checked);
+    cb.addEventListener('change', () => {
+      saved[f.id] = cb.checked; save();
+      d.classList.toggle('found', cb.checked);
+      update(true);
+    });
+    const btn = d.querySelector('.hintbtn');
+    btn.addEventListener('click', () => {
+      if (!img.src) img.src = 'findit3/' + f.id + '.jpg';
+      const open = d.classList.toggle('open');
+      btn.textContent = open ? '🙈 Hide' : '📷 Show me';
+    });
+    host.appendChild(d);
+  });
+}
+
+const cel = document.getElementById('celebration');
+function celebrate(title, text) {
+  document.getElementById('celTitle').textContent = title;
+  document.getElementById('celText').textContent = text;
+  cel.style.display = 'flex';
+}
+document.getElementById('keep').addEventListener('click', () => { cel.style.display = 'none'; });
+
+function update(fromClick) {
+  const total = FINDS.reduce((s, f) => s + (saved[f.id] ? f.pts : 0), 0);
+  const stars = BONUS.filter(b => saved[b.id]).length;
+  document.getElementById('total').textContent = total;
+  document.getElementById('stars').textContent = stars;
+  document.getElementById('fill').style.width = total + '%';
+  if (!fromClick) return;
+  if (total === 100 && !saved._won) {
+    saved._won = true; save(); track('finish_scavenger2');
+    celebrate('You Found Them All!', '100 points! Now try the Look Closer bonus round for ⭐ stars.');
+  } else if (stars === BONUS.length && !saved._eagle) {
+    saved._eagle = true; save(); track('finish_scavenger2_bonus');
+    celebrate('Eagle Eye!', 'You spotted every Look Closer detail. Not even the Wet Bandits are that sneaky!');
+  }
+}
+
+build(FINDS, document.getElementById('list'), false);
+build(BONUS, document.getElementById('bonus'), true);
+document.getElementById('starMax').textContent = BONUS.length;
+update(false);
+
+document.getElementById('reset').addEventListener('click', () => {
+  if (!confirm('Clear your checkmarks and start over?')) return;
+  saved = {}; save(); location.reload();
+});
+</script>
+</body>
+</html>
