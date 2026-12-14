@@ -75,7 +75,9 @@ const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'a
 function ownVideoDuringShow(id, t) { return (id === 'arrive' || id === 'police') && (q.get('w') || '') in PRE_OFF && t < PRE_OFF[q.get('w')] + .5; }
 
 const q = new URLSearchParams(location.search);
-const W = q.get('w'), TEST = q.get('test') === '1', EMBED = q.get('embed') === '1', NOSHOWS = q.get('shows') === '0', DEBUG = !EMBED && (TEST || q.get('debug') === '1');
+const URLTEST = q.get('test') === '1';
+let TEST = URLTEST;   // also switched on remotely by show/mode.txt (see pollControl)
+const W = q.get('w'), EMBED = q.get('embed') === '1', NOSHOWS = q.get('shows') === '0', DEBUG = !EMBED && (URLTEST || q.get('debug') === '1');
 const win = WINDOWS[W];
 
 // ---------- window picker ----------
@@ -120,6 +122,30 @@ window.addEventListener('message', e => {
   const m = e.data;
   if (m && m.type === 'testRestart' && TEST) { TEST_T0 = now() + (m.at - Date.now()); loop.last = 0; }
 });
+// ---------- remote switch: show/mode.txt (edit it on GitHub; every projector follows within ~1 minute) ----------
+//   mode: live            normal nightly schedule (9:00 and 9:20)
+//   mode: test            both shows every 7m50s, starting right away
+//   mode: test 22:45      both shows every 7m50s, cycle starts at 10:45 PM (9:00 show at 22:45:20, 9:20 show at 22:48:45)
+//   reload: 1             change the number and every projector reloads once (picks up new uploads)
+// Safety: test mode is ignored 5:00–10:30 PM, so a forgotten "test" never runs over the real shows.
+const GUARD = [17 * 3600, 22.5 * 3600];
+let remoteMode = 'live';
+async function pollControl() {
+  try {
+    const r = await fetch('mode.txt?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const txt = (await r.text()).toLowerCase();
+    const rl = /reload:\s*(\S+)/.exec(txt);
+    if (rl) { if (pollControl.rl != null && pollControl.rl !== rl[1]) { location.reload(); return; } pollControl.rl = rl[1]; }
+    if (URLTEST || NOSHOWS) return;
+    const m = /mode:\s*(live|test)(?:\s+(\d{1,2}):(\d{2}))?/.exec(txt);
+    const cs = centralSeconds(now()), guarded = cs >= GUARD[0] && cs < GUARD[1];
+    const on = !!(m && m[1] === 'test') && !guarded;
+    let t0 = 0;
+    if (on && m[2]) { let d = cs - (+m[2] * 3600 + +m[3] * 60); if (d < -43200) d += 86400; if (d > 43200) d -= 86400; t0 = now() - d * 1000; }
+    remoteMode = on ? 'test' + (m[2] ? ' ' + m[2] + ':' + m[3] : '') : 'live';
+    if (on !== TEST || (on && Math.abs(t0 - TEST_T0) > 2000)) { TEST = on; TEST_T0 = on ? t0 : 0; loop.last = 0; }
+  } catch (e) {}
+}
 function state(ms) {
   if (TEST) {
     const t = ((((ms - TEST_T0) / 1000) % TEST_CYCLE) + TEST_CYCLE) % TEST_CYCLE;
@@ -392,7 +418,7 @@ function loop() {
     if (DEBUG) {
       dbg.style.display = 'block';
       const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
-      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
@@ -433,7 +459,7 @@ function keepAwake() {
 }
 setInterval(() => { if (KEEPAWAKE && kaCtx) keepAwake(); else wake(); }, 30000);
 if (win) {
-  syncClock().then(() => syncVideo(true)); setInterval(syncClock, 10 * 60 * 1000); wake(); loadVideo();
+  syncClock().then(() => { pollControl(); syncVideo(true); }); setInterval(syncClock, 10 * 60 * 1000); setInterval(pollControl, 20000); wake(); loadVideo();
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
   const tap = document.getElementById('tap');
   if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
