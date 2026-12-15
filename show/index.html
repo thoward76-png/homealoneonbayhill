@@ -68,7 +68,7 @@ const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/clo
                 'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
 const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' } ];
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-let MEDIA_V = 13;   // bump when you upload new videos: projectors pick them up by themselves within ~5 minutes (see checkUpdate)
+let MEDIA_V = 14;   // bump when you upload new videos: projectors pick them up by themselves within ~5 minutes (see checkUpdate)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
