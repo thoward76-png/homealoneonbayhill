@@ -68,7 +68,7 @@ const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/clo
                 'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
 const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' } ];
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-let MEDIA_V = 14;   // bump when you upload new videos: projectors pick them up by themselves within ~5 minutes (see checkUpdate)
+let MEDIA_V = 14;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
@@ -470,7 +470,8 @@ function keepAwake() {
 }
 setInterval(() => { if (KEEPAWAKE && kaCtx) keepAwake(); else wake(); }, 30000);
 
-// ---------- quiet updates: every 5 minutes, look for a newer MEDIA_V on the site ----------
+// ---------- quiet updates (OFF by default; add &updates=1 to a projector's link to turn on) ----------
+// Every 5 minutes, look for a newer MEDIA_V on the site.
 // New videos download in the background, then swap in between shows with no reload: the window keeps
 // full screen, its sound permission and keep-awake, and the new loop starts at the same clock spot.
 let pendingV = 0, newBlobs = null, swapping = false, newPlayer = false;
@@ -511,7 +512,7 @@ function applyUpdate() {                           // swap only between shows, w
 }
 if (win) {
   syncClock().then(() => { pollControl(); syncVideo(true); }); setInterval(syncClock, 10 * 60 * 1000); setInterval(pollControl, 20000); wake(); loadVideo();
-  setTimeout(checkUpdate, 60 * 1000); setInterval(checkUpdate, 5 * 60 * 1000); setInterval(applyUpdate, 3000);
+  if (q.get('updates') === '1') { setTimeout(checkUpdate, 60 * 1000); setInterval(checkUpdate, 5 * 60 * 1000); setInterval(applyUpdate, 3000); }   // auto-updates: off unless &updates=1
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
   const tap = document.getElementById('tap');
   if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
