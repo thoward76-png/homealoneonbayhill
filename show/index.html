@@ -116,10 +116,17 @@ async function syncClock() {
   else { clockState = 'NOT synced yet (retrying)'; setTimeout(syncClock, 15000); }   // no answer: try again soon, not in 10 min
 }
 const now = () => Date.now() + offset;
-function centralSeconds(ms) {        // seconds since midnight, America/Chicago, from any device timezone
-  const p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' }).formatToParts(new Date(ms));
-  const g = t => +p.find(x => x.type === t).value;
-  return (g('hour') % 24) * 3600 + g('minute') * 60 + g('second') + (ms % 1000) / 1000;
+// Central time worked out from UTC with the US daylight-saving rule, so a projector's own timezone setting (or a
+// browser with poor timezone support) can never shift the show by an hour.
+function centralShift(ms) {          // -5 h in daylight time, -6 h otherwise
+  const y = new Date(ms).getUTCFullYear();
+  const sun = (m, n) => { const d = new Date(Date.UTC(y, m, 1)); return 1 + ((7 - d.getUTCDay()) % 7) + 7 * (n - 1); };
+  const start = Date.UTC(y, 2, sun(2, 2), 8), end = Date.UTC(y, 10, sun(10, 1), 7);   // 2 AM local, 2nd Sun Mar / 1st Sun Nov
+  return (ms >= start && ms < end ? -5 : -6) * 3600000;
+}
+function centralSeconds(ms) {        // seconds since midnight, Central time
+  const c = ms + centralShift(ms);
+  return (((c / 1000) % 86400) + 86400) % 86400;
 }
 // TEST cycle start. The grid's Restart buttons move it with a message, so the cycle starts over without reloading.
 let TEST_T0 = +(q.get('t0') || 0);
@@ -138,7 +145,7 @@ window.addEventListener('message', e => {
 // Safety: test mode is ignored 5:00–10:30 PM, so a forgotten "test" never runs over the real shows.
 const GUARD = [17 * 3600, 22.5 * 3600];
 let remoteMode = 'live', EXTRA = [];
-function centralDate(ms) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ms)); }
+function centralDate(ms) { return new Date(ms + centralShift(ms)).toISOString().slice(0, 10); }
 async function pollControl() {
   try {
     const r = await fetch('mode.txt?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -441,7 +448,7 @@ function loop() {
     } else nx.style.display = 'none';
     if (DEBUG) {
       dbg.style.display = 'block';
-      const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
+      const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
       dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}  · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
