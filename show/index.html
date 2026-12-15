@@ -377,16 +377,24 @@ function syncVideo(force) {
   } else if (Math.abs(diff) > .15) vid.playbackRate = diff > 0 ? .97 : 1.03;
   else vid.playbackRate = 1;
 }
-let showOn = null;
+let showDrift = 0;
+let showOn = null, sSeekAt = 0, sSeekCost = 0.6, sSeeks = [];
+svid.addEventListener('seeked', () => { if (sSeekAt) { sSeekCost = Math.min(5, Math.max(.3, .5 * sSeekCost + .5 * (performance.now() - sSeekAt) / 1000)); sSeekAt = 0; } });
 function playShow(id, t) {                          // returns true when the show video is on screen
   if (!showSrc[id]) return false;
-  if (showOn !== id) { showOn = id; svid.src = showSrc[id]; svid.muted = win.kind !== 'yard'; svid.load(); }
+  if (showOn !== id) { showOn = id; svid.src = showSrc[id]; svid.muted = win.kind !== 'yard'; svid.load(); sSeeks = []; }
+  if (svid.paused && !svid.seeking && svid.readyState >= 1) svid.play().catch(() => { svid.muted = true; svid.play().catch(() => {}); });  // no sound allowed yet: play muted
   if (svid.readyState >= 1 && !svid.seeking) {
-    const d = svid.currentTime - t;
-    if (Math.abs(d) > 1) svid.currentTime = t + .4;                      // joined late: jump (a little ahead, seeking takes time)
+    const d = svid.currentTime - t, pt = performance.now();
+    sSeeks = sSeeks.filter(x => pt - x < 30000);
+    // Jump only when far off, and at most once every 4 s; aim ahead by what a jump costs on THIS device (learned from each jump).
+    // A slow device that keeps landing behind stops jumping and catches up by playing a little fast instead — no freeze loop.
+    const canJump = sSeeks.length < 3 && (!sSeeks.length || pt - sSeeks[sSeeks.length - 1] > 4000);
+    if ((Math.abs(d) > 1.5 && canJump) || Math.abs(d) > 12) { sSeekAt = pt; sSeeks.push(pt); svid.currentTime = Math.max(0, t + sSeekCost + .15); svid.playbackRate = 1; }
+    else if (Math.abs(d) > .5) svid.playbackRate = d > 0 ? .85 : 1.2;    // well off: catch up steadily
     else if (Math.abs(d) > .12) svid.playbackRate = d > 0 ? .95 : 1.05;  // small drift: ease back in step
     else svid.playbackRate = 1;
-    if (svid.paused) svid.play().catch(() => { svid.muted = true; svid.play().catch(() => {}); });  // no sound allowed yet: play muted
+    showDrift = d;
   }
   return svid.readyState >= 2;
 }
@@ -434,7 +442,7 @@ function loop() {
     if (DEBUG) {
       dbg.style.display = 'block';
       const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
-      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}\n` +
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}  · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
