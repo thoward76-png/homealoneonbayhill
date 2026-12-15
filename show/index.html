@@ -68,7 +68,7 @@ const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/clo
                 'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
 const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' } ];
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-const MEDIA_V = 12;   // bump when you upload new videos so devices don't use an old copy
+let MEDIA_V = 12;   // bump when you upload new videos: projectors pick them up by themselves within ~5 minutes (see checkUpdate)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
@@ -126,7 +126,8 @@ window.addEventListener('message', e => {
 //   mode: live            normal nightly schedule (9:00 and 9:20)
 //   mode: test            both shows every 7m50s, starting right away
 //   mode: test 22:45      both shows every 7m50s, cycle starts at 10:45 PM (9:00 show at 22:45:20, 9:20 show at 22:48:45)
-//   reload: 1             change the number and every projector reloads once (picks up new uploads)
+//   reload: 1             change the number and every projector reloads once. Rarely needed: new VIDEOS swap in by
+//                         themselves (checkUpdate). A reload drops full screen, and the yard's sound needs a click again.
 //   extra: 2026-12-14 22:00   an extra run on that date only: 9:00 show at 22:00, then the 9:20 show 30 s after it ends (22:03:46)
 //                             (more than one extra: line is fine; lines for other dates are ignored)
 // Safety: test mode is ignored 5:00–10:30 PM, so a forgotten "test" never runs over the real shows.
@@ -329,7 +330,7 @@ function drawPolice(t, len) {
 }
 
 // ---------- videos: loaded once into memory, kept in step with the clock ----------
-const vid = document.getElementById('vid'), svid = document.getElementById('svid');
+let vid = document.getElementById('vid'); const svid = document.getElementById('svid');
 if (win && win.kind === 'party') svid.style.objectFit = 'contain';   // the tall show videos sit in the middle of the closet frame
 let vidReady = false, vidStatus = 'loading video…';
 const showSrc = {}, showStatus = {};
@@ -428,7 +429,7 @@ function loop() {
     if (DEBUG) {
       dbg.style.display = 'block';
       const ct = new Date(ms).toLocaleTimeString('en-US', { timeZone: 'America/Chicago' });
-      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(1)}s)\n${vidStatus}\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
@@ -468,8 +469,49 @@ function keepAwake() {
   wake();
 }
 setInterval(() => { if (KEEPAWAKE && kaCtx) keepAwake(); else wake(); }, 30000);
+
+// ---------- quiet updates: every 5 minutes, look for a newer MEDIA_V on the site ----------
+// New videos download in the background, then swap in between shows with no reload: the window keeps
+// full screen, its sound permission and keep-awake, and the new loop starts at the same clock spot.
+let pendingV = 0, newBlobs = null, swapping = false, newPlayer = false;
+async function checkUpdate() {
+  try {
+    const r = await fetch(location.pathname + '?upd=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const txt = await r.text(), m = /let MEDIA_V = (\d+);/.exec(txt); if (!m) return;
+    const code = txt.replace(/let MEDIA_V = \d+;/, '');
+    if (checkUpdate.code == null) checkUpdate.code = code; else if (code !== checkUpdate.code) newPlayer = true;   // player itself changed: reload by hand when convenient
+    if (+m[1] > MEDIA_V && +m[1] !== pendingV && !swapping) { pendingV = +m[1]; fetchNew(pendingV); }
+  } catch (e) {}
+}
+async function fetchNew(v) {                       // download the new files while the old ones keep playing
+  const b = { v, shows: {}, loop: null }, get = async src => { const r = await fetch(src + '?v=' + v); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); };
+  if (!NOSHOWS) for (const id of ['arrive', 'police']) { try { b.shows[id] = await get(`shows/${id}-${W}.mp4`); } catch (e) {} }
+  if (MEDIA[W]) { try { b.loop = await get(MEDIA[W]); } catch (e) {} }
+  if (pendingV === v) newBlobs = b;
+}
+function applyUpdate() {                           // swap only between shows, with at least 45 s before the next one
+  if (!newBlobs || swapping || !win) return;
+  const st = state(now()); if (st.mode !== 'idle' || (st.next != null && st.next < 45) || showOn) return;
+  swapping = true; const b = newBlobs; newBlobs = null;
+  for (const id in b.shows) { if (showSrc[id]) URL.revokeObjectURL(showSrc[id]); showSrc[id] = b.shows[id]; showStatus[id] = 'ready (v' + b.v + ')'; }
+  const done = () => { MEDIA_V = b.v; pendingV = 0; swapping = false; vidStatus = vidStatus.replace(/ · updated to v\d+/, '') + ' · updated to v' + b.v; };
+  if (!b.loop || !vidReady) { done(); return; }
+  const old = vid, nv = old.cloneNode(false); nv.removeAttribute('id'); nv.style.display = 'none'; nv.loop = true; nv.muted = old.muted;
+  nv.src = b.loop; old.after(nv);
+  nv.addEventListener('loadedmetadata', () => {
+    nv.currentTime = freeRun ? (old.currentTime % nv.duration) : ((now() / 1000) % nv.duration);
+    nv.play().catch(() => { nv.muted = true; nv.play().catch(() => {}); });
+    nv.addEventListener('playing', () => requestAnimationFrame(() => {
+      nv.style.display = old.style.display; nv.style.opacity = old.style.opacity; old.style.display = 'none';
+      const oldSrc = old.src; old.pause(); old.remove(); if (oldSrc.startsWith('blob:')) URL.revokeObjectURL(oldSrc);
+      nv.id = 'vid'; vid = nv; syncVideo(true); done();
+    }), { once: true });
+  }, { once: true });
+  setTimeout(() => { if (swapping && vid === old) { nv.remove(); URL.revokeObjectURL(b.loop); done(); } }, 20000);   // new loop wouldn't play: keep the old one
+}
 if (win) {
   syncClock().then(() => { pollControl(); syncVideo(true); }); setInterval(syncClock, 10 * 60 * 1000); setInterval(pollControl, 20000); wake(); loadVideo();
+  setTimeout(checkUpdate, 60 * 1000); setInterval(checkUpdate, 5 * 60 * 1000); setInterval(applyUpdate, 3000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
   const tap = document.getElementById('tap');
   if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
