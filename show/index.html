@@ -345,12 +345,24 @@ function drawPolice(t, len) {
 let vid = document.getElementById('vid'); const svid = document.getElementById('svid');
 if (win && win.kind === 'party') svid.style.objectFit = 'contain';   // the tall show videos sit in the middle of the closet frame
 let vidReady = false, vidStatus = 'loading video…';
+// One video at a time (all windows but the yard): these projectors' video chips cope with one video well, but once
+// two videos are loaded at once (the loop paused under a show, or the next show waiting) playback degrades and stays
+// bad until the projector restarts (tested Dec 16). So the loop is unloaded before a show takes over, the next show
+// isn't loaded in advance, and the loop is loaded again when the show ends. Add &onedec=0 to the link for the old way.
+const ONEDEC = q.get('onedec') !== '0' && (q.get('w') || '') !== 'yard';
+let loopSrc = null, loopOff = false;
+function releaseLoop() { if (ONEDEC && !loopOff && vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); loopOff = true; } }
+function restoreLoop() {
+  if (!loopOff || !loopSrc) return;
+  loopOff = false; vid.src = loopSrc; vid.load();
+  vid.addEventListener('loadedmetadata', () => { syncVideo(true); vid.play().catch(() => {}); }, { once: true });
+}
 const showSrc = {}, showStatus = {};
 async function blobUrl(src) { const r = await fetch(src + '?v=' + MEDIA_V); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }
 async function loadVideo() {
   const src = MEDIA[W];
   if (src) {
-    try { vid.src = await blobUrl(src); vidStatus = 'video loaded (in memory)'; }
+    try { vid.src = await blobUrl(src); loopSrc = vid.src; vidStatus = 'video loaded (in memory)'; }
     catch (e) { vidStatus = win.kind === 'yard' ? 'no yard.mp4 (shows only)' : 'video missing'; }
     vid.loop = true; vid.muted = win.kind !== 'yard';
     vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
@@ -439,14 +451,16 @@ function loop() {
     if (CAL && !calVideo) { layer('cv'); drawCalGrid(); requestAnimationFrame(loop); return; }
     const inShow = st.mode !== 'idle';
     const own = !inShow || ownVideoDuringShow(st.mode, st.t);
-    if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
+    if (inShow && !own && ONEDEC && showSrc[st.mode]) { releaseLoop(); playShow(st.mode, st.t); layer('svid'); }
+    else if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
     else {
-      if (inShow && own && showSrc[st.mode]) playShow(st.mode, st.t);   // keep the show running underneath, ready to take over
-      if (!inShow && st.next != null && st.next < 15 && showSrc[st.nextId]) {    // get the next show ready, paused at 0:00
+      if (!ONEDEC && inShow && own && showSrc[st.mode]) playShow(st.mode, st.t);   // keep the show running underneath, ready to take over
+      if (!ONEDEC && !inShow && st.next != null && st.next < 15 && showSrc[st.nextId]) {    // get the next show ready, paused at 0:00
         if (showOn !== st.nextId) { showOn = st.nextId; svid.src = showSrc[st.nextId]; svid.muted = win.kind !== 'yard'; svid.load(); }
         if (svid.readyState >= 1 && !svid.paused) svid.pause();
         if (svid.readyState >= 1 && svid.currentTime !== 0 && !svid.seeking) svid.currentTime = 0;
       } else if (!inShow && showOn) stopShow();
+      if (!inShow || own) restoreLoop();
       vid.style.opacity = (inShow && own) ? Math.max(0, Math.min(1, (PRE_OFF[W] + .5 - st.t) / .5)) : 1;   // the switch-off fade
       if (own && vidReady) { layer('vid'); if (!loop.last || ms - loop.last > 1000) { syncVideo(false); loop.last = ms; } }
       else {
@@ -464,7 +478,7 @@ function loop() {
     if (DEBUG) {
       dbg.style.display = 'block';
       const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
-      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}${ONEDEC ? ' · one-video' : ''}${loopOff ? ' (loop unloaded)' : ''}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
         `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : `next: ${st.nextId} in ${fmt(st.next)}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
