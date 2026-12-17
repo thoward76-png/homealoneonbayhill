@@ -66,9 +66,11 @@ const MEDIA_YARD = new URLSearchParams(location.search).get('lite') === '1' ? 'm
 const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
                 'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
                 'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
-const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' } ];
+const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' }, { at: [19, 0, 0], len: 260, id: 'manger' } ];
+// 'manger' = the nativity show (7:00 PM, "Light of the World"). SHOWS[0] and SHOWS[1] must stay the 9:00 and 9:20 shows.
+const SHOW_IDS = SHOWS.map(s => s.id);
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-let MEDIA_V = 15;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
+let MEDIA_V = 18;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
@@ -146,7 +148,7 @@ window.addEventListener('message', e => {
 const GUARD = [17 * 3600, 22.5 * 3600];
 let remoteMode = 'live', EXTRA = [];
 function centralDate(ms) { return new Date(ms + centralShift(ms)).toISOString().slice(0, 10); }
-let NIGHTLY_OFF = false;
+let NIGHTLY_OFF = false, NIGHTLY_ONLY = null;
 async function pollControl() {
   try {
     const r = await fetch('mode.txt?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -154,12 +156,17 @@ async function pollControl() {
     const rl = /reload:\s*(\S+)/.exec(txt);
     if (rl) { if (pollControl.rl != null && pollControl.rl !== rl[1]) { location.reload(); return; } pollControl.rl = rl[1]; }
     const today = centralDate(now()), ex = [];
-    for (const x of txt.matchAll(/extra:\s*(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})/g)) if (x[1] === today) {
+    for (const x of txt.matchAll(/extra:\s*(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})(?:[ \t]+(manger|nativity))?/g)) if (x[1] === today) {
       const h = +x[2], mi = +x[3];
-      ex.push({ at: [h, mi, 0], len: SHOWS[0].len, id: 'arrive' }, { at: [h, mi, SHOWS[0].len + 30], len: SHOWS[1].len, id: 'police' });   // 9:20 show 30 s after the 9:00 show ends
+      if (x[4]) ex.push({ at: [h, mi, 0], len: SHOWS[2].len, id: 'manger' });   // 'extra: DATE HH:MM manger' = a nativity run
+      else ex.push({ at: [h, mi, 0], len: SHOWS[0].len, id: 'arrive' }, { at: [h, mi, SHOWS[0].len + 30], len: SHOWS[1].len, id: 'police' });   // 9:20 show 30 s after the 9:00 show ends
     }
     EXTRA = ex;
-    NIGHTLY_OFF = /nightly:\s*off/.test(txt);   // 'nightly: off' in mode.txt skips the 9:00 / 9:20 shows (extra runs still play)
+    // 'nightly: off' skips every nightly show; 'nightly: manger' plays only the 7:00 nativity; 'nightly: homealone' only 9:00/9:20.
+    // Extra runs always play. No nightly line = every nightly show plays.
+    const nm = txt.match(/nightly:\s*(off|manger|nativity|homealone)/);
+    NIGHTLY_OFF = !!nm && nm[1] === 'off';
+    NIGHTLY_ONLY = !nm || nm[1] === 'off' ? null : (nm[1] === 'homealone' ? ['arrive', 'police'] : ['manger']);
     if (URLTEST || NOSHOWS) return;
     const m = /mode:\s*(live|test)(?:\s+(\d{1,2}):(\d{2}))?/.exec(txt);
     const cs = centralSeconds(now()), guarded = cs >= GUARD[0] && cs < GUARD[1];
@@ -179,7 +186,7 @@ function state(ms) {
   }
   const t = centralSeconds(ms);
   if (NOSHOWS) return { mode: 'idle', t, next: null, nextId: null };   // ?shows=0: between-show video only
-  const ALL = (NIGHTLY_OFF ? [] : SHOWS).concat(EXTRA);
+  const ALL = (NIGHTLY_OFF ? [] : SHOWS.filter(s => !NIGHTLY_ONLY || NIGHTLY_ONLY.includes(s.id))).concat(EXTRA);
   for (const s of ALL) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
   let next = null, nextId = null;
   for (const s of ALL) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; const d = (st - t + 86400) % 86400; if (next === null || d < next) { next = d; nextId = s.id; } }
@@ -374,8 +381,8 @@ async function loadVideo() {
     vid.loop = true; vid.muted = win.kind !== 'yard';
     vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
   }
-  if (NOSHOWS) { showStatus.arrive = showStatus.police = 'off (shows=0)'; return; }
-  for (const id of ['arrive', 'police']) {           // the show videos for this window
+  if (NOSHOWS) { showStatus.arrive = showStatus.police = showStatus.manger = 'off (shows=0)'; return; }
+  for (const id of SHOW_IDS) {           // the show videos for this window
     showStatus[id] = 'loading';
     try { showSrc[id] = await blobUrl(`shows/${id}-${W}.mp4`); showStatus[id] = 'ready'; }
     catch (e) { showStatus[id] = 'missing (drawn fallback)'; }
@@ -488,7 +495,7 @@ function loop() {
       dbg.style.display = 'block';
       const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
       dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}${ONEDEC ? ' · one-video' : ''}${loopOff ? ' (loop unloaded)' : ''}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
-        `shows: 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() +
+        `shows: 7:00 ${showStatus.manger || '-'} · 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : st.next == null ? 'nightly shows OFF (mode.txt) · no shows scheduled' : `next: ${st.nextId} in ${fmt(st.next)}${NIGHTLY_OFF ? ' · nightly shows OFF' : ''}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
     }
@@ -544,7 +551,7 @@ async function checkUpdate() {
 }
 async function fetchNew(v) {                       // download the new files while the old ones keep playing
   const b = { v, shows: {}, loop: null }, get = async src => { const r = await fetch(src + '?v=' + v); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); };
-  if (!NOSHOWS) for (const id of ['arrive', 'police']) { try { b.shows[id] = await get(`shows/${id}-${W}.mp4`); } catch (e) {} }
+  if (!NOSHOWS) for (const id of SHOW_IDS) { try { b.shows[id] = await get(`shows/${id}-${W}.mp4`); } catch (e) {} }
   if (MEDIA[W]) { try { b.loop = await get(MEDIA[W]); } catch (e) {} }
   if (pendingV === v) newBlobs = b;
 }
