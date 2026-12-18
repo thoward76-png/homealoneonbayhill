@@ -1,4 +1,4 @@
 mode: live
-reload: 8
-nightly: off
-extra: 2026-12-17 17:49
+reload: 11
+extra: 2026-12-18 01:49 manger
+extra: 2026-12-18 01:54
