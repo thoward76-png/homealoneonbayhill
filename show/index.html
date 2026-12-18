@@ -536,12 +536,11 @@ function loop() {
     if (inShow && !own && ONEDEC && showSrc[st.mode]) { releaseLoop(); playShow(st.mode, st.t); svid.style.opacity = 1; layer('svid'); }
     else if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
     else if (ONEDEC && !inShow && loopOff && st.next != null && st.next < 90 && showSrc[st.nextId]) {
-      // Short gap between back-to-back shows (an extra run, or test mode): don't load the loop for a few seconds only to
-      // unload it again (that froze the right closet on Dec 17). Hold the next show ready, paused on its first frame.
-      if (showOn !== st.nextId) { showOn = st.nextId; svid.src = showSrc[st.nextId]; svid.muted = win.kind !== 'yard'; svid.load(); }
-      if (svid.readyState >= 1 && !svid.paused) svid.pause();
-      if (svid.readyState >= 1 && svid.currentTime !== 0 && !svid.seeking) svid.currentTime = 0;
-      svid.style.opacity = 1; layer('svid');
+      // Short gap between back-to-back shows (an extra run, or test mode): stay dark. Loading the loop for a few seconds
+      // froze a closet (Dec 17), and holding the next show paused on its first frame didn't start on the projectors
+      // (Dec 18). Dark, then the next show loads exactly the way a show always starts.
+      if (showOn) stopShow();
+      layer('cv'); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
     }
     else {
       if (!ONEDEC && inShow && own && showSrc[st.mode]) playShow(st.mode, st.t);   // keep the show running underneath, ready to take over
