@@ -40,6 +40,12 @@
   <p>Pick which screen this projector is. (Red buttons = TEST mode: both shows play every 7 minutes.)</p>
   <div class="grid" id="grid"></div>
 </div>
+<div id="ctl" style="display:none;position:fixed;inset:0;overflow:auto;background:#0b1a10;padding:20px;box-sizing:border-box;text-align:center">
+  <h1 style="color:#ffd75b;margin:6px 0 4px;font-size:clamp(22px,5vw,38px)">Show control</h1>
+  <p style="color:#cfe3d3;margin:0 auto 16px;max-width:640px;font-size:clamp(14px,3.6vw,18px)">Starts on every projector together, about 20 seconds after you tap. No mode.txt edit or reload needed.</p>
+  <div id="ctlbtns" style="display:grid;gap:12px;max-width:520px;margin:0 auto"></div>
+  <div id="ctlstat" style="margin:18px auto 0;max-width:560px;background:#12301c;border-radius:12px;padding:14px;font:600 clamp(14px,3.6vw,18px)/1.5 system-ui;color:#e8f3ea;white-space:pre-line"></div>
+</div>
 <div id="next"></div>
 <div id="dbg"></div>
 <div id="tap">Tap / press OK once to go full screen (and turn on sound)</div>
@@ -98,6 +104,10 @@ if (!win) {
   document.getElementById('pick').style.display = 'flex';
   const first = g.querySelector('a'); if (first) first.focus();
 }
+
+// ---------- control page: ?control=1 (phone or laptop) ----------
+const CONTROL = !win && q.get('control') === '1';
+if (!win && !CONTROL) document.getElementById('grid').insertAdjacentHTML('afterend', `<p style="margin-top:6px"><a href="?control=1" style="display:inline-block;background:#8a5a12">Show control: start a show now</a></p>`);
 
 // ---------- clock: device time, nudged by the web server's clock if far off ----------
 let offset = 0, clockState = 'syncing…';
@@ -177,7 +187,57 @@ async function pollControl() {
     if (on !== TEST || (on && Math.abs(t0 - TEST_T0) > 2000)) { TEST = on; TEST_T0 = on ? t0 : 0; loop.last = 0; }
   } catch (e) {}
 }
+// ---------- live control: start a show right now from the control page (?control=1) ----------
+// The control page posts a short message to a private ntfy.sh channel; every window listens and reacts within a
+// second or two (no mode.txt edit, no reload). The newest message wins: a run replaces any earlier live run, and
+// "back to schedule" clears it. If ntfy.sh can't be reached, nothing changes: mode.txt and the nightly times still work.
+const LIVE_TOPIC = 'bayhill-show-09aa4c976e8faefc0a8e';
+const LIVE_URL = (q.get('livehost') || 'https://ntfy.sh') + '/' + LIVE_TOPIC;   // livehost: local testing only
+const LIVE_GAP = 30;                       // seconds between back-to-back shows in a live run
+let LIVE = [], liveMsgs = new Map(), liveState = 'connecting…';
+function liveRuns(cmd, at) {                // the shows a command starts, as absolute times (ms, synced clock)
+  const byId = id => SHOWS.find(s => s.id === id), seq = { manger: ['manger'], homealone: ['arrive', 'police'], all: ['manger', 'arrive', 'police'] }[cmd] || [];
+  const out = []; let t = at;
+  for (const id of seq) { const s = byId(id); out.push({ id, start: t, len: s.len }); t += (s.len + LIVE_GAP) * 1000; }
+  return out;
+}
+function applyLive() {
+  const msgs = [...liveMsgs.values()].sort((a, b) => a.sent - b.sent);
+  let runs = [];
+  for (const m of msgs) runs = m.cmd === 'clear' ? [] : liveRuns(m.cmd, m.at);
+  const ms = now();
+  LIVE = runs.filter(r => r.start + r.len * 1000 > ms - 5000);
+  loop.last = 0;
+}
+function listenLive() {
+  if (NOSHOWS || typeof EventSource === 'undefined') { liveState = 'off'; return; }
+  const es = new EventSource(LIVE_URL + '/sse?since=12h');
+  es.onopen = () => { liveState = 'listening'; };
+  es.onerror = () => { liveState = 'reconnecting…'; };   // EventSource reconnects by itself
+  es.onmessage = e => {
+    try {
+      const ev = JSON.parse(e.data); if (ev.event && ev.event !== 'message') return;
+      const m = JSON.parse(ev.message); if (!m || !m.cmd) return;
+      liveMsgs.set(ev.id, { cmd: m.cmd, at: +m.at || 0, sent: +m.sent || ev.time * 1000 }); applyLive();
+    } catch (err) {}
+  };
+}
+function liveNow(ms) {                       // a live run on now, or the next one coming up
+  let next = null;
+  for (const r of LIVE) {
+    if (ms >= r.start && ms < r.start + r.len * 1000) return { on: { mode: r.id, t: (ms - r.start) / 1000, len: r.len } };
+    if (r.start > ms && (!next || r.start < next.start)) next = r;
+  }
+  return { next };
+}
 function state(ms) {
+  const lv = liveNow(ms);
+  if (lv.on) return lv.on;
+  const base = stateSched(ms);
+  if (lv.next && base.mode === 'idle') { const d = (lv.next.start - ms) / 1000; if (base.next == null || d < base.next) return { ...base, next: d, nextId: lv.next.id }; }
+  return base;
+}
+function stateSched(ms) {
   if (TEST) {
     const t = ((((ms - TEST_T0) / 1000) % TEST_CYCLE) + TEST_CYCLE) % TEST_CYCLE;
     for (const s of TEST_SHOWS) if (t >= s.at && t < s.at + s.len) return { mode: s.id, t: t - s.at, len: s.len, next: null };
@@ -466,9 +526,17 @@ function loop() {
     c.globalAlpha = 1;
     if (CAL && !calVideo) { layer('cv'); drawCalGrid(); requestAnimationFrame(loop); return; }
     const inShow = st.mode !== 'idle';
-    const own = !inShow || ownVideoDuringShow(st.mode, st.t);
+    const own = !inShow || (ownVideoDuringShow(st.mode, st.t) && !(ONEDEC && loopOff));   // loop already unloaded (back-to-back shows): skip the switch-off moment
     if (inShow && !own && ONEDEC && showSrc[st.mode]) { releaseLoop(); playShow(st.mode, st.t); svid.style.opacity = 1; layer('svid'); }
     else if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
+    else if (ONEDEC && !inShow && loopOff && st.next != null && st.next < 90 && showSrc[st.nextId]) {
+      // Short gap between back-to-back shows (an extra run, or test mode): don't load the loop for a few seconds only to
+      // unload it again (that froze the right closet on Dec 17). Hold the next show ready, paused on its first frame.
+      if (showOn !== st.nextId) { showOn = st.nextId; svid.src = showSrc[st.nextId]; svid.muted = win.kind !== 'yard'; svid.load(); }
+      if (svid.readyState >= 1 && !svid.paused) svid.pause();
+      if (svid.readyState >= 1 && svid.currentTime !== 0 && !svid.seeking) svid.currentTime = 0;
+      svid.style.opacity = 1; layer('svid');
+    }
     else {
       if (!ONEDEC && inShow && own && showSrc[st.mode]) playShow(st.mode, st.t);   // keep the show running underneath, ready to take over
       if (!ONEDEC && !inShow && st.next != null && st.next < 15 && showSrc[st.nextId]) {    // get the next show ready, paused at 0:00
@@ -494,7 +562,7 @@ function loop() {
     if (DEBUG) {
       dbg.style.display = 'block';
       const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
-      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}${ONEDEC ? ' · one-video' : ''}${loopOff ? ' (loop unloaded)' : ''}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}${LIVE.length ? ' +LIVE' : ''} · live: ${liveState}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}${ONEDEC ? ' · one-video' : ''}${loopOff ? ' (loop unloaded)' : ''}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
         `shows: 7:00 ${showStatus.manger || '-'} · 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : st.next == null ? 'nightly shows OFF (mode.txt) · no shows scheduled' : `next: ${st.nextId} in ${fmt(st.next)}${NIGHTLY_OFF ? ' · nightly shows OFF' : ''}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
@@ -575,7 +643,41 @@ function applyUpdate() {                           // swap only between shows, w
   }, { once: true });
   setTimeout(() => { if (swapping && vid === old) { nv.remove(); URL.revokeObjectURL(b.loop); done(); } }, 20000);   // new loop wouldn't play: keep the old one
 }
+if (CONTROL) {
+  document.getElementById('pick').style.display = 'none';
+  const box = document.getElementById('ctl'); box.style.display = 'block';
+  const B = [['manger', '7:00 show now (Nativity)', '#1f6b35'], ['homealone', '9:00 + 9:20 shows now', '#7a1f1f'],
+             ['all', 'All three now (7:00, then 9:00 + 9:20)', '#1f3f8b'], ['clear', 'Stop · back to schedule', '#444']];
+  const bx = document.getElementById('ctlbtns');
+  for (const [cmd, label, bg] of B) {
+    const b = document.createElement('button'); b.textContent = label;
+    b.style.cssText = `padding:18px 12px;border:0;border-radius:12px;background:${bg};color:#fff;font:800 clamp(16px,4.4vw,22px) system-ui;cursor:pointer`;
+    b.onclick = async () => {
+      if (cmd !== 'clear' && LIVE.some(r => r.start + r.len * 1000 > now()) && !confirm('A live run is already on. Replace it?')) return;
+      b.disabled = true; const old = b.textContent; b.textContent = 'Sending…';
+      const msg = { cmd, at: Math.round(now() + 20000), sent: Math.round(now()) };
+      try { const r = await fetch(LIVE_URL, { method: 'POST', body: JSON.stringify(msg) }); b.textContent = r.ok ? 'Sent ✓' : 'Failed (' + r.status + ')'; }
+      catch (e) { b.textContent = 'Failed: no connection'; }
+      setTimeout(() => { b.textContent = old; b.disabled = false; }, 2500);
+    };
+    bx.appendChild(b);
+  }
+  const stat = document.getElementById('ctlstat');
+  const clock = ms => new Date(ms + centralShift(ms)).toISOString().slice(11, 19);
+  const name = { manger: '7:00 Nativity', arrive: '9:00 show', police: '9:20 show' };
+  setInterval(() => {
+    const ms = now(); let lines = [];
+    for (const r of LIVE) {
+      const end = r.start + r.len * 1000;
+      lines.push(`${name[r.id]}: ${ms < r.start ? 'starts ' + clock(r.start) + ' (in ' + Math.ceil((r.start - ms) / 1000) + ' s)' : ms < end ? 'PLAYING · ' + fmt((ms - r.start) / 1000) + ' / ' + fmt(r.len) : 'done'}`);
+    }
+    stat.textContent = (lines.length ? lines.join('\n') : 'No live run · projectors follow the normal schedule and mode.txt') +
+      `\n\nChannel: ${liveState} · clock ${clockState} · now ${clock(ms)} Central`;
+  }, 500);
+  syncClock(); listenLive();
+}
 if (win) {
+  listenLive();
   syncClock().then(() => { pollControl(); syncVideo(true); }); setInterval(syncClock, 10 * 60 * 1000); setInterval(pollControl, 20000); wake(); loadVideo();
   if (q.get('updates') === '1') { setTimeout(checkUpdate, 60 * 1000); setInterval(checkUpdate, 5 * 60 * 1000); setInterval(applyUpdate, 3000); }   // auto-updates: off unless &updates=1
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
