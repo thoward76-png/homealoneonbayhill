@@ -217,7 +217,13 @@ function listenLive() {
   es.onmessage = e => {
     try {
       const ev = JSON.parse(e.data); if (ev.event && ev.event !== 'message') return;
-      const m = JSON.parse(ev.message); if (!m || !m.cmd) return;
+      // A JSON command from the control page, or a plain word typed in the ntfy app (manger / homealone / all / clear),
+      // which then starts 20 s after ntfy received it.
+      const word = (ev.message || '').trim().toLowerCase();
+      let m = null;
+      if (/^(manger|nativity|homealone|all|clear|stop)$/.test(word)) m = { cmd: { nativity: 'manger', stop: 'clear' }[word] || word, at: ev.time * 1000 + 20000, sent: ev.time * 1000 };
+      else { try { m = JSON.parse(ev.message); } catch (x) {} }
+      if (!m || !m.cmd) return;
       liveMsgs.set(ev.id, { cmd: m.cmd, at: +m.at || 0, sent: +m.sent || ev.time * 1000 }); applyLive();
     } catch (err) {}
   };
@@ -652,13 +658,19 @@ if (CONTROL) {
   for (const [cmd, label, bg] of B) {
     const b = document.createElement('button'); b.textContent = label;
     b.style.cssText = `padding:18px 12px;border:0;border-radius:12px;background:${bg};color:#fff;font:800 clamp(16px,4.4vw,22px) system-ui;cursor:pointer`;
-    b.onclick = async () => {
-      if (cmd !== 'clear' && LIVE.some(r => r.start + r.len * 1000 > now()) && !confirm('A live run is already on. Replace it?')) return;
-      b.disabled = true; const old = b.textContent; b.textContent = 'Sending…';
+    b.onclick = () => {
+      // ntfy.sh turns away messages sent from inside another site's page (fetch), but takes them when the send link is
+      // opened as a page. So the button opens the send link in a new tab and closes it again a moment later.
+      if (cmd !== 'clear' && LIVE.some(r => r.start + r.len * 1000 > now()) && b.dataset.armed !== '1') {
+        b.dataset.armed = '1'; const o = b.textContent; b.textContent = 'A run is on: tap again to replace it';
+        setTimeout(() => { b.dataset.armed = ''; b.textContent = o; }, 4000); return;
+      }
+      b.dataset.armed = '';
       const msg = { cmd, at: Math.round(now() + 20000), sent: Math.round(now()) };
-      try { const r = await fetch(LIVE_URL, { method: 'POST', body: JSON.stringify(msg) }); b.textContent = r.ok ? 'Sent ✓' : 'Failed (' + r.status + ')'; }
-      catch (e) { b.textContent = 'Failed: no connection'; }
-      setTimeout(() => { b.textContent = old; b.disabled = false; }, 2500);
+      const w = window.open(LIVE_URL + '/publish?message=' + encodeURIComponent(JSON.stringify(msg)), '_blank');
+      const old = label; b.textContent = w ? 'Sent · watch the status below' : 'Pop-up blocked: allow pop-ups for this site';
+      if (w) setTimeout(() => { try { w.close(); } catch (e) {} window.focus(); }, 2500);
+      setTimeout(() => { b.textContent = old; }, 4000);
     };
     bx.appendChild(b);
   }
