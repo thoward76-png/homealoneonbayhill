@@ -266,24 +266,37 @@ const cv = document.getElementById('cv'), c = cv.getContext('2d');
 // land on the glass's four corners. That straightens out a projector that sits at an angle (keystone) and lets
 // the picture fill the glass. Corners are fractions of the projector's screen: TL, TR, BR, BL as x,y pairs.
 // Set them with ?calibrate=1; they're saved on the device and can also be put in the link as &warp=...
+// Projector on its side: &rot=90 (or 270, 180) turns the picture so it stands upright on the glass. A projector lying on
+// its side throws a TALL picture, which fills the tall closet glass far better (Dec 18 FIT photo: the wide picture covered
+// only ~half the glass height). Also set from the FIT screen with the 5 key; saved on the projector.
+let ROT = (() => { const r = q.get('rot'); if (r !== null) return ((+r % 360) + 360) % 360;
+  try { return +(localStorage.getItem('rot:' + W) || 0); } catch (e) { return 0; } })();
+if (![0, 90, 180, 270].includes(ROT)) ROT = 0;
+const sideways = () => ROT === 90 || ROT === 270;
+const SW = () => sideways() ? innerHeight : innerWidth, SH = () => sideways() ? innerWidth : innerHeight;   // screen as the picture sees it
+function rotPt(u, v) { return ROT === 90 ? [1 - v, u] : ROT === 180 ? [1 - u, 1 - v] : ROT === 270 ? [v, 1 - u] : [u, v]; }   // picture fraction -> screen fraction
 const ASPECT = { attic: 1, yard: 4 / 3 };   // closets use the whole projector frame, as they always did   // glass sizes: attic 26.5 x 26.5 in, closets 31.5 x 66.75 in
 const stage = document.getElementById('stage');
 const CAL = q.get('calibrate') === '1';
+function boxFrac() {                    // the picture box as fractions of the (rotated) screen
+  const sa = SW() / SH();
+  const glass = win && win.kind === 'party' && sideways() ? 31.5 / 66.75 : null;   // closets on their side: the glass shape
+  const a = win ? (+q.get('aspect') || ASPECT[win.kind] || glass || sa) : sa;
+  let w = 1, h = 1; if (a < sa) w = a / sa; else h = sa / a;
+  return [w, h];
+}
 function defaultCorners() {
-  const a = win ? (+q.get('aspect') || ASPECT[win.kind] || innerWidth / innerHeight) : innerWidth / innerHeight;
-  const sa = innerWidth / innerHeight; let w = 1, h = 1;
-  if (a < sa) w = a / sa; else h = sa / a;
-  const x0 = (1 - w) / 2, y0 = (1 - h) / 2;
-  return [x0, y0, x0 + w, y0, x0 + w, y0 + h, x0, y0 + h];
+  const [w, h] = boxFrac(), x0 = (1 - w) / 2, y0 = (1 - h) / 2;
+  return [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]].flatMap(([u, v]) => rotPt(u, v));
 }
 function loadCorners() {
   const p = q.get('warp');
   if (p) { const v = p.split(',').map(Number); if (v.length === 8 && v.every(isFinite)) return v.map(x => x / 100); }
-  try { const v = JSON.parse(localStorage.getItem('warp:' + W)); if (v && v.length === 8) return v; } catch (e) {}
+  try { if (+(localStorage.getItem('warprot:' + W) || 0) !== ROT) return null; const v = JSON.parse(localStorage.getItem('warp:' + W)); if (v && v.length === 8) return v; } catch (e) {}
   return null;
 }
 let corners = loadCorners();
-const boxSize = () => { const d = defaultCorners(); return [(d[2] - d[0]) * innerWidth, (d[5] - d[1]) * innerHeight]; };
+const boxSize = () => { const [w, h] = boxFrac(); return [w * SW(), h * SH()]; };
 // solve the 3x3 homography that maps the box (0,0)-(w,h) onto four screen points, as a CSS matrix3d
 function homography(w, h, P) {
   const src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], b = [];
@@ -314,7 +327,7 @@ addEventListener('resize', resize);
 // the arrow keys move it (hold to go faster). 0 resets. V switches between the test grid and the real video.
 const cal = document.getElementById('cal'), calhelp = document.getElementById('calhelp');
 let active = 0, calVideo = false;
-function saveCorners() { try { localStorage.setItem('warp:' + W, JSON.stringify(corners)); } catch (e) {} }
+function saveCorners() { try { localStorage.setItem('warp:' + W, JSON.stringify(corners)); localStorage.setItem('warprot:' + W, String(ROT)); } catch (e) {} }
 function drawHandles() {
   cal.innerHTML = '';
   ['1', '2', '3', '4'].forEach((n, i) => {
@@ -331,8 +344,16 @@ function placeHandle(i) { const h = cal.children[i]; if (h) { h.style.left = cor
 function showCode() {
   const code = corners.map(v => (v * 100).toFixed(1)).join(',');
   calhelp.innerHTML = `<b>${win.name} — fit to the glass</b><br>Drag the circles onto the glass corners (1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left).<br>` +
-    `Remote: <b>OK</b> = next corner · <b>arrows</b> = move · <b>0</b> = reset · <b>V</b> = grid/video. It saves on this projector by itself.<br>` +
-    `Backup code (add to this window's link): <code>&warp=${code}</code>`;
+    `Remote: <b>OK</b> = next corner · <b>arrows</b> = move · <b>0</b> = reset · <b>V</b> = grid/video · <b>5</b> = turn picture (now ${ROT}°). It saves on this projector by itself.<br>` +
+    `Backup code (add to this window's link): <code>${ROT ? '&rot=' + ROT : ''}&warp=${code}</code>`;
+  turnOverlays();
+}
+function turnOverlays() {          // help text and debug lines turn with the picture so they read upright on the glass
+  for (const el of [calhelp, document.getElementById('dbg'), document.getElementById('tap')]) {
+    if (!ROT) { el.style.transform = el === calhelp ? 'translateX(-50%)' : ''; el.style.left = el.style.top = el.style.right = el.style.bottom = ''; el.style.maxWidth = ''; continue; }
+    el.style.left = '50%'; el.style.top = '50%'; el.style.right = el.style.bottom = 'auto'; el.style.maxWidth = (sideways() ? innerHeight : innerWidth) * .9 + 'px';
+    el.style.transform = `translate(-50%,-50%) rotate(${ROT}deg)`;
+  }
 }
 let held = 0, heldKey = '';
 function startCalibration() {
@@ -345,6 +366,10 @@ function startCalibration() {
     else if (e.key === 'Enter' || e.key === ' ' || /^[1-4]$/.test(e.key)) { active = /^[1-4]$/.test(e.key) ? +e.key - 1 : (active + 1) % 4; drawHandles(); e.preventDefault(); }
     else if (e.key === '0') { corners = defaultCorners(); saveCorners(); applyWarp(); drawHandles(); }
     else if (e.key === 'v' || e.key === 'V') calVideo = !calVideo;
+    else if (e.key === '5') {   // turn the picture a quarter turn: for a projector lying on its side
+      ROT = { 0: 90, 90: 270, 270: 180, 180: 0 }[ROT]; try { localStorage.setItem('rot:' + W, String(ROT)); } catch (x) {}
+      corners = defaultCorners(); saveCorners(); resize(); drawHandles();
+    }
   });
   addEventListener('keyup', () => { held = 0; heldKey = ''; });
 }
@@ -358,6 +383,7 @@ function drawCalGrid() {                              // window-shaped test patt
   [['1', .08, .08], ['2', .92, .08], ['3', .92, .92], ['4', .08, .92]].forEach(([t, x, y]) => c.fillText(t, w * x, h * y));
 }
 resize();
+if (win && ROT) turnOverlays();
 const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
 
 function person(x, y, h, phase, hands) {     // simple party silhouette
