@@ -76,7 +76,7 @@ const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], l
 // 'manger' = the nativity show (7:00 PM, "Light of the World"). SHOWS[0] and SHOWS[1] must stay the 9:00 and 9:20 shows.
 const SHOW_IDS = SHOWS.map(s => s.id);
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-let MEDIA_V = 20;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
+let MEDIA_V = 21;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
@@ -344,7 +344,7 @@ function placeHandle(i) { const h = cal.children[i]; if (h) { h.style.left = cor
 function showCode() {
   const code = corners.map(v => (v * 100).toFixed(1)).join(',');
   calhelp.innerHTML = `<b>${win.name} — fit to the glass</b><br>Drag the circles onto the glass corners (1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left).<br>` +
-    `Remote: <b>OK</b> = next corner · <b>arrows</b> = move · <b>0</b> = reset · <b>V</b> = grid/video · <b>5</b> = turn picture (now ${ROT}°). It saves on this projector by itself.<br>` +
+    `Remote: <b>OK</b> = next corner · <b>arrows</b> = move · <b>hold OK 2 s</b> = turn picture (now ${ROT}°). It saves on this projector by itself.<br>` +
     `Backup code (add to this window's link): <code>${ROT ? '&rot=' + ROT : ''}&warp=${code}</code>`;
   turnOverlays();
 }
@@ -356,6 +356,11 @@ function turnOverlays() {          // help text and debug lines turn with the pi
   }
 }
 let held = 0, heldKey = '';
+const turnHeld = { t0: 0, done: false, was: 0 };
+function turnPicture() {      // a quarter turn, for a projector lying on its side: 0 -> 90 -> 270 -> 180 -> 0
+  ROT = { 0: 90, 90: 270, 270: 180, 180: 0 }[ROT]; try { localStorage.setItem('rot:' + W, String(ROT)); } catch (x) {}
+  corners = defaultCorners(); saveCorners(); resize(); drawHandles();
+}
 function startCalibration() {
   if (!corners) corners = defaultCorners();
   cal.style.display = 'block'; calhelp.style.display = 'block'; applyWarp(); drawHandles();
@@ -363,15 +368,17 @@ function startCalibration() {
     const step = 0.002 * Math.min(8, 1 + (e.key === heldKey ? held++ : (held = 0, heldKey = e.key, 0)) / 4);
     const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
     if (mv) { corners[2 * active] += mv[0]; corners[2 * active + 1] += mv[1]; applyWarp(); placeHandle(active); showCode(); saveCorners(); e.preventDefault(); }
-    else if (e.key === 'Enter' || e.key === ' ' || /^[1-4]$/.test(e.key)) { active = /^[1-4]$/.test(e.key) ? +e.key - 1 : (active + 1) % 4; drawHandles(); e.preventDefault(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.repeat) {   // OK held down: after ~1.5 s, turn the picture (remotes have no number keys)
+      if (!turnHeld.t0) turnHeld.t0 = Date.now();
+      if (!turnHeld.done && Date.now() - turnHeld.t0 > 1500) { turnHeld.done = true; active = turnHeld.was; turnPicture(); }
+      e.preventDefault();
+    }
+    else if (e.key === 'Enter' || e.key === ' ' || /^[1-4]$/.test(e.key)) { turnHeld.was = active; active = /^[1-4]$/.test(e.key) ? +e.key - 1 : (active + 1) % 4; drawHandles(); e.preventDefault(); }
     else if (e.key === '0') { corners = defaultCorners(); saveCorners(); applyWarp(); drawHandles(); }
     else if (e.key === 'v' || e.key === 'V') calVideo = !calVideo;
-    else if (e.key === '5') {   // turn the picture a quarter turn: for a projector lying on its side
-      ROT = { 0: 90, 90: 270, 270: 180, 180: 0 }[ROT]; try { localStorage.setItem('rot:' + W, String(ROT)); } catch (x) {}
-      corners = defaultCorners(); saveCorners(); resize(); drawHandles();
-    }
+    else if (e.key === '5') turnPicture();
   });
-  addEventListener('keyup', () => { held = 0; heldKey = ''; });
+  addEventListener('keyup', () => { held = 0; heldKey = ''; turnHeld.t0 = 0; turnHeld.done = false; });
 }
 function drawCalGrid() {                              // window-shaped test pattern: edge, thirds (like the window grids), center cross
   const w = cv.width, h = cv.height; c.fillStyle = '#d98a3a'; c.fillRect(0, 0, w, h);
