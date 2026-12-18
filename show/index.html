@@ -548,7 +548,19 @@ function playShow(id, t) {                          // returns true when the sho
   return svid.readyState >= 2;
 }
 function stopShow() { if (showOn) { svid.pause(); showOn = null; svid.removeAttribute('src'); svid.load(); } }
+// Closets on their side: the wide silhouette loop would shrink to the glass width, so blow it up to LOOPFILL of the
+// glass height (sides cropped), about as big as it looked before the projector was turned. &loopsize=0.8 to change.
+const LOOPFILL = Math.min(1.5, Math.max(0.2, +(q.get('loopsize') || 0.6)));
+function loopLook() {
+  let t = '';
+  if (win && win.kind === 'party' && sideways() && !showOn && vid.getAttribute('src')) {
+    const [bw, bh] = boxSize(), ar = (vid.videoWidth || 854) / (vid.videoHeight || 480);
+    const k = Math.max(1, LOOPFILL * bh / (bw / ar)); t = `scale(${k.toFixed(3)})`;
+  }
+  if (vid.style.transform !== t) vid.style.transform = t;
+}
 function layer(which) {                             // 'vid' | 'svid' | 'cv'
+  loopLook();
   if (svid === vid) vid.style.display = which === 'cv' ? 'none' : 'block';
   else { vid.style.display = which === 'vid' ? 'block' : 'none'; svid.style.display = which === 'svid' ? 'block' : 'none'; }
   cv.style.display = which === 'cv' ? 'block' : 'none';
