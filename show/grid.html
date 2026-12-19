@@ -6,12 +6,16 @@
 <title>Bay Hill Show · All Screens</title>
 <style>
   html,body{margin:0;height:100%;background:#0d1117;color:#fff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
-  #bar{height:44px;display:flex;align-items:center;gap:14px;padding:0 14px;background:#161b22;border-bottom:1px solid #30363d;font-size:15px;white-space:nowrap}
+  #bar{min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:6px 14px;background:#161b22;border-bottom:1px solid #30363d;font-size:15px;box-sizing:border-box}
   #bar b{color:#ffd75b}
-  #bar a,#bar button{color:#fff;background:#1f6b35;border:0;border-radius:6px;padding:6px 10px;font:600 14px system-ui;text-decoration:none;cursor:pointer}
+  #bar a,#bar button{color:#fff;background:#1f6b35;border:0;border-radius:6px;padding:6px 10px;font:600 14px system-ui;text-decoration:none;cursor:pointer;white-space:nowrap}
   #bar .alt{background:#7a1f1f}
+  #bar .nat{background:#8a5a12}
+  #bar .stop{background:#444}
+  #bar .grp{display:inline-flex;gap:6px;align-items:center}
+  #bar .lbl{font:600 12px system-ui;color:#9fb0c2}
   #clock{margin-left:auto;font:700 15px ui-monospace,Menlo,Consolas,monospace}
-  #grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:8px;padding:8px;height:calc(100% - 45px);box-sizing:border-box}
+  #grid{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);gap:8px;padding:8px;box-sizing:border-box}
   .tile{position:relative;background:#000;border:2px solid #30363d;border-radius:8px;overflow:hidden;min-height:0}
   .tile iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
   .tag{position:absolute;left:8px;top:8px;z-index:2;background:rgba(0,0,0,.7);padding:4px 9px;border-radius:6px;font:700 13px system-ui;pointer-events:none}
@@ -25,11 +29,17 @@
   <b>Bay Hill Show · all screens</b>
   <span id="mode"></span>
   <a id="swap" href="#"></a>
-  <span id="restart" style="display:none;gap:8px">
-    <button data-t="0" title="Start the 7-minute test cycle over: 20 seconds of between-show video, then the 9:00 show">⟲ Restart cycle</button>
-    <button data-t="10" title="The 9:00 show starts in 10 seconds">▶ 9:00 show</button>
-    <button data-t="210" title="The 9:20 show starts in 10 seconds">▶ 9:20 show</button>
+  <span class="grp" title="Plays here in this grid only. To start a show on the real projectors, use Show control.">
+    <span class="lbl">Preview here:</span>
+    <button class="nat" data-cmd="manger">▶ 7:00 show</button>
+    <button data-cmd="homealone">▶ 9:00 + 9:20</button>
+    <button data-cmd="all">▶ All three</button>
+    <button class="stop" data-cmd="clear">■ Stop</button>
   </span>
+  <span id="restart" style="display:none;gap:6px">
+    <button data-t="0" title="Start the 7-minute test cycle over: 20 seconds of between-show video, then the 9:00 show">⟲ Restart test cycle</button>
+  </span>
+  <a href="./?control=1" class="nat" title="Starts a show on every projector">Show control (projectors)</a>
   <a href="./" class="alt">Single-window picker</a>
   <span id="clock"></span>
 </div>
@@ -40,11 +50,18 @@ const SCREENS = [
   ['attic-left', 'Attic 1 · Left (Harry)'], ['attic-right', 'Attic 2 · Right (Marv)'], ['yard', 'Yard screen (sound)'],
   ['closet-left', 'Closet · Left (Window 1)'], ['closet-mid', 'Closet · Middle (Window 2)'], ['closet-right', 'Closet · Right (Window 3)'],
 ];
+const NAME = { manger: '7:00 show', arrive: '9:00 show', police: '9:20 show' };
 const TEST = new URLSearchParams(location.search).get('test') === '1';
-document.getElementById('mode').textContent = TEST ? 'TEST mode: 9:00 show at 0:20 and 9:20 show at 3:40 of every 7 minutes' : 'Real schedule: 9:00 PM and 9:20 PM Central';
+document.getElementById('mode').textContent = TEST ? 'TEST mode: 9:00 show at 0:20 and 9:20 show at 3:40 of every 7 min' : 'Real schedule: 7:00, 9:00 and 9:20 PM Central';
 const sw = document.getElementById('swap'); sw.textContent = TEST ? 'Switch to real schedule' : 'Switch to TEST mode'; sw.href = TEST ? 'grid.html' : 'grid.html?test=1';
 const grid = document.getElementById('grid'), frames = {};
-// TEST restart: every screen gets the same start moment, so they stay in sync. No reload, so the yard keeps its sound.
+const fitGrid = () => { grid.style.height = (innerHeight - document.getElementById('bar').offsetHeight - 1) + 'px'; };
+addEventListener('resize', fitGrid);
+// Preview buttons: every screen in this grid starts the same show 10 seconds from now, in step. Nothing is sent to the
+// projectors and mode.txt is untouched. No reload, so the yard keeps its sound.
+document.querySelectorAll('button[data-cmd]').forEach(b => b.onclick = () => {
+  for (const f of Object.values(frames)) f.contentWindow.postMessage({ type: 'localRun', cmd: b.dataset.cmd, inSec: 10 }, '*');
+});
 if (TEST) {
   const r = document.getElementById('restart'); r.style.display = 'inline-flex';
   r.querySelectorAll('button').forEach(b => b.onclick = () => {
@@ -59,6 +76,7 @@ for (const [w, name] of SCREENS) {
     `<iframe src="./?w=${w}&embed=1${TEST ? '&test=1' : ''}" allow="autoplay; fullscreen"></iframe>`;
   grid.appendChild(d); frames[w] = d.querySelector('iframe');
 }
+fitGrid();
 // Browsers only allow sound after a click inside the yard screen itself (the hint passes the click through).
 const fmt = s => { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 setInterval(() => {
@@ -67,10 +85,11 @@ setInterval(() => {
     const el = document.getElementById('st-' + w); let s;
     try { s = frames[w].contentWindow.__status; } catch (e) {}
     if (!s) { el.textContent = 'loading…'; continue; }
-    const bad = Object.values(s.shows || {}).some(x => x && x.startsWith('missing')) || (s.vid && s.vid.includes('missing'));
+    const sh = s.shows || {};
+    const bad = Object.values(sh).some(x => x && x.startsWith('missing')) || (s.vid && s.vid.includes('missing'));
     el.className = 'st' + (bad ? ' warn' : '');
-    el.textContent = (s.mode === 'idle' ? `between shows · next ${s.nextId === 'arrive' ? '9:00' : '9:20'} in ${fmt(s.next)}` : `${s.mode === 'arrive' ? '9:00 show' : '9:20 show'} ${fmt(s.t)} / ${fmt(s.len)}`) +
-      `\nshows: ${s.shows.arrive || '-'} / ${s.shows.police || '-'}` + (w === 'yard' && s.mode !== 'idle' ? (s.muted ? ' · muted' : ' · sound') : '');
+    el.textContent = (s.mode === 'idle' ? `between shows` + (s.nextId ? ` · next ${NAME[s.nextId] || s.nextId} in ${fmt(s.next)}` : '') : `${NAME[s.mode] || s.mode} ${fmt(s.t)} / ${fmt(s.len)}`) +
+      `\nshows: 7:00 ${sh.manger || '-'} · 9:00 ${sh.arrive || '-'} · 9:20 ${sh.police || '-'}` + (w === 'yard' && s.mode !== 'idle' ? (s.muted ? ' · muted' : ' · sound') : '');
     if (w === 'yard' && s.clicked) document.getElementById('snd').style.display = 'none';
   }
 }, 500);

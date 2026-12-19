@@ -145,6 +145,10 @@ let TEST_T0 = +(q.get('t0') || 0);
 window.addEventListener('message', e => {
   const m = e.data;
   if (m && m.type === 'testRestart' && TEST) { TEST_T0 = now() + (m.at - Date.now()); loop.last = 0; }
+  // From the all-screens grid: start a show in this browser only (no channel, no mode.txt). Same as a live run.
+  if (m && m.type === 'localRun' && typeof applyLive === 'function') {
+    liveMsgs.set('local-' + Date.now(), { cmd: m.cmd, at: now() + (m.inSec || 10) * 1000, sent: now() }); applyLive();
+  }
 });
 // ---------- remote switch: show/mode.txt (edit it on GitHub; every projector follows within ~1 minute) ----------
 //   mode: live            normal nightly schedule (9:00 and 9:20)
