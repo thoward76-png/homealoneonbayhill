@@ -76,7 +76,7 @@ const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], l
 // 'manger' = the nativity show (7:00 PM, "Light of the World"). SHOWS[0] and SHOWS[1] must stay the 9:00 and 9:20 shows.
 const SHOW_IDS = SHOWS.map(s => s.id);
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-let MEDIA_V = 21;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
+let MEDIA_V = 24;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
@@ -611,7 +611,12 @@ function loop() {
     // yard: "next show" tag in the corner for the last 30 minutes before each show
     if (win.kind === 'yard' && !inShow && st.next != null && st.next <= (TEST ? TEST_CYCLE : 1800)) {
       nx.style.display = 'block';
-      nx.innerHTML = `<b>${st.nextId === 'arrive' ? 'THE WET BANDITS ARRIVE' : 'POLICE! FREEZE!'}</b><br>next show in ${fmt(st.next)}`;
+      // each show gets its own sticker: police red only for the 9:20 show
+      const NEXT = { manger: ['⭐ THE FIRST CHRISTMAS ⭐', 'rgba(16,32,74,.94)', '#ffd75b', '#ffd75b'],
+                     arrive: ['🏠 KEVIN\'S PLAN 🏠', 'rgba(22,92,44,.94)', '#ffffff', '#ffd75b'],
+                     police: ['🚨 POLICE! FREEZE! 🚨', 'rgba(200,16,46,.92)', '#ffffff', '#ffd75b'] }[st.nextId] || ['NEXT SHOW', 'rgba(40,40,40,.9)', '#fff', '#ffd75b'];
+      if (nx.dataset.show !== st.nextId) { nx.dataset.show = st.nextId; nx.style.background = NEXT[1]; nx.style.color = NEXT[2]; nx.style.border = st.nextId === 'manger' ? '3px solid #ffd75b' : ''; }
+      nx.innerHTML = `<b style="color:${NEXT[3]}">${NEXT[0]}</b><br>next show in ${fmt(st.next)}`;
     } else nx.style.display = 'none';
     if (DEBUG) {
       dbg.style.display = 'block';
