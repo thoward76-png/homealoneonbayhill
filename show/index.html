@@ -76,7 +76,7 @@ const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], l
 // 'manger' = the nativity show (7:00 PM, "Light of the World"). SHOWS[0] and SHOWS[1] must stay the 9:00 and 9:20 shows.
 const SHOW_IDS = SHOWS.map(s => s.id);
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-let MEDIA_V = 25;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
+let MEDIA_V = 26;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
@@ -576,6 +576,7 @@ const dbg = document.getElementById('dbg');
 function fmt(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
 
 function loop() {
+  loop.ran = performance.now();
   if (win) {
     const ms = now(), st = state(ms), T = ms / 1000;
     c.globalAlpha = 1;
@@ -622,7 +623,7 @@ function loop() {
       dbg.style.display = 'block';
       const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
       dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}${LIVE.length ? ' +LIVE' : ''} · live: ${liveState}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}${ONEDEC ? ' · one-video' : ''}${loopOff ? ' (loop unloaded)' : ''}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
-        `shows: 7:00 ${showStatus.manger || '-'} · 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() +
+        `shows: 7:00 ${showStatus.manger || '-'} · 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() + watchLine() +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : st.next == null ? 'nightly shows OFF (mode.txt) · no shows scheduled' : `next: ${st.nextId} in ${fmt(st.next)}${NIGHTLY_OFF ? ' · nightly shows OFF' : ''}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
     }
@@ -702,6 +703,65 @@ function applyUpdate() {                           // swap only between shows, w
   }, { once: true });
   setTimeout(() => { if (swapping && vid === old) { nv.remove(); URL.revokeObjectURL(b.loop); done(); } }, 20000);   // new loop wouldn't play: keep the old one
 }
+
+// ---------- projector watch: tells your phone when a window isn't playing what it should ----------
+// Every 10 s each projector checks that the video it should be showing is actually moving (the loop between shows,
+// or the right show near the right spot). Stuck for 30 s: it tries to fix itself (reloads that video). Stuck for 60 s:
+// it reports DOWN to healthchecks.io, which sends the alert to your phone. Stuck 2 min: it reloads the whole page
+// (at most once every 20 min). Every 2 min it checks in; a projector that's off or crashed stops checking in, and
+// healthchecks.io alerts on that too (per its schedule, 5-10 PM). Back to normal: the next check-in clears it.
+// Needs HC_KEY (the healthchecks.io project's ping key). Off on the grid page, FIT screen and with &watch=0.
+const HC_KEY = '';
+const WATCH = !!win && !EMBED && !CAL && q.get('watch') !== '0' && !!(q.get('hc') || HC_KEY);
+const HC_URL = 'https://hc-ping.com/' + (q.get('hc') || HC_KEY) + '/' + W;
+let wBad = 0, wDown = false, wWhy = 'starting', wKey = '', wKeyAt = 0, wLast = new WeakMap(), wPing = 'not yet', wT0 = performance.now();
+function hcPing(fail) {
+  const u = HC_URL + (fail ? '/fail' : '') + '?create=1';
+  try { fetch(u, { mode: 'no-cors', cache: 'no-store' }).catch(() => { new Image().src = u + '&i=' + Date.now(); }); } catch (e) { new Image().src = u + '&i=' + Date.now(); }
+  wPing = (fail ? 'DOWN' : 'ok') + ' ' + new Date().toLocaleTimeString();
+}
+function moving(el, minStep) {                      // has this video moved since the last check?
+  const t = el.currentTime, prev = wLast.get(el); wLast.set(el, t);
+  if (el.error) return 'video error ' + el.error.code;
+  if (el.readyState < 2) return 'not loaded';
+  if (el.paused) return 'paused';
+  if (prev != null && Math.abs(t - prev) < minStep) return 'frozen';
+  return '';
+}
+function watchCheck() {
+  const ms = now(), st = state(ms), inShow = st.mode !== 'idle';
+  const own = !inShow || (ownVideoDuringShow(st.mode, st.t) && !(ONEDEC && loopOff));
+  let want, why = '';
+  if (inShow && !own) want = 'show:' + st.mode;
+  else if (ONEDEC && !inShow && loopOff && st.next != null && st.next < 90 && showSrc[st.nextId]) want = 'dark';
+  else want = 'loop';
+  if (want !== wKey) { wKey = want; wKeyAt = performance.now(); wLast = new WeakMap(); }
+  const settling = performance.now() - wKeyAt < 25000 || performance.now() - wT0 < 60000;   // just switched, or just started
+  if (performance.now() - (loop.ran || 0) > 15000) why = 'page not drawing (hidden or stuck)';
+  else if (want === 'loop') {
+    if (!MEDIA[W]) why = '';
+    else if (!loopSrc) why = 'loop video missing';
+    else if (!(ONEDEC && loopOff)) { const m = moving(vid, 2); why = m ? 'loop ' + m : ''; }
+  } else if (want.startsWith('show:')) {
+    if (!showSrc[st.mode]) why = 'show video missing (' + st.mode + ')';
+    else if (showOn !== st.mode) why = 'show not started (' + st.mode + ')';
+    else { const m = moving(svid, 2); why = m ? 'show ' + m : (Math.abs(showDrift) > 8 ? 'show out of step ' + Math.round(showDrift) + 's' : ''); }
+  }
+  if (why && settling) why = '';
+  wWhy = why || 'ok';
+  wBad = why ? wBad + 1 : 0;
+  if (wBad === 3) {                                // 30 s: try to fix it in place
+    if (want === 'loop' && loopSrc) { try { vid.load(); vid.play().catch(() => {}); vidReady = true; loopNeedSync = true; } catch (e) {} }
+    else if (want.startsWith('show:')) { showOn = null; }
+  }
+  if (wBad === 6 && !wDown) { wDown = true; hcPing(true); }     // 60 s: alert
+  if (wBad >= 12) {                                  // 2 min: reload the page, at most once every 20 min
+    let last = 0; try { last = +localStorage.getItem('watchReload:' + W) || 0; } catch (e) {}
+    if (Date.now() - last > 20 * 60000) { try { localStorage.setItem('watchReload:' + W, String(Date.now())); } catch (e) {} location.reload(); }
+  }
+  if (!why && wDown && wBad === 0) { wDown = false; hcPing(false); }   // back to normal
+}
+function watchLine() { return WATCH ? `watch: ${wWhy}${wBad ? ' (' + wBad * 10 + 's)' : ''}${wDown ? ' · ALERT SENT' : ''} · last check-in ${wPing}\n` : ''; }
 if (CONTROL) {
   document.getElementById('pick').style.display = 'none';
   const box = document.getElementById('ctl'); box.style.display = 'block';
@@ -755,6 +815,7 @@ if (win) {
   else setTimeout(() => { tap.style.display = 'none'; }, 8000);
   if (CAL) startCalibration();
   loop();
+  if (WATCH) { setInterval(watchCheck, 10000); setInterval(() => hcPing(wDown), 120000); setTimeout(() => hcPing(false), 90000); }
 }
 </script>
 </body>
