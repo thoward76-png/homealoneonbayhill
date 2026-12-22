@@ -167,6 +167,10 @@ window.BAYHILL.send = function (payload) {
         .vote-banner .vote-button { font-size: 19px; padding: 12px 22px; margin-top: 12px; }
         .vote-banner .vote-more { display: inline-block; margin-top: 8px; font-size: 14px; color: darkgreen; }
         .newsbar .tag.vote { background: #b30000; }
+        .newsbar .tag.win { background: #c9a227; color: #3a2a00; }
+        .winner { margin: 6px 0 18px; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.45); background: #f3ead6; }
+        .winner img { display: block; width: 100%; height: auto; }
+        .winner-cap { padding: 9px 12px 11px; font-size: 15px; color: #7a1418; font-weight: bold; line-height: 1.35; }
 
         .logo img { max-width: 100%; height: auto; margin-bottom: 5px; }
         h1 { color: darkred; font-size: 32px; margin-top: 0; }
@@ -365,10 +369,10 @@ window.BAYHILL.send = function (payload) {
 <div class="container">
     <!-- 📰 LATEST NEWS: newest on top; swap or remove when it's no longer new -->
     <!-- data-from / data-until="YYYY-MM-DD": a bar shows only between those dates -->
-    <a class="newsbar" data-from="2026-12-12" data-until="2026-12-20" href="#vote" data-track="click_vote_newsbar">
-        <span class="tag vote">VOTE</span>
-        <span class="txt"><b>We're a Light Up Conway finalist!</b> Thank you, Conway. Voting is open through Dec 20</span>
-        <span class="go">Vote ›</span>
+    <a class="newsbar" data-from="2026-12-21" data-until="2026-12-31" href="#winner" data-track="click_winner_newsbar">
+        <span class="tag win">WINNER</span>
+        <span class="txt"><b>Where in the World Is Kevin?</b> Our farthest visitor came 4,648 miles, all the way from Madrid, Spain!</span>
+        <span class="go">See ›</span>
     </a>
     <a class="newsbar" data-from="2026-12-14" data-until="2026-12-31" href="homealoneonbayhill_findit_3.html" data-track="play_scavenger2_newsbar">
         <span class="tag find">NEW GAME</span>
@@ -398,15 +402,11 @@ window.BAYHILL.send = function (payload) {
         Merry Christmas from our family to yours!
     </div>
 
-    <!-- 🗳️ LIGHT UP CONWAY VOTE: shows Dec 12–20, 2026 (voting closes Dec 20) -->
-    <div class="vote-banner" id="vote" data-from="2026-12-12" data-until="2026-12-20">
-        ⭐ WE'RE A TOP 10 FINALIST! ⭐<br>
-        <span class="vote-sub">Thank you, Conway! We're honored to be chosen for the <b>Light Up Conway</b> decorating contest,
-        and congratulations to all of our fellow finalists.</span><br>
-        <span class="vote-sub">Voting is open through <b>December 20</b>. Pick <b>4835 Bay Hill Drive</b>.</span><br>
-        <a href="https://www.surveymonkey.com/r/LightUpConwayVote2026" target="_blank" rel="noopener"
-           data-track="click_vote_2026" class="vote-button">🗳️ VOTE FOR BAY HILL</a><br>
-        <a class="vote-more" href="vote.html" data-track="click_vote_info">How to vote &amp; more ›</a>
+    <!-- 🌍 WHERE IN THE WORLD IS KEVIN? winner (Facebook promo, Dec 2026) -->
+    <div class="winner" id="winner">
+        <img src="media/winner-madrid.jpg" width="1440" height="1080" loading="eager"
+             alt="Where in the World Is Kevin? We have a winner! Two visitors in the Wet Bandits mugshot board, who came 4,648 miles from Madrid, Spain, with friends from Heber Springs.">
+        <div class="winner-cap">Thank you to everyone who told us how far you traveled to see the display!</div>
     </div>
 
     <!-- 🏠 This year's display (muted loop) -->
