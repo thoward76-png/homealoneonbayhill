@@ -1,880 +1,934 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="A Home Alone Christmas display in Conway, Arkansas, with life-size characters hand-painted by Angie Howard. Opening night is Thanksgiving. Lights on nightly 6–10:30 PM.">
-    <!-- Share preview (Facebook, texts). SITE ADDRESS: change both URLs if your site lives at a different address -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://thoward76-png.github.io/">
-    <meta property="og:title" content="Home Alone on Bay Hill: 2026 Christmas Display">
-    <meta property="og:description" content="Life-size Home Alone characters, hand-painted by Angie Howard. Opening night: Thanksgiving, 6 PM. Conway, AR.">
-    <meta property="og:image" content="https://thoward76-png.github.io/media/share.jpg">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta name="twitter:card" content="summary_large_image">
-    <title>Home Alone on Bay Hill - 2026</title>
-    <link rel="icon" href="favicon.ico" sizes="any">
-    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
-    <link rel="apple-touch-icon" href="apple-touch-icon.png">
-    <link rel="manifest" href="site.webmanifest">
-    <meta name="theme-color" content="#12462c">
-    <script src="config.js"></script>
-    <script>
-/* Backup copy of config.js: used only if config.js is missing from the site */
-if (!window.BAYHILL) {
-/* =====================================================================
-   HOME ALONE ON BAY HILL — SITE SETTINGS
-   This one file feeds the homepage, the Spotlights page and Have Your Say.
-   ===================================================================== */
-window.BAYHILL = {
-
-    /* Paste your Google Apps Script web-app URL here (see SETUP.md).
-       Leave it "" and the site still works: normal schedule, no alerts,
-       giving numbers come from the GIVING block in index.html. */
-    controlURL: "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec",
-
-    /* Display schedule (Central time) */
-    openingNight: "2026-11-26",   // Thanksgiving
-    lightsOn:  "18:00",           // 6:00 PM
-    lightsOff: "22:30",           // 10:30 PM
-    lastNight: "2026-12-25",      // Christmas night is the last night
-
-    /* Weather spot for the forecast (Conway, AR) */
-    lat: 35.0887, lon: -92.4421,
-
-    /* Character Spotlights. A video only appears on the site on its date,
-       so future ones (and surprises) stay hidden until that day.
-       Put the .mp4 files in a folder named "spotlights" in the repo. */
-    spotlights: [
-        { date: "2026-11-17", name: "The Pizza Boy",    tag: "Little Nero's delivers", file: "spotlights/01_pizza_boy.mp4" },
-        { date: "2026-11-18", name: "Gus Polinski",     tag: "The Polka King of the Midwest", file: "spotlights/02_gus.mp4" },
-        { date: "2026-11-19", name: "Kate McCallister", tag: "KEVIN!!!",               file: "spotlights/03_kate.mp4" },
-        { date: "2026-11-20", name: "Old Man Marley",   tag: "Shovel Slayer… or Shovel Hero?", file: "spotlights/04_marley.mp4" },
-        { date: "2026-11-21", name: "Buzz",             tag: "",                        file: "spotlights/05_buzz.mp4" },
-        { date: "2026-11-22", name: "Meet the Artist",  tag: "Angie Howard",            file: "spotlights/06_angie.mp4" },
-        { date: "2026-11-23", name: "Marv",             tag: "",                        file: "spotlights/07_marv.mp4" },
-        { date: "2026-11-24", name: "Harry",            tag: "",                        file: "spotlights/08_harry.mp4" },
-        { date: "2026-11-25", name: "Kevin",            tag: "The star of the show", file: "spotlights/09_kevin.mp4" },
-        { date: "2026-11-26", name: "Opening Night",    tag: "Our 4th season starts tonight!", file: "spotlights/10_opening_night.mp4" },
-        { date: "2026-11-27", name: "Kevin's Wish",     tag: "One request for Santa", file: "spotlights/11_kevins_wish.mp4" },
-        { date: "2026-12-01", name: "Step Inside",      tag: "A peek inside the house", file: "spotlights/12_step_inside.mp4" }
-    ],
-
-    /* Characters people can vote for, and "teams" for giving */
-    characters: ["Kevin", "Marv", "Harry", "Kate (Mom)", "Old Man Marley",
-                 "Gus Polinski", "The Pizza Boy", "Buzz"]
-};
-
-/* ---------- shared helpers (no need to edit below) ---------- */
-window.BAYHILL.now = function () {
-    const o = {};
-    new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit",
-        day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" })
-        .formatToParts(new Date()).forEach(p => o[p.type] = p.value);
-    return { ymd: `${o.year}-${o.month}-${o.day}`, mins: (+o.hour) * 60 + (+o.minute) };
-};
-/* Central time, Nov–Mar is always CST (UTC-6) */
-window.BAYHILL.at = (ymd, hm) => new Date(`${ymd}T${hm}:00-06:00`);
-window.BAYHILL.addDays = (ymd, n) => { const d = new Date(ymd + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
-window.BAYHILL.dayDiff = (a, b) => Math.round((new Date(b + "T12:00:00Z") - new Date(a + "T12:00:00Z")) / 864e5);
-window.BAYHILL.released = function () {
-    const today = this.now().ymd;
-    return this.spotlights.filter(s => s.date <= today);
-};
-window.BAYHILL.getControl = function () {
-    if (!this._ctl) {
-        this._ctl = this.controlURL
-            ? fetch(this.controlURL).then(r => r.json()).catch(() => null)
-            : Promise.resolve(null);
-    }
-    return this._ctl;
-};
-window.BAYHILL.send = function (payload) {
-    if (!this.controlURL) return Promise.reject(new Error("controlURL not set"));
-    return fetch(this.controlURL, { method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(payload) });
-};
-
-}
-    </script>
-    <style>[hidden]{display:none !important;}</style>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            margin: 0;
-            padding: 0;
-            background: url('AdobeStock_375652874.jpeg') no-repeat center center fixed;
-            background-size: cover;
-            color: black;
-            text-align: center;
-        }
-        .container {
-            max-width: 560px;
-            margin: 22px auto;
-            padding: 22px;
-            background: rgba(255, 255, 255, 0.93);
-            border-radius: 12px;
-            box-shadow: 0 4px 14px rgba(0,0,0,0.5);
-        }
-
-        /* 🎄 VOTE BANNER STYLE (chasing lights) */
-        .vote-banner {
-            background: #fff8e6;
-            border: 2px solid #d62828;
-            padding: 14px;
-            border-radius: 10px;
-            margin: 20px 0 30px 0;
-            font-size: 18px;
-            font-weight: bold;
-            color: #b30000;
-            position: relative;
-            box-shadow: 0 0 10px rgba(255, 0, 0, 0.25);
-        }
-        .vote-banner::before,
-        .vote-banner::after,
-        .giving::before {
-            content: "";
-            position: absolute;
-            left: 6%;
-            right: 6%;
-            height: 6px;
-            background-size: 160px 6px;
-            background-image: repeating-linear-gradient(90deg, #ff4d4d 0 10px, #32cd32 10px 20px, #ffd700 20px 30px, #1e90ff 30px 40px);
-            border-radius: 4px;
-            animation: chaseLights 2.4s linear infinite;
-        }
-        .vote-banner::before { top: -10px; }
-        .vote-banner::after  { bottom: -10px; }
-        @keyframes chaseLights {
-            0%   { background-position: 0 0; }
-            100% { background-position: 160px 0; }
-        }
-        .vote-button {
-            display: inline-block;
-            margin-top: 8px;
-            padding: 10px 18px;
-            background: darkgreen;
-            color: white;
-            font-size: 17px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: bold;
-        }
-        .vote-button:hover { background: #b30000; }
-        .vote-banner .vote-sub { display: inline-block; font-size: 15px; font-weight: normal; color: #333; line-height: 1.45; margin-top: 6px; }
-        .vote-banner .vote-button { font-size: 19px; padding: 12px 22px; margin-top: 12px; }
-        .vote-banner .vote-more { display: inline-block; margin-top: 8px; font-size: 14px; color: darkgreen; }
-        .newsbar .tag.vote { background: #b30000; }
-        .newsbar .tag.win { background: #c9a227; color: #3a2a00; }
-        .winner { margin: 6px 0 18px; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.45); background: #f3ead6; }
-        .winner img { display: block; width: 100%; height: auto; }
-        .winner-cap { padding: 9px 12px 11px; font-size: 15px; color: #7a1418; font-weight: bold; line-height: 1.35; }
-
-        .logo img { max-width: 100%; height: auto; margin-bottom: 5px; }
-        h1 { color: darkred; font-size: 32px; margin-top: 0; }
-        .verse { font-style: italic; font-size: 18px; color: #333; margin: 10px 0 20px 0; }
-        .intro { font-size: 17px; line-height: 1.5; margin: 8px auto 6px; }
-        .section-title {
-            font-weight: bold;
-            font-size: 22px;
-            color: darkred;
-            margin-top: 32px;
-            border-bottom: 2px solid darkgreen;
-            padding-bottom: 5px;
-        }
-
-        /* Simple vertical menu */
-        .link-button {
-            display: block;
-            margin: 12px auto;
-            padding: 14px 20px;
-            width: 92%;
-            max-width: 420px;
-            box-sizing: border-box;
-            background-color: darkgreen;
-            color: white;
-            border-radius: 6px;
-            font-size: 19px;
-            text-decoration: none;
-            cursor: pointer;
-        }
-        .link-button:hover, .link-button:focus-visible { background-color: darkred; }
-        .social-strip { width: 92%; max-width: 420px; margin: 12px auto 6px; box-sizing: border-box; background: #fff8e6; border: 1px solid #e8d6a8; border-radius: 10px; padding: 10px 12px; text-align: center; }
-        .social-lead { font-size: 14px; color: #333; margin-bottom: 8px; }
-        .social-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-        .soc { display: flex; align-items: center; justify-content: center; gap: 7px; padding: 10px 6px; border-radius: 8px; color: #fff; font: bold 15px sans-serif; text-decoration: none; }
-        .soc svg { width: 19px; height: 19px; flex: none; }
-        .soc.fb { background: #1877f2; }
-        .soc.ig { background: linear-gradient(45deg, #f58529, #dd2a7b 50%, #8134af); }
-        .soc:active { transform: translateY(1px); }
-        .arcade-sub { text-align: center; color: #555; font-size: 14px; margin: -4px auto 4px; }
-        .arcade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 92%; max-width: 420px; margin: 10px auto 18px; }
-        .arcade .game { position: relative; display: flex; flex-direction: column; background: #0c2a17; border: 2px solid #1f6b35; border-radius: 10px; overflow: hidden; color: #fff; text-decoration: none; text-align: left; box-shadow: 0 3px 10px rgba(0,0,0,.35); transition: transform .12s, border-color .12s; }
-        .arcade .game:active, .arcade .game:hover { transform: translateY(-2px); border-color: #ffd75b; }
-        .arcade .game img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; image-rendering: pixelated; background: #000; }
-        .arcade .game.feature { grid-column: 1 / -1; border-color: #c9a227; }
-        .arcade .gname { display: block; font-weight: bold; font-size: 15px; padding: 8px 10px 2px; line-height: 1.2; }
-        .arcade .feature .gname { font-size: 18px; }
-        .arcade .gsub { display: block; font-size: 12.5px; color: #d8e6da; padding: 0 10px 10px; line-height: 1.35; }
-        .arcade .badge { position: absolute; top: 7px; left: 7px; background: #c8102e; color: #fff; font: bold 11px/1 sans-serif; letter-spacing: 1px; padding: 4px 6px; border-radius: 4px; }
-        .arcade .badge.beta { background: #ffd75b; color: #3a2a00; }
-        .arcade .shot { position: relative; display: block; overflow: hidden; }
-        .arcade .ribbon { position: absolute; top: 18px; right: -42px; transform: rotate(35deg); background: #ffd75b; color: #3a2a00; font: 900 17px/1 sans-serif; letter-spacing: 3px; padding: 7px 52px; box-shadow: 0 2px 8px rgba(0,0,0,.5); border: 2px solid #3a2a00; }
-        .arcade .betabar { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(135deg, #ffd75b 0 14px, #f4c430 14px 28px); color: #2b1d00; font: bold 13px/1.25 sans-serif; text-align: center; padding: 7px 8px; border-top: 2px solid #3a2a00; }
-        .originals-title { text-align: center; color: #8b0000; font-weight: bold; font-size: 20px; margin: 18px auto 0; }
-        .originals-title small { display: block; color: #555; font-weight: normal; font-size: 13px; }
-        .arcade .badge.orig { background: #1d4f91; }
-        .arcade .tile { padding-top: 22px; }
-        .arcade .tile { background: linear-gradient(160deg, #13462a, #0c2a17); }
-        .arcade .tile .emoji { display: block; font-size: 34px; text-align: center; padding: 14px 0 0; }
-        .arcade .tile .gname { text-align: center; }
-        .arcade .tile .gsub { text-align: center; }
-        .link-button small { display: block; font-size: 14px; color: #f0f0e6; margin-top: 4px; }
-        .link-button.soon { background: #5b5b5b; cursor: default; border: 2px dashed #d9b44a; }
-        .link-button.soon:hover { background: #5b5b5b; }
-        .soon-tag { display: inline-block; background: #d9b44a; color: #3a2a00; font-size: 12px; font-weight: bold;
-                    padding: 2px 8px; border-radius: 10px; margin-left: 6px; vertical-align: middle; letter-spacing: .5px; }
-        .new-badge { font-weight: bold; color: yellow; margin-left: 6px; font-size: 14px; }
-
-        /* ❤️ Giving section */
-        .giving {
-            position: relative;
-            background: #fff8e6;
-            border: 2px solid darkgreen;
-            padding: 20px 16px 16px;
-            margin-top: 26px;
-            border-radius: 10px;
-        }
-        .giving::before { top: -10px; }
-        .giving h2 { color: darkred; margin: 0 0 6px; font-size: 24px; }
-        .giving p { margin: 6px 8px 12px; font-size: 16px; line-height: 1.45; }
-        .give-total { font-size: 46px; font-weight: bold; color: darkgreen; margin: 4px 0 0; line-height: 1.1; }
-        .give-total-label { font-size: 14px; text-transform: uppercase; letter-spacing: .08em; color: #555; }
-        .give-stats { display: flex; justify-content: center; gap: 10px; margin: 16px 0 10px; flex-wrap: wrap; }
-        .give-stat { background: white; border: 1px solid #dfd3b5; border-radius: 8px; padding: 10px 8px; min-width: 120px; flex: 1; }
-        .give-stat b { display: block; font-size: 22px; color: darkred; }
-        .give-stat span { font-size: 13px; color: #444; }
-        .progress { margin: 14px 4px 4px; text-align: left; font-size: 14px; color: #333; }
-        .bar { height: 16px; background: #e8e0cc; border-radius: 8px; overflow: hidden; margin-top: 6px; }
-        .bar div { height: 100%; width: 0; background: linear-gradient(90deg, darkgreen, #3aa35c); border-radius: 8px; transition: width 1.2s ease; }
-        .give-history { font-size: 14px; color: #444; margin: 10px 0 0; }
-        .donation-buttons a {
-            display: inline-block;
-            margin: 8px;
-            padding: 12px 22px;
-            background: darkred;
-            color: white;
-            font-size: 18px;
-            font-weight: bold;
-            border-radius: 6px;
-            text-decoration: none;
-        }
-        .donation-buttons a:hover { background: #990000; }
-        .give-updated { font-size: 12px; color: #666; margin-top: 6px; }
-
-
-
-
-        /* 📰 latest news bar */
-        .newsbar { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 10px 12px; border-radius: 8px;
-                   background: #fff8e6; border: 1px solid #e3cf9d; color: #222; text-decoration: none; text-align: left; font-size: 15px; line-height: 1.3; }
-        .newsbar .tag { flex: none; background: darkred; color: #fff; font-size: 11px; font-weight: bold; letter-spacing: .08em; padding: 4px 7px; border-radius: 4px; }
-        .newsbar .txt { flex: 1; }
-        .newsbar .go { flex: none; color: darkgreen; font-weight: bold; white-space: nowrap; }
-        .newsbar:hover { background: #fff1cc; }
-        .newsbar + .newsbar { margin-top: -6px; }
-        .newsbar .tag.tv { background: #1d4f91; }
-        .newsbar .tag.ev { background: darkgreen; }
-        .newsbar .tag.find { background: #c77d00; }
-
-        /* 🏠 2026 display hero clip */
-        .hero { position: relative; margin: 6px 0 16px; border-radius: 10px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.45); background: #0a0f1c; }
-        .hero video, .hero img { display: block; width: 100%; height: auto; aspect-ratio: 6 / 5; object-fit: cover; }
-        .hero .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 22px 12px 9px; color: white; font-size: 14px; font-weight: bold;
-                     background: linear-gradient(transparent, rgba(0,0,0,.75)); text-shadow: 0 1px 3px #000; }
-
-
-        /* 📺 As Seen On (folded) */
-        details.press { margin: 14px 0 6px; border: 2px solid darkgreen; border-radius: 8px; background: #f6fbf6; text-align: left; }
-        details.press summary { cursor: pointer; list-style: none; padding: 13px 40px 13px 14px; font-size: 18px; font-weight: bold; color: darkgreen; position: relative; }
-        details.press summary::-webkit-details-marker { display: none; }
-        details.press summary::after { content: "▾"; position: absolute; right: 14px; top: 12px; font-size: 20px; transition: transform .2s; }
-        details.press[open] summary::after { transform: rotate(180deg); }
-        details.press summary span { display: block; font-size: 13px; font-weight: normal; color: #444; margin-top: 3px; }
-        .press-list { padding: 0 10px 10px; }
-        .press-link { display: block; padding: 11px 6px; border-top: 1px solid #d6e6d6; color: #123; text-decoration: none; font-size: 16px; }
-        .press-link::after { content: " ›"; color: darkgreen; font-weight: bold; }
-        .press-link:hover { background: #e7f3e7; }
-        .where { margin-top: 6px; font-size: 14px; color: #dfe8e2; }
-        .trust { font-size: 14px; font-weight: bold; color: darkgreen; margin: 10px 0 0; }
-
-        /* 🌙 Tonight status card */
-        .status { border-radius: 10px; padding: 14px 14px 12px; margin: 4px 0 18px; color: white;
-                  background: linear-gradient(160deg, #0d2a4a, #123d2a); box-shadow: 0 2px 10px rgba(0,0,0,.35); }
-        .status.on { background: linear-gradient(160deg, #0f5a2c, #0b3b1d); }
-        .status.closed { background: linear-gradient(160deg, #8a1010, #4d0808); }
-        .status-head { font-size: 21px; font-weight: bold; line-height: 1.3; }
-        .status-head .dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; background: #5dff8a;
-                            box-shadow: 0 0 8px #5dff8a; margin-right: 7px; animation: blink 1.6s ease-in-out infinite; }
-        @keyframes blink { 50% { opacity: .35; } }
-        .status-sub { font-size: 15px; color: #e8efe9; margin-top: 4px; }
-        .clock { display: flex; justify-content: center; gap: 8px; margin: 10px 0 4px; }
-        .clock div { background: rgba(255,255,255,.12); border-radius: 8px; min-width: 62px; padding: 6px 4px; }
-        .clock b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
-        .clock span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: #cfe; }
-        .xmas { margin-top: 8px; font-size: 15px; color: #ffe7a3; font-weight: bold; }
-        .alert { background: #ffe7a3; color: #4a2d00; border-radius: 8px; padding: 9px 10px; margin-top: 10px; font-size: 15px; font-weight: bold; }
-        .wx { margin-top: 10px; padding-top: 9px; border-top: 1px solid rgba(255,255,255,.2); font-size: 15px; color: #f2f6f3; }
-        .wx .warn { display: block; margin-top: 5px; color: #ffd27a; font-weight: bold; }
-
-        /* 🎬 Today's spotlight button */
-        .link-button.spot { background: linear-gradient(90deg, #8b0000, #b8860b); border: 2px solid #ffd700; }
-        .link-button.spot:hover { background: #5a0000; }
-
-        /* ❤️ give-in-honor pickers */
-        .pick-label { font-size: 14px; font-weight: bold; color: #333; margin: 12px 0 4px; }
-        .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-        .chips button { font: inherit; font-size: 16px; padding: 10px 12px; min-height: 44px; border-radius: 20px; border: 2px solid darkgreen;
-                        background: white; color: darkgreen; cursor: pointer; }
-        .chips button.sel { background: darkgreen; color: white; }
-        .give-note { font-size: 13px; color: #555; margin: 6px 0 0; }
-        .teams { text-align: left; margin: 14px 4px 4px; font-size: 14px; }
-        .teams h3 { text-align: center; font-size: 16px; color: darkred; margin: 0 0 6px; }
-        .team-row { display: flex; align-items: center; gap: 8px; margin: 5px 0; }
-        .team-row .nm { width: 112px; flex: none; }
-        .team-row .tb { flex: 1; height: 12px; background: #e8e0cc; border-radius: 6px; overflow: hidden; }
-        .team-row .tb div { height: 100%; background: linear-gradient(90deg, darkred, #d64545); width: 0; transition: width 1.2s ease; }
-        .team-row .amt { width: 58px; text-align: right; font-weight: bold; }
-
-        #stats-box { margin-top: 30px; font-size: 17px; line-height: 1.6; }
-        .stats-note { font-size: 12px; color: #555; line-height: 1.4; margin: 8px 0; }
-        footer { margin-top: 15px; font-size: 14px; color: #333; }
-
-        @media (max-width: 560px) {
-            .container { margin: 10px; padding: 15px; }
-            h1 { font-size: 26px; }
-            .give-total { font-size: 40px; }
-        }
-        @media (prefers-reduced-motion: reduce) {
-            .hero video { display: none; } .hero { background: url(media/house2026.jpg) center/cover; aspect-ratio: 6 / 5; }
-            .vote-banner::before, .vote-banner::after, .giving::before, .status-head .dot { animation: none; }
-            .bar div { transition: none; }
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bay Hill Show Player</title>
+<style>
+  html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#fff}
+  #stage{position:fixed;left:0;top:0;transform-origin:0 0;overflow:hidden;background:#000}
+  #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #stage video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;display:none}
+  #cal{position:fixed;inset:0;display:none;z-index:5}
+  #cal .h{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:4px solid #ffd75b;border-radius:50%;box-sizing:border-box;color:#ffd75b;font:800 18px/36px system-ui;text-align:center;cursor:grab;touch-action:none}
+  #cal .h.on{background:rgba(255,215,91,.35);border-color:#fff;color:#fff}
+  #calhelp{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:6;display:none;background:rgba(0,0,0,.75);color:#fff;font:600 clamp(12px,1.5vw,18px)/1.4 system-ui;padding:10px 16px;border-radius:10px;text-align:center;max-width:92vw}
+  #calhelp code{color:#ffd75b;font:700 1em ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+  #pick{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0b1a10;padding:20px;box-sizing:border-box;text-align:center}
+  #pick h1{margin:0 0 6px;color:#ffd75b;font-size:clamp(22px,4vw,40px)}
+  #pick p{margin:0 0 10px;color:#cfe3d3;font-size:clamp(14px,2vw,20px);max-width:760px}
+  #pick .grid{display:grid;grid-template-columns:repeat(3,minmax(180px,1fr));gap:12px;width:min(900px,100%)}
+  #pick a{display:block;padding:18px 10px;border-radius:12px;background:#1f6b35;color:#fff;text-decoration:none;font-weight:700;font-size:clamp(16px,2.2vw,24px);border:3px solid transparent}
+  #pick a:focus,#pick a:hover{border-color:#ffd75b;outline:none;background:#2a8a46}
+  #pick .test{background:#7a1f1f}
+  #dbg{position:fixed;left:10px;bottom:10px;font:600 clamp(12px,1.6vw,20px)/1.35 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;display:none;white-space:pre}
+  #next{position:fixed;right:2.5vw;top:2.5vh;display:none;background:rgba(200,16,46,.92);color:#fff;font:800 clamp(14px,2.6vw,34px)/1.2 system-ui,sans-serif;padding:.5em .9em;border-radius:.5em;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+  #next b{color:#ffd75b}
+  #ann{position:absolute;inset:0;display:none;z-index:3;font-size:14px;color:#fff;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  #ann .bg{position:absolute;inset:0}
+  #ann .in{position:absolute;inset:5% 5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6em}
+  #ann .pill{display:inline-block;padding:.45em 1.3em;border-radius:2em;background:#ffd75b;color:#2a1a00;font-weight:900;font-size:3.5em;letter-spacing:.08em}
+  #ann .ttl{font-weight:900;font-size:9.6em;line-height:1.02;text-shadow:0 .06em .12em rgba(0,0,0,.6)}
+  #ann .dsc{font-size:4.3em;line-height:1.25;opacity:.95;max-width:90%}
+  #ann .cnt{font-weight:900;font-size:6.6em;color:#ffd75b}
+  #ann .cnt small{display:block;font-size:.5em;color:#fff;font-weight:700;letter-spacing:.06em}
+  #ann .how{display:grid;gap:1.1em;width:92%;text-align:left}
+  #ann .how div{display:flex;gap:1em;align-items:center;font-size:3.7em;font-weight:700;background:rgba(0,0,0,.28);padding:.35em .7em;border-radius:.5em}
+  #ann .how b{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#ffd75b;color:#2a1a00;display:flex;align-items:center;justify-content:center}
+  #ann .big{font-weight:900;font-size:30em;line-height:.9;color:#ffd75b;text-shadow:0 0 .08em rgba(255,215,91,.7)}
+  #ann .eyes{font-weight:900;font-size:5.6em;white-space:nowrap}
+  #ann .dia{display:block;height:54%;width:auto;max-width:92%;border-radius:1.2em;border:.35em solid #ffd75b;box-shadow:0 .6em 2em rgba(0,0,0,.6)}
+  #ann .row{display:flex;gap:2em;align-items:center;width:96%}
+  #ann .row .dia{width:58%;height:auto;max-height:none;flex:none}
+  #ann .row .how{width:auto;flex:1}
+  #ann .row .how div{font-size:3.2em}
+  #cd{position:absolute;inset:0;display:none;z-index:3;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.55);color:#ffd75b;font-family:system-ui,sans-serif;font-weight:900;text-align:center}
+  #cd .n{font-size:min(70vw,48vh);line-height:.9;white-space:nowrap;text-shadow:0 0 .1em rgba(255,215,91,.8)}
+  #cd .l{font-size:.9em;color:#fff;letter-spacing:.06em}
+  #tap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);font-size:clamp(18px,3vw,34px);color:#ffd75b;text-align:center;padding:20px}
+</style>
 </head>
-
 <body>
-<div class="container">
-    <!-- 📰 LATEST NEWS: newest on top; swap or remove when it's no longer new -->
-    <!-- data-from / data-until="YYYY-MM-DD": a bar shows only between those dates -->
-    <a class="newsbar" data-from="2026-12-21" data-until="2026-12-31" href="#winner" data-track="click_winner_newsbar">
-        <span class="tag win">WINNER</span>
-        <span class="txt"><b>Where in the World Is Kevin?</b> Our farthest visitor came 4,648 miles, all the way from Madrid, Spain!</span>
-        <span class="go">See ›</span>
-    </a>
-    <a class="newsbar" data-from="2026-12-14" data-until="2026-12-31" href="homealoneonbayhill_findit_3.html" data-track="play_scavenger2_newsbar">
-        <span class="tag find">NEW GAME</span>
-        <span class="txt"><b>🔍 Search &amp; Find 2.</b> 12 brand-new things to find in our yard, plus a Look Closer bonus round!</span>
-        <span class="go">Play ›</span>
-    </a>
-    <a class="newsbar" data-from="2026-12-02" data-until="2026-12-16" href="#arcade" data-track="click_arcade_newsbar">
-        <span class="tag ev">PLAY</span>
-        <span class="txt"><b>NEW: The Bay Hill Arcade.</b> Whack-a-Bandit, an 8-bit chase, and a boxing showdown with Old Man Marley!</span>
-        <span class="go">Play ›</span>
-    </a>
-    <a class="newsbar" data-from="2026-12-01" data-until="2026-12-10" href="spotlights.html#2026-12-01" data-track="click_step_inside_video">
-        <span class="tag">NEW</span>
-        <span class="txt"><b>Step Inside:</b> the fun doesn't stop at the front lawn. Take a peek inside the house</span>
-        <span class="go">Watch ›</span>
-    </a>
-
-
-    <div class="logo">
-        <img src="IMG_5930.PNG" alt="Home Alone on Bay Hill">
-    </div>
-
-    <h1>Home Alone on Bay Hill – 2026</h1>
-
-    <div class="verse">
-        “For unto us a child is born…” — Isaiah 9:6 <br>
-        Merry Christmas from our family to yours!
-    </div>
-
-    <!-- 🌍 WHERE IN THE WORLD IS KEVIN? winner (Facebook promo, Dec 2026) -->
-    <div class="winner" id="winner">
-        <img src="media/winner-madrid.jpg" width="1440" height="1080" loading="eager"
-             alt="Where in the World Is Kevin? We have a winner! Two visitors in the Wet Bandits mugshot board, who came 4,648 miles from Madrid, Spain, with friends from Heber Springs.">
-        <div class="winner-cap">Thank you to everyone who told us how far you traveled to see the display!</div>
-    </div>
-
-    <!-- 🏠 This year's display (muted loop) -->
-    <div class="hero">
-        <video src="media/house2026.mp4" poster="media/house2026.jpg" autoplay muted loop playsinline preload="metadata"
-               aria-label="Walking past the 2026 Home Alone display at night"></video>
-        <div class="cap">The 2026 display · every character hand-painted by Angie Howard</div>
-    </div>
-
-    <!-- 🌙 TONIGHT STATUS: driven by config.js + the Control sheet -->
-    <div class="status" id="status" aria-live="polite">
-        <div class="status-head" id="stHead">Home Alone on Bay Hill</div>
-        <div class="status-sub" id="stSub"></div>
-        <div class="clock" id="stClock" hidden></div>
-        <div class="xmas" id="stXmas"></div>
-        <div class="where">📍 Bay Hill Drive · Conway, Arkansas</div>
-        <div class="alert" id="stAlert" hidden></div>
-        <div class="wx" id="stWx" hidden></div>
-    </div>
-
-    <!-- 📣 Daily updates live on our social pages -->
-    <div class="social-strip">
-        <div class="social-lead">📣 <b>Weather calls &amp; special events</b> are posted every day</div>
-        <div class="social-btns">
-            <a class="soc fb" href="https://www.facebook.com/share/1CsF7r5wZN/" target="_blank" rel="noopener" data-track="click_facebook_top"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 8V6.2c0-.8.2-1.2 1.4-1.2H17V2h-2.6C11.4 2 10.5 3.6 10.5 6v2H8v3h2.5v11H14V11h2.6l.4-3z"/></svg>Facebook</a>
-            <a class="soc ig" href="https://www.instagram.com/kevininconway" target="_blank" rel="noopener" data-track="click_instagram_top"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.3" cy="6.7" r="1.3" fill="currentColor"/></svg>Instagram</a>
-        </div>
-    </div>
-
-    <a class="link-button spot" id="todaySpot" href="spotlights.html" data-track="click_spotlight_today" hidden></a>
-
-    <p class="intro">Welcome to our family's Home Alone-inspired Christmas display! Explore the decorations, test your movie knowledge, and try our interactive adventures. All games are free to play.</p>
-
-    <!-- ❤️ CHRISTMAS WITH PURPOSE — numbers are set in the GIVING block in the script at the bottom -->
-    <div class="giving" id="giving">
-        <h2>❤️ Christmas with Purpose</h2>
-        <p>Every visit helps us support <strong>Compass Academy</strong>, a school for amazing kids with special needs.</p>
-
-        <div id="giveTotalWrap">
-            <div class="give-total" id="giveTotal">$0</div>
-            <div class="give-total-label">given by our visitors since <span id="giveSince"></span></div>
-        </div>
-
-        <div class="give-stats" id="giveStats"></div>
-
-        <div class="progress" id="giveProgress">
-            <span id="giveProgressText"></span>
-            <div class="bar"><div id="giveBar"></div></div>
-        </div>
-
-        <div class="give-history" id="giveHistory"></div>
-
-        <p style="margin-top:14px;"><strong>If you feel led, give directly:</strong></p>
-        <div class="pick-label">Pick an amount</div>
-        <div class="chips" id="amtChips"></div>
-        <div class="pick-label">Give in honor of a character <span style="font-weight:normal">(optional)</span></div>
-        <div class="chips" id="teamChips"></div>
-        <div class="donation-buttons">
-            <a id="venmoBtn" href="https://account.venmo.com/u/Compass-Academy" target="_blank" onclick="track('support_venmo'); giveClick('Venmo')">Venmo</a>
-            <a id="cashBtn" href="https://cash.app/$EmandChan?qr=1" target="_blank" onclick="track('support_cashapp'); giveClick('Cash App')">Cash App</a>
-        </div>
-        <p class="trust">💯 Every gift goes straight to Compass Academy. We never handle the money.</p>
-        <p class="give-note" id="giveNote"></p>
-        <div class="teams" id="teams" hidden></div>
-        <div class="give-updated" id="giveUpdated"></div>
-    </div>
-
-    <div class="section-title" id="arcade"><span id="games"></span>🕹️ Bay Hill Arcade</div>
-    <p class="arcade-sub">Free games. No sign-up, just tap and play.</p>
-    <div class="arcade">
-        <a class="game feature" href="arcade/?play=boxing" data-track="play_boxing">
-            <span class="shot"><img src="media/arcade/boxing.jpg" alt="Old Man Marley squares off with Marv in the ring" loading="lazy">
-                <span class="ribbon">BETA</span>
-                <span class="betabar">🚧 BETA: still in the works. Try it and tell us what you think!</span></span>
-            <span class="gname">🥊 Marley's Shovel Showdown</span>
-            <span class="gsub">Old-school arcade boxing. Dodge the Wet Bandits' punches, then swing the shovel!</span>
-        </a>
-        <a class="game" href="arcade/?play=nes" data-track="play_nes">
-            <img src="media/arcade/nes.jpg" alt="8-bit Kevin running through the house" loading="lazy">
-            <span class="badge">NEW</span>
-            <span class="gname">👾 Hold Out Till 9:20</span>
-            <span class="gsub">A retro 8-bit chase. Run, hide and trap them till the police arrive.</span>
-        </a>
-        <a class="game" href="arcade/?play=whack" data-track="play_whack">
-            <img src="media/arcade/whack.jpg" alt="A bandit peeking out a window of our house" loading="lazy">
-            <span class="badge">NEW</span>
-            <span class="gname">🔨 Whack-a-Bandit</span>
-            <span class="gsub">Tap Harry and Marv in our windows. Don't bop Kevin!</span>
-        </a>
-        <a class="game" href="homealoneonbayhill_findit_3.html" data-track="play_scavenger2" style="grid-column: 1 / -1;">
-            <img src="media/arcade/findit2.jpg" alt="Marv and Harry slipping on the icy front porch" loading="lazy">
-            <span class="badge">NEW</span>
-            <span class="gname">🔍 Search &amp; Find 2</span>
-            <span class="gsub">12 brand-new finds in our yard, photo hints, and a Look Closer bonus round.</span>
-        </a>
-    </div>
-    <div class="originals-title">⭐ The Originals <small>Where it all started</small></div>
-    <div class="arcade">
-        <a class="game tile" href="homealoneonbayhill_findit_1.html" data-track="play_scavenger">
-            <span class="badge orig">ORIGINAL</span>
-            <span class="emoji">📋✔️</span>
-            <span class="gname">Search & Find</span>
-            <span class="gsub">A scavenger hunt in our yard. Find the props, rack up 100 points.</span>
-        </a>
-        <a class="game tile" href="homealoneonbayhill_findit_2.html" data-track="play_trivia">
-            <span class="badge orig">ORIGINAL</span>
-            <span class="emoji">❓🎄</span>
-            <span class="gname">Home Alone Trivia</span>
-            <span class="gsub">10 questions. Miss one? Retry just those.</span>
-        </a>
-    </div>
-
-    <div class="section-title">🎬 Character Spotlights</div>
-    <a class="link-button" href="spotlights.html" data-track="click_spotlights">
-        Watch the Spotlights <small>Meet the cast and watch our Opening Night preview</small>
-    </a>
-
-    <div class="section-title">🗳️ Have Your Say</div>
-    <a class="link-button" href="have-your-say.html" data-track="click_haveyoursay">
-        Share Your Ideas <small>Your favorite part, who we should add next, and feedback</small>
-    </a>
-
-    <div class="section-title">📣 Follow Along</div>
-    <a class="link-button" href="https://www.facebook.com/share/1CsF7r5wZN/" target="_blank" onclick="track('click_facebook')">
-        Follow Us on Facebook <small>Nightly updates, spotlights and weather news</small>
-    </a>
-    <a class="link-button" href="https://www.instagram.com/kevininconway" target="_blank" rel="noopener" onclick="track('click_instagram')">
-        Follow Us on Instagram <small>@kevininconway · reels, photos and nightly updates</small>
-    </a>
-
-    <details class="press" id="press">
-        <summary>📺 As Seen On <span>KATV (new!) · KTHV · Fox 16 · 501 Life · AY Magazine +more</span></summary>
-        <div class="press-list">
-            <a class="press-link" href="interview.html" data-track="click_katv_interview_list">KATV Channel 7: Interview with Angie Howard (Nov 2026)</a>
-    <a class="press-link" href="https://www.tiktok.com/@juan_awesome77/video/7584246934089583886?_r=1&_t=ZP-92GAkS5uNLS" target="_blank" onclick="track('click_tiktok')">
-        TikTok Juan Awesome Video
-    </a>
-    <a class="press-link" href="https://www.youtube.com/watch?v=S943S5fzK_I" target="_blank" onclick="track('click_channel5_501 Life')">
-        Conway Channel 5 – 501 Life Interview
-    </a>
-    <a class="press-link" href="https://www.instagram.com/reel/DSNuzzfjhCd/?igsh=MW1nMWdjZ2tpbHhkYg%3D%3D" target="_blank" onclick="track('click_uca_channel6_instagram')">
-        UCA Channel 6 Interview (Instagram)
-    </a>
-    <a class="press-link" href="https://501lifemag.com/conways-home-alone-home-starring-tim-and-angie-howard/" target="_blank" onclick="track('click_501life')">
-        501Life Magazine Feature
-    </a>
-    <a class="press-link" href="https://aymag.com/conway-home-alone-house/" target="_blank" onclick="track('click_aymag')">
-        AY Magazine Feature
-    </a>
-    <a class="press-link" href="https://www.tiktok.com/t/ZP8UyaDDa/" target="_blank" onclick="track('click_scheduling_adventures_tiktok')">
-        Scheduling Adventures (TikTok)
-    </a>
-    <a class="press-link" href="https://www.thv11.com/video/life/holidays/this-home-alone-inspired-house-turns-into-christmas-destination/91-d48a7e87-3a20-40ea-9069-0f427773aaca" target="_blank" onclick="track('click_kthv')">
-        KTHV Interview
-    </a>
-    <a class="press-link" href="https://katv.com/community/little-rock-arc/conway-family-transforms-home-into-home-alone-holiday-wonderland-angie-howard-talks-with-little-rock-arc-about-the-display-tiktok#" target="_blank" onclick="track('click_katv')">
-        KATV Interview
-    </a>
-    <a class="press-link" href="https://www.fox16.com/video/%e2%80%98home-alone%e2%80%99-house-in-conway-brings-movie-fans-to-central-arkansas/10320795/" target="_blank" onclick="track('click_fox16')">
-        Fox 16 News Interview
-    </a>
-        </div>
-    </details>
-
-    <div id="stats-box" hidden>
-        <span class="stat" hidden>🎯 Visitors Tonight: <span id="visitorsTonight">0</span><br></span>
-        <span class="stat" hidden>⭐ Season Total: <span id="totalVisitors">0</span><br></span>
-        <span class="stat" hidden>🕹 Total Game Plays: <span id="totalGamePlays">0</span><br></span>
-        <p class="stats-note">Counts come from our site tracker and may include link clicks rather than unique visitors or completed games.</p>
-    </div>
-
-    <footer>
-        — The Howard Family —<br>
-        Bay Hill Drive · Conway, Arkansas
-    </footer>
-
+<div id="stage">
+<video id="vid" muted playsinline preload="auto"></video>
+<video id="svid" playsinline preload="auto"></video>
+<canvas id="cv"></canvas>
+<div id="ann"></div>
+<div id="cd"><div class="n"></div><div class="l">SHOW STARTS SOON</div></div>
 </div>
-
+<div id="cal"></div>
+<div id="calhelp"></div>
+<div id="pick">
+  <h1>Bay Hill Show Player</h1>
+  <p>Pick which screen this projector is. (Red buttons = TEST mode: both shows play every 7 minutes.)</p>
+  <div class="grid" id="grid"></div>
+</div>
+<div id="ctl" style="display:none;position:fixed;inset:0;overflow:auto;background:#0b1a10;padding:20px;box-sizing:border-box;text-align:center">
+  <h1 style="color:#ffd75b;margin:6px 0 4px;font-size:clamp(22px,5vw,38px)">Show control</h1>
+  <p style="color:#cfe3d3;margin:0 auto 16px;max-width:640px;font-size:clamp(14px,3.6vw,18px)">Starts on every projector together, about 20 seconds after you tap. No mode.txt edit or reload needed.</p>
+  <div id="ctlbtns" style="display:grid;gap:12px;max-width:520px;margin:0 auto"></div>
+  <div id="ctlstat" style="margin:18px auto 0;max-width:560px;background:#12301c;border-radius:12px;padding:14px;font:600 clamp(14px,3.6vw,18px)/1.5 system-ui;color:#e8f3ea;white-space:pre-line"></div>
+</div>
+<div id="next"></div>
+<div id="dbg"></div>
+<div id="tap">Tap / press OK once to go full screen (and turn on sound)</div>
 <script>
-/* hide news bars whose data-until date has passed */
-(function () { const t = window.BAYHILL.now().ymd;
-  document.querySelectorAll('[data-until],[data-from]').forEach(e => { if ((e.dataset.until && t > e.dataset.until) || (e.dataset.from && t < e.dataset.from)) e.remove(); }); })();
-</script>
-<script>
-/* ===================== ❤️ GIVING NUMBERS — EDIT HERE =====================
-   Update these as the season goes. Leave a value as null to hide that item.
-   - history: one line per season (oldest first). Add this season when known.
-   - seasonGoal: set a number to show the progress bar, or null to hide it.
-   ======================================================================= */
-const GIVING = {
-    since: "2024",              // first year you started giving
-    history: [
-        // { year: 2024, amount: 0 },
-        // { year: 2025, amount: 0 },
-    ],
-    seasonRaised: null,         // 2026 so far, e.g. 850
-    seasonGoal: null,           // e.g. 2000
-    showAfter: 250,             // keep the 2026 number, goal bar and team standings hidden until pledges reach this
-    families: null,             // optional extra stat, e.g. number of students helped
-    familiesLabel: "students supported",
-    updated: ""                 // e.g. "Nov 20, 2026"
+/* ======================================================================
+   Bay Hill Show Player
+   Every window opens this page with ?w=<window>. All devices read the
+   internet-synced clock and play the same timeline, so they switch together.
+   Real schedule (Central time): 9:00 PM "The Wet Bandits Arrive", 9:20 PM "Police! Freeze!"
+   TEST mode (?test=1): 9:00 show at :20 and 9:20 show at 3:40 of every 7-minute cycle.
+   Each window plays its own show video (show/<show>-<window>.mp4); the yard's has the soundtrack.
+   If a show video can't load, the window falls back to a simple drawn version.
+   ====================================================================== */
+const WINDOWS = {
+  'closet-left':  { name: 'Closet · Left',   kind: 'party', order: 0 },
+  'closet-mid':   { name: 'Closet · Middle', kind: 'party', order: 1 },
+  'closet-right': { name: 'Closet · Right',  kind: 'party', order: 2 },
+  'attic-left':   { name: 'Attic · Left',    kind: 'attic', order: 3 },
+  'attic-right':  { name: 'Attic · Right',   kind: 'attic', order: 4 },
+  'yard':         { name: 'Yard screen',     kind: 'yard',  order: 5 },
 };
-/* ======================================================================= */
+// Between-show loop for each window (your own videos). They stay in step with the clock on every device.
+const MEDIA_YARD = new URLSearchParams(location.search).get('lite') === '1' ? 'media/yard-lite.mp4' : 'media/yard.mp4';
+const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
+                'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
+                'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
+const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' }, { at: [19, 0, 0], len: 260, id: 'manger' }, { at: [22, 0, 0], len: 260, id: 'manger' } ];
+// 'manger' = the nativity show (7:00 and 10:00 PM, "Light of the World"). SHOWS[0] and SHOWS[1] must stay the 9:00 and 9:20 shows.
+const SHOW_IDS = SHOWS.map(s => s.id);
+const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
+let MEDIA_V = 27;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
+// Parts of a show where a window keeps playing its own between-show video instead of the show video
+// 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
+const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
+function ownVideoDuringShow(id, t) { return (id === 'arrive' || id === 'police') && (q.get('w') || '') in PRE_OFF && t < PRE_OFF[q.get('w')] + .5; }
 
-const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+const q = new URLSearchParams(location.search);
+const URLTEST = q.get('test') === '1';
+let TEST = URLTEST;   // also switched on remotely by show/mode.txt (see pollControl)
+const W = q.get('w'), EMBED = q.get('embed') === '1', NOSHOWS = q.get('shows') === '0', DEBUG = !EMBED && (URLTEST || q.get('debug') === '1');
+const win = WINDOWS[W];
 
-function renderGiving() {
-    const past = GIVING.history.reduce((s, h) => s + (Number(h.amount) || 0), 0);
-    const total = past + (Number(GIVING.seasonRaised) || 0);
-    const wrap = document.getElementById("giveTotalWrap");
-    if (total > 0) {
-        document.getElementById("giveSince").textContent = GIVING.since;
-        // count-up animation
-        const el = document.getElementById("giveTotal"); const start = performance.now();
-        const step = now => { const p = Math.min(1, (now - start) / 1500); el.textContent = usd(total * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
-        requestAnimationFrame(step);
-    } else { wrap.style.display = "none"; }
-
-    const stats = [];
-    const showSeason = GIVING.seasonRaised != null && GIVING.seasonRaised >= GIVING.showAfter;
-    if (showSeason) stats.push([usd(GIVING.seasonRaised), "pledged in 2026"]);
-    if (GIVING.history.length) stats.push([String(GIVING.history.length + (GIVING.seasonRaised != null ? 1 : 0)), "Christmas seasons of giving"]);
-    if (GIVING.families != null) stats.push([String(GIVING.families), GIVING.familiesLabel]);
-    document.getElementById("giveStats").innerHTML = stats.map(s => `<div class="give-stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
-
-    const prog = document.getElementById("giveProgress");
-    if (GIVING.seasonGoal && showSeason) {
-        const pct = Math.min(100, GIVING.seasonRaised / GIVING.seasonGoal * 100);
-        document.getElementById("giveProgressText").textContent = `2026 goal: ${usd(GIVING.seasonRaised)} pledged of ${usd(GIVING.seasonGoal)}`;
-        setTimeout(() => document.getElementById("giveBar").style.width = pct + "%", 200);
-    } else { prog.style.display = "none"; }
-
-    document.getElementById("giveHistory").innerHTML = GIVING.history
-        .filter(h => h.amount != null).map(h => `${h.year}: <strong>${usd(h.amount)}</strong>`).join(" &nbsp;·&nbsp; ");
-    if (GIVING.updated) document.getElementById("giveUpdated").textContent = "Updated " + GIVING.updated;
-}
-renderGiving();
-
-/* ===================== 🌙 TONIGHT STATUS + WEATHER ===================== */
-const B = window.BAYHILL;
-const $ = id => document.getElementById(id);
-const hm = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
-const fmt12 = t => { let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return m ? `${h}:${String(m).padStart(2,"0")} ${ap}` : `${h} ${ap}`; };
-let CTL = {};          // values from the Control sheet (alerts, giving, teams)
-let clockTarget = null;
-
-function alertForToday(today) {
-    const type = (CTL.alert_type || "").toLowerCase().trim();
-    if (!type || !CTL.alert_message) return null;
-    if (CTL.alert_date && CTL.alert_date !== today) return null;   // dated alerts only show that night
-    return { type, msg: CTL.alert_message };
+// ---------- window picker ----------
+if (!win) {
+  const g = document.getElementById('grid');
+  for (const [k, v] of Object.entries(WINDOWS)) {
+    g.insertAdjacentHTML('beforeend', `<a href="?w=${k}">${v.name}</a>`);
+  }
+  for (const [k, v] of Object.entries(WINDOWS)) {
+    g.insertAdjacentHTML('beforeend', `<a class="test" href="?w=${k}&test=1">TEST · ${v.name}</a>`);
+  }
+  for (const [k, v] of Object.entries(WINDOWS)) {
+    g.insertAdjacentHTML('beforeend', `<a style="background:#5a4a12" href="?w=${k}&calibrate=1">FIT · ${v.name}</a>`);
+  }
+  g.insertAdjacentHTML('afterend', `<p style="margin-top:14px"><a href="grid.html?test=1" style="display:inline-block;background:#1f3f8b">All screens at once (TEST)</a> &nbsp; <a href="grid.html" style="display:inline-block;background:#1f3f8b">All screens at once (real schedule)</a></p>`);
+  document.getElementById('pick').style.display = 'flex';
+  const first = g.querySelector('a'); if (first) first.focus();
 }
 
-function renderStatus() {
-    const { ymd: today, mins } = B.now();
-    const on = hm(B.lightsOn), off = hm(B.lightsOff);
-    const card = $("status"); card.className = "status";
-    const al = alertForToday(today);
-    let head = "", sub = "", target = null, wxNight = today;
+// ---------- control page: ?control=1 (phone or laptop) ----------
+const CONTROL = !win && q.get('control') === '1';
+if (!win && !CONTROL) document.getElementById('grid').insertAdjacentHTML('afterend', `<p style="margin-top:6px"><a href="?control=1" style="display:inline-block;background:#8a5a12">Show control: start a show now</a></p>`);
 
-    if (today < B.openingNight || (today === B.openingNight && mins < on)) {
-        head = "🎄 Opening Night: Thanksgiving";
-        sub = `Thursday, Nov 26 · lights on at ${fmt12(B.lightsOn)}`;
-        target = B.at(B.openingNight, B.lightsOn);
-        wxNight = B.openingNight;
-    } else if (today > B.lastNight) {
-        head = "Thanks for a wonderful season!";
-        sub = "The lights are packed away. See you next Christmas!";
-    } else if (al && al.type === "closed") {
-        card.classList.add("closed");
-        head = "Closed tonight";
-        sub = al.msg;
-        wxNight = null;
-    } else if (mins < on) {
-        head = `Lights on tonight at ${fmt12(B.lightsOn)}`;
-        sub = `Open nightly ${fmt12(B.lightsOn)} – ${fmt12(B.lightsOff)}, weather permitting`;
-        target = B.at(today, B.lightsOn);
-    } else if (mins < off) {
-        card.classList.add("on");
-        head = `<span class="dot"></span>The lights are ON!`;
-        sub = `Come on by. We're open until ${fmt12(B.lightsOff)} tonight.`;
-    } else if (today === B.lastNight) {
-        head = "That's a wrap for 2026!";
-        sub = "Thank you for a wonderful season. Merry Christmas, ya filthy animal!";
-        wxNight = null;
-    } else {
-        head = "Lights are off for tonight";
-        sub = `Back tomorrow at ${fmt12(B.lightsOn)}. Sleep tight, ya filthy animal.`;
-        wxNight = B.addDays(today, 1);
-    }
-    $("stHead").innerHTML = head;
-    $("stSub").textContent = sub;
-
-    const toXmas = B.dayDiff(today, today.slice(0, 4) + "-12-25");
-    $("stXmas").textContent = toXmas > 1 ? `🎁 ${toXmas} days until Christmas`
-                            : toXmas === 1 ? "🎁 1 day until Christmas!" : toXmas === 0 ? "🎄 Merry Christmas!" : "";
-
-    const a = $("stAlert");
-    if (al && al.type !== "closed") { a.textContent = "📣 " + al.msg; a.hidden = false; } else a.hidden = true;
-
-    clockTarget = target; $("stClock").hidden = !target; tick();
-    if (wxNight) loadWeather(wxNight, wxNight === B.openingNight && today < B.openingNight);
-    else $("stWx").hidden = true;
-}
-
-function tick() {
-    if (!clockTarget) return;
-    let s = Math.max(0, Math.floor((clockTarget - Date.now()) / 1000));
-    if (s === 0) { renderStatus(); return; }
-    const parts = s >= 86400
-        ? [[Math.floor(s / 86400), "days"], [Math.floor(s % 86400 / 3600), "hrs"], [Math.floor(s % 3600 / 60), "min"], [s % 60, "sec"]]
-        : [[Math.floor(s / 3600), "hrs"], [Math.floor(s % 3600 / 60), "min"], [s % 60, "sec"]];
-    $("stClock").innerHTML = parts.map(([n, l]) => `<div><b>${String(n).padStart(2, "0")}</b><span>${l}</span></div>`).join("");
-}
-setInterval(tick, 1000);
-setInterval(renderStatus, 60000);
-
-/* Forecast for the display hours (6–10:30 PM) from Open-Meteo: free, no key */
-const WX = { 0:["☀️","Clear"],1:["🌤️","Mostly clear"],2:["⛅","Partly cloudy"],3:["☁️","Cloudy"],45:["🌫️","Foggy"],48:["🌫️","Foggy"],
-    51:["🌦️","Light drizzle"],53:["🌦️","Drizzle"],55:["🌧️","Drizzle"],56:["🧊","Freezing drizzle"],57:["🧊","Freezing drizzle"],
-    61:["🌧️","Light rain"],63:["🌧️","Rain"],65:["🌧️","Heavy rain"],66:["🧊","Freezing rain"],67:["🧊","Freezing rain"],
-    71:["🌨️","Light snow"],73:["🌨️","Snow"],75:["❄️","Heavy snow"],77:["🌨️","Snow"],80:["🌦️","Showers"],81:["🌧️","Showers"],
-    82:["⛈️","Heavy showers"],85:["🌨️","Snow showers"],86:["❄️","Snow showers"],95:["⛈️","Thunderstorms"],96:["⛈️","Thunderstorms"],99:["⛈️","Thunderstorms"] };
-let wxCache = null;
-async function loadWeather(night, isOpening) {
+// ---------- clock: device time, nudged by the web server's clock if far off ----------
+let offset = 0, clockState = 'syncing…';
+async function syncClock() {
+  // Lock onto the web server's clock to ~0.1-0.2 s, whatever the device clock says. The server's Date header only
+  // has 1 s resolution, so take several samples at different sub-second moments and intersect what each allows.
+  let lo = -Infinity, hi = Infinity, ok = 0;
+  for (let i = 0; i < 8; i++) {
     try {
-        if (!wxCache) {
-            const u = `https://api.open-meteo.com/v1/forecast?latitude=${B.lat}&longitude=${B.lon}` +
-                `&hourly=temperature_2m,precipitation_probability,weather_code,wind_gusts_10m` +
-                `&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=America%2FChicago&forecast_days=16`;
-            wxCache = await (await fetch(u)).json();
-        }
-        const h = wxCache.hourly, idx = [];
-        h.time.forEach((t, i) => { if (t.startsWith(night) && +t.slice(11, 13) >= 18 && +t.slice(11, 13) <= 22) idx.push(i); });
-        if (!idx.length) { $("stWx").hidden = true; return; }
-        const temps = idx.map(i => h.temperature_2m[i]);
-        const rain = Math.max(...idx.map(i => h.precipitation_probability[i] ?? 0));
-        const gust = Math.max(...idx.map(i => h.wind_gusts_10m[i] ?? 0));
-        const code = Math.max(...idx.map(i => h.weather_code[i] ?? 0));     // worst sky of the evening
-        const [ico, desc] = WX[code] || ["🌡️", ""];
-        const hi = Math.round(temps[0]), lo = Math.round(Math.min(...temps));
-        const label = isOpening ? "Thanksgiving night forecast" : (night === B.now().ymd ? "Tonight" : "Tomorrow night");
-        let html = `${ico} <b>${label}:</b> ${hi}°${lo !== hi ? "→" + lo + "°" : ""} · ${desc} · ${rain}% rain`;
-        let warn = "";
-        if (code >= 95) warn = "⛈️ Storms are possible. If we have to close, we'll post it right here.";
-        else if ([56,57,66,67].includes(code)) warn = "🧊 Icy roads are possible. Please check back before heading out.";
-        else if (rain >= 60) warn = "☔ Rain is likely. Check back here before you head over.";
-        else if (gust >= 35) warn = "💨 Strong wind gusts. Some inflatables may be down tonight.";
-        else if (lo <= 32) warn = "🧣 Bundle up, it'll be below freezing!";
-        if (warn) html += `<span class="warn">${warn}</span>`;
-        $("stWx").innerHTML = html; $("stWx").hidden = false;
-    } catch (e) { $("stWx").hidden = true; }
+      const t0 = Date.now(); const r = await fetch(location.pathname + '?clock=' + t0 + '_' + i, { method: 'HEAD', cache: 'no-store' });
+      const t1 = Date.now(); const d = Date.parse(r.headers.get('Date') || ''); if (!isFinite(d)) continue;
+      lo = Math.max(lo, d - t1); hi = Math.min(hi, d + 1000 - t0); ok++;
+    } catch (e) {}
+    await new Promise(res => setTimeout(res, 137));
+  }
+  if (ok && lo <= hi) { offset = (lo + hi) / 2; clockState = `synced ±${Math.round((hi - lo) / 2)}ms`; }
+  else if (ok) { offset = (lo + hi) / 2; clockState = 'synced (rough)'; }
+  else { clockState = 'NOT synced yet (retrying)'; setTimeout(syncClock, 15000); }   // no answer: try again soon, not in 10 min
 }
-
-/* ===================== 🎬 TODAY'S SPOTLIGHT BUTTON ===================== */
-(function () {
-    const out = B.released(); if (!out.length) return;
-    const last = out[out.length - 1], isToday = last.date === B.now().ymd;
-    const b = $("todaySpot");
-    b.href = "spotlights.html#" + last.date;
-    b.innerHTML = `🎬 ${isToday ? "Today's" : "Latest"} Character Spotlight: <b>${last.name}</b><small>${last.tag || "Tap to watch"}</small>`;
-    b.hidden = false;
-})();
-
-/* ===================== ❤️ GIVE IN HONOR OF A CHARACTER ===================== */
-const VENMO_USER = "Compass-Academy", CASHTAG = "$EmandChan";
-let giveAmt = null, giveTeam = null;
-function chipRow(el, items, onPick) {
-    el.innerHTML = items.map(v => `<button type="button">${v}</button>`).join("");
-    [...el.children].forEach((btn, i) => btn.onclick = () => {
-        const was = btn.classList.contains("sel");
-        [...el.children].forEach(c => c.classList.remove("sel"));
-        if (!was) btn.classList.add("sel");
-        onPick(was ? null : items[i]); updateGiveLinks();
-    });
+const now = () => Date.now() + offset;
+// Central time worked out from UTC with the US daylight-saving rule, so a projector's own timezone setting (or a
+// browser with poor timezone support) can never shift the show by an hour.
+function centralShift(ms) {          // -5 h in daylight time, -6 h otherwise
+  const y = new Date(ms).getUTCFullYear();
+  const sun = (m, n) => { const d = new Date(Date.UTC(y, m, 1)); return 1 + ((7 - d.getUTCDay()) % 7) + 7 * (n - 1); };
+  const start = Date.UTC(y, 2, sun(2, 2), 8), end = Date.UTC(y, 10, sun(10, 1), 7);   // 2 AM local, 2nd Sun Mar / 1st Sun Nov
+  return (ms >= start && ms < end ? -5 : -6) * 3600000;
 }
-chipRow($("amtChips"), ["$5", "$10", "$25", "$50", "$100"], v => giveAmt = v ? Number(v.slice(1)) : null);
-chipRow($("teamChips"), B.characters, v => giveTeam = v);
-function updateGiveLinks() {
-    const note = "Christmas with Purpose 🎄" + (giveTeam ? ` Team ${giveTeam}` : "");
-    const q = new URLSearchParams({ txn: "pay", note }); if (giveAmt) q.set("amount", giveAmt);
-    $("venmoBtn").href = `https://venmo.com/${VENMO_USER}?${q}`;
-    $("cashBtn").href = `https://cash.app/${CASHTAG}${giveAmt ? "/" + giveAmt : ""}`;
-    $("giveNote").textContent = !giveAmt ? "Pick an amount so your gift counts toward the 2026 total and team standings."
-        : giveTeam ? `Venmo will fill in "Team ${giveTeam}" for you. On Cash App, add "Team ${giveTeam}" in the note too.` : "";
+function centralSeconds(ms) {        // seconds since midnight, Central time
+  const c = ms + centralShift(ms);
+  return (((c / 1000) % 86400) + 86400) % 86400;
 }
-updateGiveLinks();
-/* logs the tap (team + amount picked) to the Give Clicks tab so gifts are easier to match up */
-function giveClick(app) {
-    // count each gift once: tapping again (or trying the other app) within 15 minutes isn't a second gift
-    const key = (giveTeam || "") + "|" + (giveAmt || ""), now = Date.now();
-    try { const last = JSON.parse(localStorage.getItem("bh_lastGive") || "{}"); if (last.k === key && now - last.t < 15 * 60 * 1000) return;
-          localStorage.setItem("bh_lastGive", JSON.stringify({ k: key, t: now })); } catch (e) {}
-    try { B.send({ type: "giveclick", team: giveTeam || "", amount: giveAmt || "", app }).catch(() => {}); } catch (e) {}
-}
-
-function renderTeams() {
-    const rows = B.characters.map(c => [c, Number(CTL["team:" + c]) || 0]).filter(r => r[1] > 0).sort((a, b) => b[1] - a[1]);
-    const box = $("teams");
-    const ready = GIVING.seasonRaised != null && GIVING.seasonRaised >= GIVING.showAfter;
-    if (!ready || rows.length < 2) { box.hidden = true; return; }
-    const max = rows[0][1];
-    box.innerHTML = `<h3>🏆 Team Standings</h3>` + rows.map(([n, v]) =>
-        `<div class="team-row"><span class="nm">Team ${n}</span><span class="tb"><div data-w="${v / max * 100}"></div></span><span class="amt">${usd(v)}</span></div>`).join("") +
-        `<p class="give-note" style="text-align:center">Based on gifts started with our Give buttons (amount + character). We can't see Venmo or Cash App, so these are estimates.</p>`;
-    box.hidden = false;
-    setTimeout(() => box.querySelectorAll(".tb div").forEach(d => d.style.width = d.dataset.w + "%"), 200);
-}
-
-/* ===================== LIVE SETTINGS FROM THE CONTROL SHEET ===================== */
-renderStatus();
-B.getControl().then(d => {
-    if (!d || !d.control) return;
-    CTL = d.control;
-    const num = k => (CTL[k] === "" || CTL[k] == null) ? null : Number(CTL[k]);
-    if (CTL.giving_history) GIVING.history = String(CTL.giving_history).split(",").map(p => p.split(":"))
-        .filter(p => p.length === 2).map(([y, a]) => ({ year: y.trim(), amount: Number(a.replace(/[$,\s]/g, "")) }));
-    if (CTL.giving_since) GIVING.since = CTL.giving_since;
-    if (num("giving_raised_2026") != null) GIVING.seasonRaised = num("giving_raised_2026");
-    if (num("giving_goal_2026") != null) GIVING.seasonGoal = num("giving_goal_2026");
-    if (num("giving_extra_number") != null) { GIVING.families = num("giving_extra_number"); GIVING.familiesLabel = CTL.giving_extra_label || GIVING.familiesLabel; }
-    if (CTL.giving_updated) GIVING.updated = CTL.giving_updated;
-    if (num("giving_show_after") != null) GIVING.showAfter = num("giving_show_after");
-    $("giveTotalWrap").style.display = ""; $("giveProgress").style.display = "";
-    renderGiving(); renderTeams(); renderStatus();
+// TEST cycle start. The grid's Restart buttons move it with a message, so the cycle starts over without reloading.
+let TEST_T0 = +(q.get('t0') || 0);
+window.addEventListener('message', e => {
+  const m = e.data;
+  if (m && m.type === 'testRestart' && TEST) { TEST_T0 = now() + (m.at - Date.now()); loop.last = 0; }
+  // From the all-screens grid: start a show in this browser only (no channel, no mode.txt). Same as a live run.
+  if (m && m.type === 'localRun' && typeof applyLive === 'function') {
+    liveMsgs.set('local-' + Date.now(), { cmd: m.cmd, at: now() + (m.inSec || 10) * 1000, sent: now() }); applyLive();
+  }
 });
-
-//const scriptURL = "https://script.google.com/macros/s/AKfycbwksAKDDe9cUQ1tfuMjtC46MYklu4S8UgZgfs4ybPNd_mxcX48ZFSBqnESOR9eB364/exec";
-const scriptURL = "https://script.google.com/macros/s/AKfycbzjEVni6BFj2GedW2SDwGjeoorRE9ork-lzIfZ0L_PMQfyuxVS_iM1OsNi9HJNPPzk/exec";
-
-function track(eventName) {
-    fetch(scriptURL, {
-        method: "POST",
-        body: JSON.stringify({ event: eventName }),
-        keepalive: true,   // the click still gets counted when the link opens the ballot right away
-    }).catch(console.error);
+// ---------- remote switch: show/mode.txt (edit it on GitHub; every projector follows within ~1 minute) ----------
+//   mode: live            normal nightly schedule (9:00 and 9:20)
+//   mode: test            both shows every 7m50s, starting right away
+//   mode: test 22:45      both shows every 7m50s, cycle starts at 10:45 PM (9:00 show at 22:45:20, 9:20 show at 22:48:45)
+//   reload: 1             change the number and every projector reloads once. Rarely needed: new VIDEOS swap in by
+//                         themselves (checkUpdate). A reload drops full screen, and the yard's sound needs a click again.
+//   extra: 2026-12-14 22:00   an extra run on that date only: 9:00 show at 22:00, then the 9:20 show 30 s after it ends (22:03:46)
+//                             (more than one extra: line is fine; lines for other dates are ignored)
+// Safety: test mode is ignored 5:00–10:30 PM, so a forgotten "test" never runs over the real shows.
+const GUARD = [17 * 3600, 22.5 * 3600];
+let remoteMode = 'live', EXTRA = [];
+function centralDate(ms) { return new Date(ms + centralShift(ms)).toISOString().slice(0, 10); }
+let NIGHTLY_OFF = false, NIGHTLY_ONLY = null;
+async function pollControl() {
+  try {
+    const r = await fetch('mode.txt?nc=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const txt = (await r.text()).toLowerCase();
+    const rl = /reload:\s*(\S+)/.exec(txt);
+    if (rl) { if (pollControl.rl != null && pollControl.rl !== rl[1]) { location.reload(); return; } pollControl.rl = rl[1]; }
+    const today = centralDate(now()), ex = [];
+    for (const x of txt.matchAll(/extra:\s*(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})(?:[ \t]+(manger|nativity))?/g)) if (x[1] === today) {
+      const h = +x[2], mi = +x[3];
+      if (x[4]) ex.push({ at: [h, mi, 0], len: SHOWS[2].len, id: 'manger' });   // 'extra: DATE HH:MM manger' = a nativity run
+      else ex.push({ at: [h, mi, 0], len: SHOWS[0].len, id: 'arrive' }, { at: [h, mi, SHOWS[0].len + 30], len: SHOWS[1].len, id: 'police' });   // 9:20 show 30 s after the 9:00 show ends
+    }
+    EXTRA = ex;
+    // 'nightly: off' skips every nightly show; 'nightly: manger' plays only the 7:00 nativity; 'nightly: homealone' only 9:00/9:20.
+    // Extra runs always play. No nightly line = every nightly show plays.
+    const nm = txt.match(/nightly:\s*(off|manger|nativity|homealone)/);
+    NIGHTLY_OFF = !!nm && nm[1] === 'off';
+    NIGHTLY_ONLY = !nm || nm[1] === 'off' ? null : (nm[1] === 'homealone' ? ['arrive', 'police'] : ['manger']);
+    if (URLTEST || NOSHOWS) return;
+    const m = /mode:\s*(live|test)(?:\s+(\d{1,2}):(\d{2}))?/.exec(txt);
+    const cs = centralSeconds(now()), guarded = cs >= GUARD[0] && cs < GUARD[1];
+    const on = !!(m && m[1] === 'test') && !guarded;
+    let t0 = 0;
+    if (on && m[2]) { let d = cs - (+m[2] * 3600 + +m[3] * 60); if (d < -43200) d += 86400; if (d > 43200) d -= 86400; t0 = now() - d * 1000; }
+    remoteMode = on ? 'test' + (m[2] ? ' ' + m[2] + ':' + m[3] : '') : 'live';
+    if (on !== TEST || (on && Math.abs(t0 - TEST_T0) > 2000)) { TEST = on; TEST_T0 = on ? t0 : 0; loop.last = 0; }
+  } catch (e) {}
+}
+// ---------- live control: start a show right now from the control page (?control=1) ----------
+// The control page posts a short message to a private ntfy.sh channel; every window listens and reacts within a
+// second or two (no mode.txt edit, no reload). The newest message wins: a run replaces any earlier live run, and
+// "back to schedule" clears it. If ntfy.sh can't be reached, nothing changes: mode.txt and the nightly times still work.
+const LIVE_TOPIC = 'bayhill-show-09aa4c976e8faefc0a8e';
+const LIVE_URL = (q.get('livehost') || 'https://ntfy.sh') + '/' + LIVE_TOPIC;   // livehost: local testing only
+const LIVE_GAP = 30;                       // seconds between back-to-back shows in a live run
+let LIVE = [], liveMsgs = new Map(), liveState = 'connecting…';
+function liveRuns(cmd, at) {                // the shows a command starts, as absolute times (ms, synced clock)
+  const byId = id => SHOWS.find(s => s.id === id), seq = { manger: ['manger'], homealone: ['arrive', 'police'], all: ['manger', 'arrive', 'police'] }[cmd] || [];
+  const out = []; let t = at;
+  for (const id of seq) { const s = byId(id); out.push({ id, start: t, len: s.len }); t += (s.len + LIVE_GAP) * 1000; }
+  return out;
+}
+function applyLive() {
+  const msgs = [...liveMsgs.values()].sort((a, b) => a.sent - b.sent);
+  let runs = [];
+  for (const m of msgs) runs = m.cmd === 'clear' ? [] : liveRuns(m.cmd, m.at);
+  const ms = now();
+  LIVE = runs.filter(r => r.start + r.len * 1000 > ms - 5000);
+  loop.last = 0;
+}
+function listenLive() {
+  if (NOSHOWS || typeof EventSource === 'undefined') { liveState = 'off'; return; }
+  const es = new EventSource(LIVE_URL + '/sse?since=12h');
+  es.onopen = () => { liveState = 'listening'; };
+  es.onerror = () => { liveState = 'reconnecting…'; };   // EventSource reconnects by itself
+  es.onmessage = e => {
+    try {
+      const ev = JSON.parse(e.data); if (ev.event && ev.event !== 'message') return;
+      // A JSON command from the control page, or a plain word typed in the ntfy app (manger / homealone / all / clear),
+      // which then starts 20 s after ntfy received it.
+      const word = (ev.message || '').trim().toLowerCase();
+      let m = null;
+      if (/^(manger|nativity|homealone|all|clear|stop)$/.test(word)) m = { cmd: { nativity: 'manger', stop: 'clear' }[word] || word, at: ev.time * 1000 + 20000, sent: ev.time * 1000 };
+      else { try { m = JSON.parse(ev.message); } catch (x) {} }
+      if (!m || !m.cmd) return;
+      liveMsgs.set(ev.id, { cmd: m.cmd, at: +m.at || 0, sent: +m.sent || ev.time * 1000 }); applyLive();
+    } catch (err) {}
+  };
+}
+function liveNow(ms) {                       // a live run on now, or the next one coming up
+  let next = null;
+  for (const r of LIVE) {
+    if (ms >= r.start && ms < r.start + r.len * 1000) return { on: { mode: r.id, t: (ms - r.start) / 1000, len: r.len } };
+    if (r.start > ms && (!next || r.start < next.start)) next = r;
+  }
+  return { next };
+}
+function state(ms) {
+  const lv = liveNow(ms);
+  if (lv.on) return lv.on;
+  const base = stateSched(ms);
+  if (lv.next && base.mode === 'idle') { const d = (lv.next.start - ms) / 1000; if (base.next == null || d < base.next) return { ...base, next: d, nextId: lv.next.id }; }
+  return base;
+}
+function stateSched(ms) {
+  if (TEST) {
+    const t = ((((ms - TEST_T0) / 1000) % TEST_CYCLE) + TEST_CYCLE) % TEST_CYCLE;
+    for (const s of TEST_SHOWS) if (t >= s.at && t < s.at + s.len) return { mode: s.id, t: t - s.at, len: s.len, next: null };
+    const nxt = TEST_SHOWS.find(s => s.at > t) || TEST_SHOWS[0];
+    return { mode: 'idle', t, next: ((nxt.at - t) + TEST_CYCLE) % TEST_CYCLE, nextId: nxt.id };
+  }
+  const t = centralSeconds(ms);
+  if (NOSHOWS) return { mode: 'idle', t, next: null, nextId: null };   // ?shows=0: between-show video only
+  const ALL = (NIGHTLY_OFF ? [] : SHOWS.filter(s => !NIGHTLY_ONLY || NIGHTLY_ONLY.includes(s.id))).concat(EXTRA);
+  for (const s of ALL) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; if (t >= st && t < st + s.len) return { mode: s.id, t: t - st, len: s.len }; }
+  let next = null, nextId = null;
+  for (const s of ALL) { const st = s.at[0] * 3600 + s.at[1] * 60 + s.at[2]; const d = (st - t + 86400) % 86400; if (next === null || d < next) { next = d; nextId = s.id; } }
+  return { mode: 'idle', t, next, nextId };
 }
 
-document.querySelectorAll('a[data-track]').forEach(link => {
-    link.addEventListener('click', () => track(link.dataset.track));
-});
+// ---------- drawing ----------
+const cv = document.getElementById('cv'), c = cv.getContext('2d');
+// ---------- fitting the picture to the window glass (corner pin) ----------
+// Each window's picture is drawn in a box with the glass's shape, then that box is bent so its four corners
+// land on the glass's four corners. That straightens out a projector that sits at an angle (keystone) and lets
+// the picture fill the glass. Corners are fractions of the projector's screen: TL, TR, BR, BL as x,y pairs.
+// Set them with ?calibrate=1; they're saved on the device and can also be put in the link as &warp=...
+// Projector on its side: &rot=90 (or 270, 180) turns the picture so it stands upright on the glass. A projector lying on
+// its side throws a TALL picture, which fills the tall closet glass far better (Dec 18 FIT photo: the wide picture covered
+// only ~half the glass height). Also set from the FIT screen with the 5 key; saved on the projector.
+let ROT = (() => { const r = q.get('rot'); if (r !== null) return ((+r % 360) + 360) % 360;
+  try { return +(localStorage.getItem('rot:' + W) || 0); } catch (e) { return 0; } })();
+if (![0, 90, 180, 270].includes(ROT)) ROT = 0;
+const sideways = () => ROT === 90 || ROT === 270;
+const SW = () => sideways() ? innerHeight : innerWidth, SH = () => sideways() ? innerWidth : innerHeight;   // screen as the picture sees it
+function rotPt(u, v) { return ROT === 90 ? [1 - v, u] : ROT === 180 ? [1 - u, 1 - v] : ROT === 270 ? [v, 1 - u] : [u, v]; }   // picture fraction -> screen fraction
+const ASPECT = { attic: 1, yard: 4 / 3 };   // closets use the whole projector frame, as they always did   // glass sizes: attic 26.5 x 26.5 in, closets 31.5 x 66.75 in
+const stage = document.getElementById('stage');
+const CAL = q.get('calibrate') === '1';
+function boxFrac() {                    // the picture box as fractions of the (rotated) screen
+  const sa = SW() / SH();
+  const glass = win && win.kind === 'party' && sideways() ? 31.5 / 66.75 : null;   // closets on their side: the glass shape
+  const a = win ? (+q.get('aspect') || ASPECT[win.kind] || glass || sa) : sa;
+  let w = 1, h = 1; if (a < sa) w = a / sa; else h = sa / a;
+  return [w, h];
+}
+function defaultCorners() {
+  const [w, h] = boxFrac(), x0 = (1 - w) / 2, y0 = (1 - h) / 2;
+  return [[x0, y0], [x0 + w, y0], [x0 + w, y0 + h], [x0, y0 + h]].flatMap(([u, v]) => rotPt(u, v));
+}
+function loadCorners() {
+  const p = q.get('warp');
+  if (p) { const v = p.split(',').map(Number); if (v.length === 8 && v.every(isFinite)) return v.map(x => x / 100); }
+  try { if (+(localStorage.getItem('warprot:' + W) || 0) !== ROT) return null; const v = JSON.parse(localStorage.getItem('warp:' + W)); if (v && v.length === 8) return v; } catch (e) {}
+  return null;
+}
+let corners = loadCorners();
+const boxSize = () => { const [w, h] = boxFrac(); return [w * SW(), h * SH()]; };
+// solve the 3x3 homography that maps the box (0,0)-(w,h) onto four screen points, as a CSS matrix3d
+function homography(w, h, P) {
+  const src = [[0, 0], [w, 0], [w, h], [0, h]], A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], X = P[2 * i], Y = P[2 * i + 1];
+    A.push([x, y, 1, 0, 0, 0, -x * X, -y * X]); b.push(X);
+    A.push([0, 0, 0, x, y, 1, -x * Y, -y * Y]); b.push(Y);
+  }
+  for (let c = 0; c < 8; c++) {                       // Gaussian elimination
+    let m = c; for (let r = c + 1; r < 8; r++) if (Math.abs(A[r][c]) > Math.abs(A[m][c])) m = r;
+    [A[c], A[m]] = [A[m], A[c]]; [b[c], b[m]] = [b[m], b[c]];
+    for (let r = 0; r < 8; r++) if (r !== c) { const f = A[r][c] / A[c][c]; for (let k = c; k < 8; k++) A[r][k] -= f * A[c][k]; b[r] -= f * b[c]; }
+  }
+  const [a, bb, cc, d, e, f, g, hh] = b.map((v, i) => v / A[i][i]);
+  return `matrix3d(${a},${d},0,${g},${bb},${e},0,${hh},0,0,1,0,${cc},${f},0,1)`;
+}
+function applyWarp() {
+  const [w, h] = boxSize();
+  stage.style.width = w + 'px'; stage.style.height = h + 'px';
+  const P = (corners || defaultCorners()).map((v, i) => v * (i % 2 ? innerHeight : innerWidth));
+  stage.style.transform = homography(w, h, P);
+}
+function resize() { applyWarp(); const [w, h] = boxSize(); cv.width = w * devicePixelRatio; cv.height = h * devicePixelRatio; if (CAL && corners) drawHandles(); }
+addEventListener('resize', resize);
 
-function updateStats() {
-    fetch(scriptURL)
-        .then(r => r.json())
-        .then(d => {
-            // Only show a count once it's worth showing (no "0 visitors")
-            const show = (id, v, min) => {
-                const n = Number(v) || 0, el = document.getElementById(id);
-                el.innerText = n.toLocaleString();
-                el.parentElement.hidden = n < min;
-                return n >= min;
-            };
-            const any = [show("visitorsTonight", d.visitorsTonight, 10),
-                         show("totalVisitors", d.totalVisitors, 25),
-                         show("totalGamePlays", d.totalGamePlays, 25)].some(Boolean);
-            document.getElementById("stats-box").hidden = !any;
-        }).catch(console.error);
+// ---------- calibration screen: ?w=<window>&calibrate=1 ----------
+// Drag the four yellow circles onto the glass corners (laptop), or with a remote: OK picks the next corner,
+// the arrow keys move it (hold to go faster). 0 resets. V switches between the test grid and the real video.
+const cal = document.getElementById('cal'), calhelp = document.getElementById('calhelp');
+let active = 0, calVideo = false;
+function saveCorners() { try { localStorage.setItem('warp:' + W, JSON.stringify(corners)); localStorage.setItem('warprot:' + W, String(ROT)); } catch (e) {} }
+function drawHandles() {
+  cal.innerHTML = '';
+  ['1', '2', '3', '4'].forEach((n, i) => {
+    const d = document.createElement('div'); d.className = 'h' + (i === active ? ' on' : ''); d.textContent = n;
+    d.style.left = corners[2 * i] * innerWidth + 'px'; d.style.top = corners[2 * i + 1] * innerHeight + 'px';
+    d.onpointerdown = e => { active = i; d.setPointerCapture(e.pointerId); drawHandles(); const h = cal.children[i];
+      h.onpointermove = ev => { corners[2 * i] = ev.clientX / innerWidth; corners[2 * i + 1] = ev.clientY / innerHeight; applyWarp(); placeHandle(i); showCode(); };
+      h.onpointerup = () => { saveCorners(); }; h.setPointerCapture(e.pointerId); };
+    cal.appendChild(d);
+  });
+  showCode();
+}
+function placeHandle(i) { const h = cal.children[i]; if (h) { h.style.left = corners[2 * i] * innerWidth + 'px'; h.style.top = corners[2 * i + 1] * innerHeight + 'px'; } }
+function showCode() {
+  const code = corners.map(v => (v * 100).toFixed(1)).join(',');
+  calhelp.innerHTML = `<b>${win.name} — fit to the glass</b><br>Drag the circles onto the glass corners (1 top-left, 2 top-right, 3 bottom-right, 4 bottom-left).<br>` +
+    `Remote: <b>OK</b> = next corner · <b>arrows</b> = move · <b>hold OK 2 s</b> = turn picture (now ${ROT}°). It saves on this projector by itself.<br>` +
+    `Backup code (add to this window's link): <code>${ROT ? '&rot=' + ROT : ''}&warp=${code}</code>`;
+  turnOverlays();
+}
+function turnOverlays() {          // help text and debug lines turn with the picture so they read upright on the glass
+  for (const el of [calhelp, document.getElementById('dbg'), document.getElementById('tap')]) {
+    if (!ROT) { el.style.transform = el === calhelp ? 'translateX(-50%)' : ''; el.style.left = el.style.top = el.style.right = el.style.bottom = ''; el.style.maxWidth = ''; continue; }
+    el.style.left = '50%'; el.style.top = '50%'; el.style.right = el.style.bottom = 'auto'; el.style.maxWidth = (sideways() ? innerHeight : innerWidth) * .9 + 'px';
+    el.style.transform = `translate(-50%,-50%) rotate(${ROT}deg)`;
+  }
+}
+let held = 0, heldKey = '';
+const turnHeld = { t0: 0, done: false, was: 0 };
+function turnPicture() {      // a quarter turn, for a projector lying on its side: 0 -> 90 -> 270 -> 180 -> 0
+  ROT = { 0: 90, 90: 270, 270: 180, 180: 0 }[ROT]; try { localStorage.setItem('rot:' + W, String(ROT)); } catch (x) {}
+  corners = defaultCorners(); saveCorners(); resize(); drawHandles();
+}
+function startCalibration() {
+  if (!corners) corners = defaultCorners();
+  cal.style.display = 'block'; calhelp.style.display = 'block'; applyWarp(); drawHandles();
+  addEventListener('keydown', e => {
+    const step = 0.002 * Math.min(8, 1 + (e.key === heldKey ? held++ : (held = 0, heldKey = e.key, 0)) / 4);
+    const mv = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[e.key];
+    if (mv) { corners[2 * active] += mv[0]; corners[2 * active + 1] += mv[1]; applyWarp(); placeHandle(active); showCode(); saveCorners(); e.preventDefault(); }
+    else if ((e.key === 'Enter' || e.key === ' ') && e.repeat) {   // OK held down: after ~1.5 s, turn the picture (remotes have no number keys)
+      if (!turnHeld.t0) turnHeld.t0 = Date.now();
+      if (!turnHeld.done && Date.now() - turnHeld.t0 > 1500) { turnHeld.done = true; active = turnHeld.was; turnPicture(); }
+      e.preventDefault();
+    }
+    else if (e.key === 'Enter' || e.key === ' ' || /^[1-4]$/.test(e.key)) { turnHeld.was = active; active = /^[1-4]$/.test(e.key) ? +e.key - 1 : (active + 1) % 4; drawHandles(); e.preventDefault(); }
+    else if (e.key === '0') { corners = defaultCorners(); saveCorners(); applyWarp(); drawHandles(); }
+    else if (e.key === 'v' || e.key === 'V') calVideo = !calVideo;
+    else if (e.key === '5') turnPicture();
+  });
+  addEventListener('keyup', () => { held = 0; heldKey = ''; turnHeld.t0 = 0; turnHeld.done = false; });
+}
+function drawCalGrid() {                              // window-shaped test pattern: edge, thirds (like the window grids), center cross
+  const w = cv.width, h = cv.height; c.fillStyle = '#d98a3a'; c.fillRect(0, 0, w, h);
+  c.strokeStyle = '#fff'; c.lineWidth = Math.max(4, w / 120); c.strokeRect(c.lineWidth / 2, c.lineWidth / 2, w - c.lineWidth, h - c.lineWidth);
+  c.lineWidth = Math.max(2, w / 300); c.strokeStyle = 'rgba(0,0,0,.6)';
+  for (let k = 1; k < 3; k++) { c.beginPath(); c.moveTo(w * k / 3, 0); c.lineTo(w * k / 3, h); c.moveTo(0, h * k / 3); c.lineTo(w, h * k / 3); c.stroke(); }
+  c.strokeStyle = '#fff'; c.beginPath(); c.moveTo(w / 2 - w / 20, h / 2); c.lineTo(w / 2 + w / 20, h / 2); c.moveTo(w / 2, h / 2 - w / 20); c.lineTo(w / 2, h / 2 + w / 20); c.stroke();
+  c.fillStyle = '#fff'; c.font = `800 ${Math.round(w / 12)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  [['1', .08, .08], ['2', .92, .08], ['3', .92, .92], ['4', .08, .92]].forEach(([t, x, y]) => c.fillText(t, w * x, h * y));
+}
+resize();
+if (win && ROT) turnOverlays();
+const rnd = (i) => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+function person(x, y, h, phase, hands) {     // simple party silhouette
+  c.fillStyle = '#000';
+  const bob = Math.sin(phase) * h * .04;
+  c.beginPath(); c.arc(x, y - h * .86 + bob, h * .1, 0, Math.PI * 2); c.fill();                 // head
+  c.beginPath(); c.ellipse(x, y - h * .5 + bob, h * .14, h * .28, 0, 0, Math.PI * 2); c.fill(); // body
+  c.lineWidth = h * .06; c.lineCap = 'round'; c.strokeStyle = '#000';
+  const a = hands ? -1.2 : Math.sin(phase * 2) * .9;
+  c.beginPath(); c.moveTo(x - h * .1, y - h * .66 + bob); c.lineTo(x - h * .3, y - h * (.62 + .25 * Math.sin(a)) + bob); c.stroke();
+  c.beginPath(); c.moveTo(x + h * .1, y - h * .66 + bob); c.lineTo(x + h * .3, y - h * (.62 - .25 * Math.sin(a)) + bob); c.stroke();
+  c.beginPath(); c.moveTo(x - h * .06, y - h * .25 + bob); c.lineTo(x - h * .12 - Math.sin(phase) * h * .05, y); c.stroke();
+  c.beginPath(); c.moveTo(x + h * .06, y - h * .25 + bob); c.lineTo(x + h * .12 + Math.sin(phase) * h * .05, y); c.stroke();
+}
+function bandit(x, y, h, tall) {
+  c.fillStyle = '#000';
+  c.beginPath(); c.arc(x, y - h * .84, h * .11, 0, Math.PI * 2); c.fill();
+  if (!tall) { c.fillRect(x - h * .13, y - h * .98, h * .26, h * .07); }                       // Harry's hat brim
+  c.beginPath(); c.ellipse(x, y - h * .48, h * .17, h * .3, 0, 0, Math.PI * 2); c.fill();
+  c.fillRect(x - h * .14, y - h * .25, h * .1, h * .25); c.fillRect(x + h * .04, y - h * .25, h * .1, h * .25);
+}
+function glowBg(col, a) { const w = cv.width, h = cv.height; const g = c.createRadialGradient(w / 2, h * .45, 0, w / 2, h * .45, Math.max(w, h) * .7); g.addColorStop(0, col); g.addColorStop(1, '#000'); c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+
+function drawIdle(T) {
+  const w = cv.width, h = cv.height, k = win.order;
+  if (win.kind === 'yard') { c.fillStyle = '#0b1530'; c.fillRect(0, 0, w, h); glowBg('#3a2a10', .5); return; }
+  if (win.kind === 'party') {        // Kevin's "party": warm room, colour wash, dancing shadows
+    c.fillStyle = '#2a1708'; c.fillRect(0, 0, w, h);
+    const hue = (T * 40 + k * 120) % 360; glowBg(`hsl(${hue},80%,55%)`, .55); glowBg('#ffd59a', .45);
+    for (let i = 0; i < 3; i++) person(w * (.25 + .25 * i), h * .98, h * (.55 + .1 * rnd(i + k)), T * (3 + i * .7) + k + i, false);
+  } else {                           // attic: dim, a bandit lurks, sometimes peeks
+    c.fillStyle = '#0c0f1c'; c.fillRect(0, 0, w, h); glowBg('#3a4a7a', .5);
+    const peek = Math.max(0, Math.sin(T * .35 + k * 1.7)); bandit(w * (.15 + .7 * peek), h * .98, h * .7, k === 4);
+  }
+}
+function drawArrive(t, len) {        // "The Wet Bandits Arrive" placeholder storyboard
+  const w = cv.width, h = cv.height, k = win.order;
+  const offAt = 5 + k * .5;          // party windows shut off one after another
+  if (win.kind === 'party' && t < offAt) { drawIdle(t); return; }
+  c.fillStyle = '#05060a'; c.fillRect(0, 0, w, h);
+  // a flashlight beam travels across all five windows: attic first, then down the closets
+  const sweepStart = 6, perWin = 2.2, my = [3, 4, 0, 1, 2].indexOf(k);
+  const u = (t - sweepStart - my * perWin) / perWin;
+  if (u > 0 && u < 1) { const x = w * (-.2 + 1.4 * u); const g = c.createRadialGradient(x, h * .5, 0, x, h * .5, h * .6); g.addColorStop(0, 'rgba(255,245,200,.95)'); g.addColorStop(1, 'rgba(255,245,200,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); bandit(x - w * .15, h * .98, h * .75, my % 2); }
+  // trap hits: every window flashes on the same beat
+  const hits = [sweepStart + 5 * perWin + 2, sweepStart + 5 * perWin + 5, sweepStart + 5 * perWin + 8];
+  for (const ht of hits) { const d = t - ht; if (d > 0 && d < .5) { c.globalAlpha = 1 - d / .5; c.fillStyle = '#fff2b0'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; c.fillStyle = '#c8102e'; c.font = `900 ${h * .28}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('BONK!', w / 2, h / 2); } }
+  if (t > len - 6) { c.fillStyle = '#ffd75b'; c.font = `800 ${h * .12}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(win.kind === 'attic' ? 'HOLD OUT TILL 9:20…' : '', w / 2, h / 2); }
+}
+function drawPolice(t, len) {
+  const w = cv.width, h = cv.height, k = win.order;
+  const flip = Math.floor(t * 4) % 2;         // all windows alternate red/blue together
+  c.fillStyle = flip ? '#d10a1e' : '#0a3cd1'; c.fillRect(0, 0, w, h);
+  if (Math.floor(t * 8) % 4 === 0) { c.globalAlpha = .5; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }
+  if (win.kind === 'attic' && t > 4) bandit(w / 2, h * .98, h * .8, k === 4);     // hands-up poses come with the real video
+  if (t > len - 3) { c.globalAlpha = Math.min(1, (t - (len - 3)) / 2); c.fillStyle = '#000'; c.fillRect(0, 0, w, h); c.globalAlpha = 1; }   // fade out, then the window's own video returns
 }
 
-if (!sessionStorage.getItem("visited_homepage")) {
-    track("visit_homepage");
-    sessionStorage.setItem("visited_homepage", "true");
+// ---------- videos: loaded once into memory, kept in step with the clock ----------
+// One video at a time (all windows but the yard): these projectors' video chips cope with one video well, but once a
+// second video has been used the loop degrades and stays bad until the projector restarts (tested Dec 16, twice).
+// So the loop and the shows share ONE video element: the loop is unloaded before a show takes over, the next show
+// isn't loaded in advance, and the loop is loaded again when the show ends. Add &onedec=0 to the link for the old way.
+const ONEDEC = q.get('onedec') !== '0' && (q.get('w') || '') !== 'yard';
+let vid = document.getElementById('vid'); const svid = ONEDEC ? vid : document.getElementById('svid');
+if (win && win.kind === 'party') svid.style.objectFit = 'contain';   // the tall show videos sit in the middle of the closet frame
+let vidReady = false, vidStatus = 'loading video…';
+// One video at a time (all windows but the yard): these projectors' video chips cope with one video well, but once
+// two videos are loaded at once (the loop paused under a show, or the next show waiting) playback degrades and stays
+// bad until the projector restarts (tested Dec 16). So the loop is unloaded before a show takes over, the next show
+// isn't loaded in advance, and the loop is loaded again when the show ends. Add &onedec=0 to the link for the old way.
+let loopSrc = null, loopOff = false, loopNeedSync = false;
+function releaseLoop() { if (ONEDEC && !loopOff && vid.getAttribute('src')) { vid.pause(); vid.removeAttribute('src'); vid.load(); loopOff = true; } }
+function restoreLoop() {
+  if (!loopOff || !loopSrc) return;
+  loopOff = false; vid.src = loopSrc; vid.load();
+  loopNeedSync = true;   // jump straight back in step as soon as it's loaded (see syncVideo)
+  vid.addEventListener('loadedmetadata', () => { vid.play().catch(() => {}); }, { once: true });
+}
+const showSrc = {}, showStatus = {};
+async function blobUrl(src) { const r = await fetch(src + '?v=' + MEDIA_V); if (!r.ok) throw new Error(r.status); return URL.createObjectURL(await r.blob()); }
+async function loadVideo() {
+  const src = MEDIA[W];
+  if (src) {
+    try { vid.src = await blobUrl(src); loopSrc = vid.src; vidStatus = 'video loaded (in memory)'; }
+    catch (e) { vidStatus = win.kind === 'yard' ? 'no yard.mp4 (shows only)' : 'video missing'; }
+    vid.loop = true; vid.muted = win.kind !== 'yard';
+    vid.addEventListener('loadedmetadata', () => { vidReady = true; syncVideo(true); vid.play().catch(() => {}); }, { once: true });
+  }
+  if (NOSHOWS) { showStatus.arrive = showStatus.police = showStatus.manger = 'off (shows=0)'; return; }
+  for (const id of SHOW_IDS) {           // the show videos for this window
+    showStatus[id] = 'loading';
+    try { showSrc[id] = await blobUrl(`shows/${id}-${W}.mp4`); showStatus[id] = 'ready'; }
+    catch (e) { showStatus[id] = 'missing (drawn fallback)'; }
+  }
+}
+// Keep the between-show loop in step with the clock, gently. Slow players (some projectors) can't keep up with
+// repeated jumps, so: small drift is eased out by playing 3% faster/slower; a jump happens only if it's 2+ s off,
+// at most once every 20 s; and if a player keeps falling behind, it just plays the loop on its own.
+// The yard screen is the only one of its kind, so it never needs to match anything: it just loops.
+// The between-show loop always plays at normal speed: these projectors drop up to half their frames whenever a
+// video plays even 3% fast or slow (tested Dec 16: 44% dropped with speed nudging, 3% without). To stay near the
+// clock it makes an occasional quick jump instead, aimed ahead by what a jump costs on this device.
+// The yard screen is the only one of its kind, so it never needs to match anything: it just loops.
+let seeks = [], freeRun = win_kind_yard(), lSeekAt = 0, lSeekCost = .6;
+function win_kind_yard() { return (q.get('w') || '') === 'yard' || q.get('sync') === '0'; }
+function syncVideo(force) {
+  if (!vidReady || !vid.duration) return;
+  if (vid.paused) vid.play().catch(() => { vid.muted = true; vid.play().catch(() => {}); });   // sound not allowed yet: play muted
+  if (vid.playbackRate !== 1) vid.playbackRate = 1;
+  if (freeRun) return;
+  if (lSeekAt && !vid.seeking) { lSeekCost = Math.min(4, Math.max(.2, .5 * lSeekCost + .5 * (performance.now() - lSeekAt) / 1000)); lSeekAt = 0; }
+  const target = (now() / 1000) % vid.duration;
+  let diff = vid.currentTime - target;
+  if (diff > vid.duration / 2) diff -= vid.duration; if (diff < -vid.duration / 2) diff += vid.duration;
+  const t = performance.now();
+  const back = loopNeedSync && !vid.seeking && vid.readyState >= 1; if (back) loopNeedSync = false;
+  if (force || back || (Math.abs(diff) > 1 && (!seeks.length || t - seeks[seeks.length - 1] > 30000))) {
+    if (!vid.seeking) { lSeekAt = t; vid.currentTime = (target + (force ? 0 : lSeekCost)) % vid.duration; seeks.push(t); }
+    if (back) seeks.pop();   // coming back after a show doesn't count against the jump limit
+    seeks = seeks.filter(x => t - x < 600000);
+    if (!force && seeks.length > 6) { freeRun = true; vidStatus += ' · too slow to sync, looping on its own'; }
+  }
+  loopDrift = diff;
+}
+let loopDrift = 0;
+let showDrift = 0;
+// health counters for the debug screen: how long this page has run, how often each video stalled, dropped frames, memory
+const H0 = Date.now(), HL = { vid: 0, svid: 0, last: '' };
+function healthWatch(el, k) { el.addEventListener('waiting', () => { HL[k]++; HL.last = k + ' ' + new Date().toLocaleTimeString(); }); }
+function healthLine() {
+  const up = Math.round((Date.now() - H0) / 60000), dq = v => { try { const q = v.getVideoPlaybackQuality(); return q.totalVideoFrames ? Math.round(100 * q.droppedVideoFrames / q.totalVideoFrames) + '%' : '-'; } catch (e) { return '?'; } };
+  const mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) + 'MB' : '?';
+  return `health: up ${Math.floor(up / 60)}h${String(up % 60).padStart(2, '0')} · stalls loop ${HL.vid} show ${HL.svid}${HL.last ? ' (last ' + HL.last + ')' : ''} · dropped loop ${dq(vid)} show ${dq(svid)} · mem ${mem}\n`;
+}
+healthWatch(vid, 'vid'); if (svid !== vid) healthWatch(svid, 'svid');
+let showOn = null, sSeekAt = 0, sSeekCost = 0.6, sSeeks = [];
+svid.addEventListener('seeked', () => { if (sSeekAt) { sSeekCost = Math.min(5, Math.max(.3, .5 * sSeekCost + .5 * (performance.now() - sSeekAt) / 1000)); sSeekAt = 0; } });
+function playShow(id, t) {                          // returns true when the show video is on screen
+  if (!showSrc[id]) return false;
+  if (showOn !== id) { showOn = id; svid.src = showSrc[id]; svid.muted = win.kind !== 'yard'; svid.load(); sSeeks = []; }
+  if (svid.paused && !svid.seeking && svid.readyState >= 1) svid.play().catch(() => { svid.muted = true; svid.play().catch(() => {}); });  // no sound allowed yet: play muted
+  if (svid.readyState >= 1 && !svid.seeking) {
+    const d = svid.currentTime - t, pt = performance.now();
+    sSeeks = sSeeks.filter(x => pt - x < 30000);
+    // Jump only when far off, and at most once every 4 s; aim ahead by what a jump costs on THIS device (learned from each jump).
+    // A slow device that keeps landing behind stops jumping and catches up by playing a little fast instead — no freeze loop.
+    const canJump = sSeeks.length < 3 && (!sSeeks.length || pt - sSeeks[sSeeks.length - 1] > 4000);
+    if ((Math.abs(d) > 1.5 && canJump) || Math.abs(d) > 12) { sSeekAt = pt; sSeeks.push(pt); svid.currentTime = Math.max(0, t + sSeekCost + .15); svid.playbackRate = 1; }
+    else if (Math.abs(d) > .5) svid.playbackRate = d > 0 ? .85 : 1.2;    // well off: catch up steadily
+    else if (Math.abs(d) > .12) svid.playbackRate = d > 0 ? .95 : 1.05;  // small drift: ease back in step
+    else svid.playbackRate = 1;
+    showDrift = d;
+  }
+  return svid.readyState >= 2;
+}
+function stopShow() { if (showOn) { svid.pause(); showOn = null; svid.removeAttribute('src'); svid.load(); } }
+// Closets on their side: the wide silhouette loop would shrink to the glass width, so blow it up to LOOPFILL of the
+// glass height (sides cropped), about as big as it looked before the projector was turned. &loopsize=0.8 to change.
+const LOOPFILL = Math.min(1.5, Math.max(0.2, +(q.get('loopsize') || 0.6)));
+// &loopscale=0.8 shrinks (or >1 grows) just the between-show loop on that window, any projector, e.g. a replacement
+// projector whose picture comes out bigger than the others. Shows are not affected.
+const LOOPSCALE = Math.min(2, Math.max(0.3, +(q.get('loopscale') || 1)));
+function loopLook() {
+  let t = '';
+  if (win && win.kind === 'party' && !showOn && vid.getAttribute('src')) {
+    let k = LOOPSCALE;
+    if (sideways()) { const [bw, bh] = boxSize(), ar = (vid.videoWidth || 854) / (vid.videoHeight || 480); k *= Math.max(1, LOOPFILL * bh / (bw / ar)); }
+    if (Math.abs(k - 1) > 0.001) t = `scale(${k.toFixed(3)})`;
+  }
+  if (vid.style.transform !== t) vid.style.transform = t;
+}
+function layer(which) {                             // 'vid' | 'svid' | 'cv'
+  loopLook();
+  if (svid === vid) vid.style.display = which === 'cv' ? 'none' : 'block';
+  else { vid.style.display = which === 'vid' ? 'block' : 'none'; svid.style.display = which === 'svid' ? 'block' : 'none'; }
+  cv.style.display = which === 'cv' ? 'block' : 'none';
+}
+const nx = document.getElementById('next');
+
+
+// ---------- show announcements ----------
+// Yard screen: at 15, 10, 5 and 1 minute before each show it breaks into the loop with a full-screen card and a spoken
+// announcement (media/ann/<show>-<15|10|5|1>.mp3); the loop keeps running quietly underneath. The 1-minute card stays
+// up with a big countdown until the show starts, and "3, 2, 1" (media/ann/countdown-321.mp3) lands on the start.
+// Closet and attic windows: a big glowing countdown over the silhouettes for the last 60 seconds.
+// Off with &ann=0. The grid page shows the cards without sound.
+const ANN = !!win && !CAL && q.get('ann') !== '0';
+const annEl = document.getElementById('ann'), cdEl = document.getElementById('cd'), cdN = cdEl.querySelector('.n');
+const ANN_SHOW = {
+  manger: { title: '⭐ The First Christmas ⭐', tag: 'The real reason we celebrate: the night a Savior was born, for all of us', desc: 'The story of the very first Christmas night, told in the windows of our house', bg: 'radial-gradient(ellipse at 50% 30%,#23407e,#0b1736 70%)' },
+  arrive: { title: '🏠 Kevin\'s Plan 🏠', desc: 'Kevin gets ready to defend the house, right in our windows', bg: 'radial-gradient(ellipse at 50% 30%,#23804a,#0b3019 70%)' },
+  police: { title: '🚨 The Battle 🚨', desc: 'The Wet Bandits are coming! Will Kevin\'s plan work?', bg: 'radial-gradient(ellipse at 50% 30%,#c21a30,#4a0710 70%)' },
+};
+const ANN_STEPS = [[900, 24], [600, 20], [300, 28], [60, 60]];     // [seconds before the show, seconds the card stays up]
+
+// "Where to watch": a simple drawing of the house with the three places marked (swap for a photo later)
+function houseSVG(here) {
+  const fig = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})" fill="#0b1020"><circle cx="0" cy="-34" r="7"/><path d="M-7,-26 L7,-26 L9,0 L4,0 L3,18 L-3,18 L-4,0 L-9,0 Z"/><path d="M-7,-24 L-19,-38 L-16,-40 L-5,-28 Z"/><path d="M7,-24 L17,-12 L14,-10 L5,-20 Z"/></g>`;
+  let w = '';
+  [[150, 200], [270, 200], [390, 200]].forEach(([x, y], i) => {
+    w += `<rect x="${x - 34}" y="${y - 52}" width="68" height="104" rx="4" fill="#ffe7a3" stroke="#ffd75b" stroke-width="4" filter="url(#gl)"/>` + fig(x, y + 22, i === 1 ? 1.25 : 1.15);
+  });
+  return `<svg viewBox="0 0 690 470" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+  <defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <path d="M40,148 L270,20 L500,148 Z" fill="#2b1b16" stroke="#5a3a2c" stroke-width="3"/>
+  <rect x="60" y="146" width="420" height="200" fill="#4a2a20" stroke="#5a3a2c" stroke-width="3"/>
+  <rect x="210" y="70" width="38" height="46" rx="19" fill="#bfe3ff" stroke="#9fd0ff" stroke-width="4" filter="url(#gl)"/>
+  <rect x="292" y="70" width="38" height="46" rx="19" fill="#bfe3ff" stroke="#9fd0ff" stroke-width="4" filter="url(#gl)"/>
+  ${w}
+  <rect x="250" y="276" width="40" height="70" fill="#2a1712"/>
+  <line x1="10" y1="346" x2="630" y2="346" stroke="#3c6b45" stroke-width="5" stroke-linecap="round"/>
+  
+  <g transform="translate(560,300)"><rect x="-58" y="-40" width="116" height="76" rx="6" fill="#c8102e" stroke="#ffd75b" stroke-width="4" filter="url(#gl)"/><text x="0" y="-8" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">NAUGHTY</text><text x="0" y="16" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">&amp; NICE</text><rect x="-4" y="36" width="8" height="40" fill="#555"/></g>
+  <g font-family="system-ui,sans-serif" font-weight="900">
+    <circle cx="350" cy="52" r="17" fill="#ffd75b"/><text x="350" y="59" text-anchor="middle" font-size="20" fill="#2a1a00">1</text>
+    <text x="376" y="61" font-size="28" fill="#fff">ATTIC WINDOWS</text>
+    <circle cx="512" cy="182" r="17" fill="#ffd75b"/><text x="512" y="189" text-anchor="middle" font-size="20" fill="#2a1a00">2</text>
+    <text x="512" y="226" text-anchor="start" font-size="26" fill="#fff" dx="-14">SILHOUETTE</text><text x="512" y="254" text-anchor="start" font-size="26" fill="#fff" dx="-14">WINDOWS</text>
+    <circle cx="470" cy="300" r="17" fill="#ffd75b"/><text x="470" y="307" text-anchor="middle" font-size="20" fill="#2a1a00">3</text>
+  </g>
+  ${here ? `<g font-family="system-ui,sans-serif" font-weight="900"><path d="M560,410 l-12,-20 h24 z" fill="#ffd75b"/><text x="540" y="448" text-anchor="middle" font-size="28" fill="#ffd75b">★ YOU ARE HERE ★</text></g>` : `<text x="320" y="420" text-anchor="middle" font-size="30" font-weight="900" fill="#ffd75b" font-family="system-ui,sans-serif">ONE SHOW · THREE PLACES · ALL IN SYNC</text>`}
+</svg>`;
+}
+let annKey = '', annPlayed = {}, annAudio = null, annDuck = false;
+function annClock(ms) { const c = centralSeconds(ms), h = Math.floor(c / 3600) % 24, m = Math.floor(c / 60) % 60; return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} PM`; }
+function annPlay(file, key) {
+  if (annPlayed[key] || EMBED || win.kind !== 'yard' || vid.muted) return;
+  annPlayed[key] = 1;
+  try { annAudio = new Audio('media/ann/' + file + '.mp3?v=' + MEDIA_V); annAudio.volume = 1; annAudio.play().catch(() => {}); } catch (e) {}
+}
+function annTick(st, ms) {
+  let phase = 0;
+  if (ANN && st.mode === 'idle' && st.next != null && ANN_SHOW[st.nextId])
+    for (const [at, len] of ANN_STEPS) if (st.next <= at && st.next > at - len) { phase = at; break; }
+  const inst = st.nextId + '@' + Math.round((ms + (st.next || 0) * 1000) / 20000);   // this particular run of the show
+  // closets and attics: countdown for the last minute
+  const cdOn = win.kind !== 'yard' && phase === 60;
+  cdEl.style.display = cdOn ? 'flex' : 'none';
+  if (cdOn) { const [bw, bh] = boxSize(); cdEl.style.fontSize = Math.min(bw, bh) * .09 + 'px'; cdN.style.fontSize = Math.min(bw * .5, bh * .38) + 'px'; cdN.textContent = Math.ceil(st.next); }
+  if (win.kind !== 'yard') return;
+  const on = phase > 0;
+  annEl.style.display = on ? 'block' : 'none';
+  const duck = on && !EMBED;
+  if (duck !== annDuck) { annDuck = duck; try { vid.volume = duck ? 0.2 : 1; } catch (e) {} }
+  if (!on) { annKey = ''; return; }
+  nx.style.display = 'none';
+  const S = ANN_SHOW[st.nextId], key = inst + ':' + phase + ':' + (phase === 60 ? Math.ceil(st.next) : Math.ceil(st.next / 10));
+  if (st.next > phase - 3) annPlay(st.nextId + '-' + phase / 60, inst + ':' + phase);          // only when the card is fresh
+  if (phase === 60 && st.next <= 2.5 && st.next > 1.4) annPlay('countdown-321', inst + ':321');
+  const [bw] = boxSize(); annEl.style.fontSize = bw / 100 + 'px';
+  if (key === annKey) return; annKey = key;
+  const when = annClock(ms + st.next * 1000), mins = Math.max(1, Math.round(st.next / 60));
+  let html = `<div class="bg" style="background:${S.bg}"></div><div class="in">`;
+  if (phase === 60) html += `<div class="pill">TONIGHT · ${when}</div><div class="ttl">${S.title}</div><div class="big">${Math.ceil(st.next)}</div><div class="eyes">👀 Eyes on the windows! 👀</div>`;
+  else if (phase === 300) html += `<div class="pill">HOW TO WATCH · ${when}</div><div class="ttl" style="font-size:5.6em">${S.title}</div>` +
+    `<div class="row"><img class="dia" src="media/ann/where-here.jpg?v=${MEDIA_V}" alt=""><div class="how"><div><b>1</b>Stand here, by this screen</div><div><b>2</b>Look up at the attic and silhouette windows</div><div><b>3</b>Sound plays from this screen</div></div></div>` +
+    `<div class="cnt">Starts in ${mins} minutes</div>`;
+  else html += `<div class="pill">SHOW TIME AT ${when}</div><div class="ttl" style="font-size:6.6em;white-space:nowrap">${S.title}</div>` +
+    `${S.tag ? `<div class="dsc" style="font-size:3.6em;color:#ffe7a3">${S.tag}</div>` : ''}<img class="dia" src="media/ann/where.jpg?v=${MEDIA_V}" alt="">` +
+    `<div class="cnt">Starts in ${mins} minutes</div>`;
+  annEl.innerHTML = html + '</div>';
 }
 
-updateStats();
-setInterval(updateStats, 15000);
+// ---------- debug overlay ----------
+const dbg = document.getElementById('dbg');
+function fmt(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+
+function loop() {
+  loop.ran = performance.now();
+  if (win) {
+    const ms = now(), st = state(ms), T = ms / 1000;
+    c.globalAlpha = 1;
+    if (CAL && !calVideo) { layer('cv'); drawCalGrid(); requestAnimationFrame(loop); return; }
+    const inShow = st.mode !== 'idle';
+    const own = !inShow || (ownVideoDuringShow(st.mode, st.t) && !(ONEDEC && loopOff));   // loop already unloaded (back-to-back shows): skip the switch-off moment
+    if (inShow && !own && ONEDEC && showSrc[st.mode]) { releaseLoop(); playShow(st.mode, st.t); svid.style.opacity = 1; layer('svid'); }
+    else if (inShow && !own && playShow(st.mode, st.t)) { layer('svid'); if (!vid.paused) vid.pause(); }
+    else if (ONEDEC && !inShow && loopOff && st.next != null && st.next < 90 && showSrc[st.nextId]) {
+      // Short gap between back-to-back shows (an extra run, or test mode): stay dark. Loading the loop for a few seconds
+      // froze a closet (Dec 17), and holding the next show paused on its first frame didn't start on the projectors
+      // (Dec 18). Dark, then the next show loads exactly the way a show always starts.
+      if (showOn) stopShow();
+      layer('cv'); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, cv.width, cv.height);
+    }
+    else {
+      if (!ONEDEC && inShow && own && showSrc[st.mode]) playShow(st.mode, st.t);   // keep the show running underneath, ready to take over
+      if (!ONEDEC && !inShow && st.next != null && st.next < 15 && showSrc[st.nextId]) {    // get the next show ready, paused at 0:00
+        if (showOn !== st.nextId) { showOn = st.nextId; svid.src = showSrc[st.nextId]; svid.muted = win.kind !== 'yard'; svid.load(); }
+        if (svid.readyState >= 1 && !svid.paused) svid.pause();
+        if (svid.readyState >= 1 && svid.currentTime !== 0 && !svid.seeking) svid.currentTime = 0;
+      } else if (!inShow && showOn) stopShow();
+      if (!inShow || own) restoreLoop();
+      vid.style.opacity = (inShow && own) ? Math.max(0, Math.min(1, (PRE_OFF[W] + .5 - st.t) / .5)) : 1;   // the switch-off fade
+      if (own && vidReady) { layer('vid'); if (!loop.last || ms - loop.last > 1000) { syncVideo(false); loop.last = ms; } }
+      else {
+        layer('cv');
+        if (!own && st.mode === 'arrive') drawArrive(st.t, st.len);
+        else if (!own && st.mode === 'police') drawPolice(st.t, st.len);
+        else drawIdle(T);
+      }
+    }
+    // yard: "next show" tag in the corner for the last 30 minutes before each show
+    if (win.kind === 'yard' && !inShow && st.next != null && st.next <= (TEST ? TEST_CYCLE : 1800)) {
+      nx.style.display = 'block';
+      // each show gets its own sticker: police red only for the 9:20 show
+      const NEXT = { manger: ['⭐ THE FIRST CHRISTMAS ⭐', 'rgba(16,32,74,.94)', '#ffd75b', '#ffd75b'],
+                     arrive: ['🏠 KEVIN\'S PLAN 🏠', 'rgba(22,92,44,.94)', '#ffffff', '#ffd75b'],
+                     police: ['🚨 POLICE! FREEZE! 🚨', 'rgba(200,16,46,.92)', '#ffffff', '#ffd75b'] }[st.nextId] || ['NEXT SHOW', 'rgba(40,40,40,.9)', '#fff', '#ffd75b'];
+      if (nx.dataset.show !== st.nextId) { nx.dataset.show = st.nextId; nx.style.background = NEXT[1]; nx.style.color = NEXT[2]; nx.style.border = st.nextId === 'manger' ? '3px solid #ffd75b' : ''; }
+      nx.innerHTML = `<b style="color:${NEXT[3]}">${NEXT[0]}</b><br>next show in ${fmt(st.next)}`;
+    } else nx.style.display = 'none';
+    annTick(st, ms);
+    if (DEBUG) {
+      dbg.style.display = 'block';
+      const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
+      dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}${LIVE.length ? ' +LIVE' : ''} · live: ${liveState}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}${ONEDEC ? ' · one-video' : ''}${loopOff ? ' (loop unloaded)' : ''}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
+        `shows: 7:00 ${showStatus.manger || '-'} · 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() + watchLine() +
+        (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
+        (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : st.next == null ? 'nightly shows OFF (mode.txt) · no shows scheduled' : `next: ${st.nextId} in ${fmt(st.next)}${NIGHTLY_OFF ? ' · nightly shows OFF' : ''}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
+    }
+  }
+  if (EMBED && win) { const st = state(now()); window.__status = { mode: st.mode, t: st.t, len: st.len, next: st.next, nextId: st.nextId, vid: vidStatus, shows: showStatus, muted: svid.muted, clicked: !!window.__clicked }; }
+  requestAnimationFrame(loop);
+}
+
+// ---------- keep the screen awake; go full screen on first tap/OK ----------
+let wl = null;
+async function wake() { try { if ('wakeLock' in navigator && (!wl || wl.released)) wl = await navigator.wakeLock.request('screen'); } catch (e) {} }
+// Keep-awake for TV sticks that go to sleep while a web page plays (Fire TV / Silk). It makes the page look like
+// a media app that's playing: a near-silent tone (far below hearing) keeps an audio session running, and the page
+// reports itself as 'playing'. Needs one OK/tap press to start, because browsers only allow sound after a press.
+// On automatically on Fire TV / Silk; force with &keepawake=1, turn off with &keepawake=0.
+const UA = navigator.userAgent;
+const KEEPAWAKE = q.get('keepawake') === '1' || (q.get('keepawake') !== '0' && /Silk|AFT|Vega|KFTV|FireTV/i.test(UA));
+let kaCtx = null;
+function keepAwake() {
+  if (!KEEPAWAKE) return;
+  try {
+    if (!kaCtx) {
+      kaCtx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = kaCtx.createOscillator(), g = kaCtx.createGain();
+      o.frequency.value = 40; g.gain.value = 0.002;          // ~ -54 dB at 40 Hz: effectively silent on a projector speaker
+      o.connect(g); g.connect(kaCtx.destination); o.start();
+    }
+    if (kaCtx.state !== 'running') kaCtx.resume();
+  } catch (e) {}
+  try {
+    if ('mediaSession' in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'Bay Hill Show · ' + (win ? win.name : ''), artist: 'Home Alone House on Bay Hill' });
+      navigator.mediaSession.playbackState = 'playing';
+    }
+  } catch (e) {}
+  wake();
+}
+setInterval(() => { if (KEEPAWAKE && kaCtx) keepAwake(); else wake(); }, 30000);
+
+// ---------- quiet updates (OFF by default; add &updates=1 to a projector's link to turn on) ----------
+// Every 5 minutes, look for a newer MEDIA_V on the site.
+// New videos download in the background, then swap in between shows with no reload: the window keeps
+// full screen, its sound permission and keep-awake, and the new loop starts at the same clock spot.
+let pendingV = 0, newBlobs = null, swapping = false, newPlayer = false;
+async function checkUpdate() {
+  try {
+    const r = await fetch(location.pathname + '?upd=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const txt = await r.text(), m = /let MEDIA_V = (\d+);/.exec(txt); if (!m) return;
+    const code = txt.replace(/let MEDIA_V = \d+;/, '');
+    if (checkUpdate.code == null) checkUpdate.code = code; else if (code !== checkUpdate.code) newPlayer = true;   // player itself changed: reload by hand when convenient
+    if (+m[1] > MEDIA_V && +m[1] !== pendingV && !swapping) { pendingV = +m[1]; fetchNew(pendingV); }
+  } catch (e) {}
+}
+async function fetchNew(v) {                       // download the new files while the old ones keep playing
+  const b = { v, shows: {}, loop: null }, get = async src => { const r = await fetch(src + '?v=' + v); if (!r.ok) throw 0; return URL.createObjectURL(await r.blob()); };
+  if (!NOSHOWS) for (const id of SHOW_IDS) { try { b.shows[id] = await get(`shows/${id}-${W}.mp4`); } catch (e) {} }
+  if (MEDIA[W]) { try { b.loop = await get(MEDIA[W]); } catch (e) {} }
+  if (pendingV === v) newBlobs = b;
+}
+function applyUpdate() {                           // swap only between shows, with at least 45 s before the next one
+  if (!newBlobs || swapping || !win) return;
+  const st = state(now()); if (st.mode !== 'idle' || (st.next != null && st.next < 45) || showOn) return;
+  swapping = true; const b = newBlobs; newBlobs = null;
+  for (const id in b.shows) { if (showSrc[id]) URL.revokeObjectURL(showSrc[id]); showSrc[id] = b.shows[id]; showStatus[id] = 'ready (v' + b.v + ')'; }
+  const done = () => { MEDIA_V = b.v; pendingV = 0; swapping = false; vidStatus = vidStatus.replace(/ · updated to v\d+/, '') + ' · updated to v' + b.v; };
+  if (!b.loop || !vidReady) { done(); return; }
+  const old = vid, nv = old.cloneNode(false); nv.removeAttribute('id'); nv.style.display = 'none'; nv.loop = true; nv.muted = old.muted;
+  nv.src = b.loop; old.after(nv);
+  nv.addEventListener('loadedmetadata', () => {
+    nv.currentTime = freeRun ? (old.currentTime % nv.duration) : ((now() / 1000) % nv.duration);
+    nv.play().catch(() => { nv.muted = true; nv.play().catch(() => {}); });
+    nv.addEventListener('playing', () => requestAnimationFrame(() => {
+      nv.style.display = old.style.display; nv.style.opacity = old.style.opacity; old.style.display = 'none';
+      const oldSrc = old.src; old.pause(); old.remove(); if (oldSrc.startsWith('blob:')) URL.revokeObjectURL(oldSrc);
+      nv.id = 'vid'; vid = nv; syncVideo(true); done();
+    }), { once: true });
+  }, { once: true });
+  setTimeout(() => { if (swapping && vid === old) { nv.remove(); URL.revokeObjectURL(b.loop); done(); } }, 20000);   // new loop wouldn't play: keep the old one
+}
+
+// ---------- projector watch: tells your phone when a window isn't playing what it should ----------
+// Every 10 s each projector checks that the video it should be showing is actually moving (the loop between shows,
+// or the right show near the right spot). Stuck for 30 s: it tries to fix itself (reloads that video). Stuck for 60 s:
+// it reports DOWN to healthchecks.io, which sends the alert to your phone. Stuck 2 min: it reloads the whole page
+// (at most once every 20 min). Every 2 min it checks in; a projector that's off or crashed stops checking in, and
+// healthchecks.io alerts on that too (per its schedule, 5-10 PM). Back to normal: the next check-in clears it.
+// Needs HC_KEY (the healthchecks.io project's ping key). Off on the grid page, FIT screen and with &watch=0.
+const HC_KEY = '';
+const WATCH = !!win && !EMBED && !CAL && q.get('watch') !== '0' && !!(q.get('hc') || HC_KEY);
+const HC_URL = 'https://hc-ping.com/' + (q.get('hc') || HC_KEY) + '/' + W;
+let wBad = 0, wDown = false, wWhy = 'starting', wKey = '', wKeyAt = 0, wLast = new WeakMap(), wPing = 'not yet', wT0 = performance.now();
+function hcPing(fail) {
+  const u = HC_URL + (fail ? '/fail' : '') + '?create=1';
+  try { fetch(u, { mode: 'no-cors', cache: 'no-store' }).catch(() => { new Image().src = u + '&i=' + Date.now(); }); } catch (e) { new Image().src = u + '&i=' + Date.now(); }
+  wPing = (fail ? 'DOWN' : 'ok') + ' ' + new Date().toLocaleTimeString();
+}
+function moving(el, minStep) {                      // has this video moved since the last check?
+  const t = el.currentTime, prev = wLast.get(el); wLast.set(el, t);
+  if (el.error) return 'video error ' + el.error.code;
+  if (el.readyState < 2) return 'not loaded';
+  if (el.paused) return 'paused';
+  if (prev != null && Math.abs(t - prev) < minStep) return 'frozen';
+  return '';
+}
+function watchCheck() {
+  const ms = now(), st = state(ms), inShow = st.mode !== 'idle';
+  const own = !inShow || (ownVideoDuringShow(st.mode, st.t) && !(ONEDEC && loopOff));
+  let want, why = '';
+  if (inShow && !own) want = 'show:' + st.mode;
+  else if (ONEDEC && !inShow && loopOff && st.next != null && st.next < 90 && showSrc[st.nextId]) want = 'dark';
+  else want = 'loop';
+  if (want !== wKey) { wKey = want; wKeyAt = performance.now(); wLast = new WeakMap(); }
+  const settling = performance.now() - wKeyAt < 25000 || performance.now() - wT0 < 60000;   // just switched, or just started
+  if (performance.now() - (loop.ran || 0) > 15000) why = 'page not drawing (hidden or stuck)';
+  else if (want === 'loop') {
+    if (!MEDIA[W]) why = '';
+    else if (!loopSrc) why = 'loop video missing';
+    else if (!(ONEDEC && loopOff)) { const m = moving(vid, 2); why = m ? 'loop ' + m : ''; }
+  } else if (want.startsWith('show:')) {
+    if (!showSrc[st.mode]) why = 'show video missing (' + st.mode + ')';
+    else if (showOn !== st.mode) why = 'show not started (' + st.mode + ')';
+    else { const m = moving(svid, 2); why = m ? 'show ' + m : (Math.abs(showDrift) > 8 ? 'show out of step ' + Math.round(showDrift) + 's' : ''); }
+  }
+  if (why && settling) why = '';
+  wWhy = why || 'ok';
+  wBad = why ? wBad + 1 : 0;
+  if (wBad === 3) {                                // 30 s: try to fix it in place
+    if (want === 'loop' && loopSrc) { try { vid.load(); vid.play().catch(() => {}); vidReady = true; loopNeedSync = true; } catch (e) {} }
+    else if (want.startsWith('show:')) { showOn = null; }
+  }
+  if (wBad === 6 && !wDown) { wDown = true; hcPing(true); }     // 60 s: alert
+  if (wBad >= 12) {                                  // 2 min: reload the page, at most once every 20 min
+    let last = 0; try { last = +localStorage.getItem('watchReload:' + W) || 0; } catch (e) {}
+    if (Date.now() - last > 20 * 60000) { try { localStorage.setItem('watchReload:' + W, String(Date.now())); } catch (e) {} location.reload(); }
+  }
+  if (!why && wDown && wBad === 0) { wDown = false; hcPing(false); }   // back to normal
+}
+function watchLine() { return WATCH ? `watch: ${wWhy}${wBad ? ' (' + wBad * 10 + 's)' : ''}${wDown ? ' · ALERT SENT' : ''} · last check-in ${wPing}\n` : ''; }
+if (CONTROL) {
+  document.getElementById('pick').style.display = 'none';
+  const box = document.getElementById('ctl'); box.style.display = 'block';
+  const B = [['manger', '7:00 show now (Nativity)', '#1f6b35'], ['homealone', '9:00 + 9:20 shows now', '#7a1f1f'],
+             ['all', 'All three now (7:00, then 9:00 + 9:20)', '#1f3f8b'], ['clear', 'Stop · back to schedule', '#444']];
+  const bx = document.getElementById('ctlbtns');
+  for (const [cmd, label, bg] of B) {
+    const b = document.createElement('button'); b.textContent = label;
+    b.style.cssText = `padding:18px 12px;border:0;border-radius:12px;background:${bg};color:#fff;font:800 clamp(16px,4.4vw,22px) system-ui;cursor:pointer`;
+    b.onclick = () => {
+      // ntfy.sh turns away messages sent from inside another site's page (fetch), but takes them when the send link is
+      // opened as a page. So the button opens the send link in a new tab and closes it again a moment later.
+      if (cmd !== 'clear' && LIVE.some(r => r.start + r.len * 1000 > now()) && b.dataset.armed !== '1') {
+        b.dataset.armed = '1'; const o = b.textContent; b.textContent = 'A run is on: tap again to replace it';
+        setTimeout(() => { b.dataset.armed = ''; b.textContent = o; }, 4000); return;
+      }
+      b.dataset.armed = '';
+      const msg = { cmd, at: Math.round(now() + 20000), sent: Math.round(now()) };
+      const w = window.open(LIVE_URL + '/publish?message=' + encodeURIComponent(JSON.stringify(msg)), '_blank');
+      const old = label; b.textContent = w ? 'Sent · watch the status below' : 'Pop-up blocked: allow pop-ups for this site';
+      if (w) setTimeout(() => { try { w.close(); } catch (e) {} window.focus(); }, 2500);
+      setTimeout(() => { b.textContent = old; }, 4000);
+    };
+    bx.appendChild(b);
+  }
+  const stat = document.getElementById('ctlstat');
+  const clock = ms => new Date(ms + centralShift(ms)).toISOString().slice(11, 19);
+  const name = { manger: '7:00 Nativity', arrive: '9:00 show', police: '9:20 show' };
+  setInterval(() => {
+    const ms = now(); let lines = [];
+    for (const r of LIVE) {
+      const end = r.start + r.len * 1000;
+      lines.push(`${name[r.id]}: ${ms < r.start ? 'starts ' + clock(r.start) + ' (in ' + Math.ceil((r.start - ms) / 1000) + ' s)' : ms < end ? 'PLAYING · ' + fmt((ms - r.start) / 1000) + ' / ' + fmt(r.len) : 'done'}`);
+    }
+    stat.textContent = (lines.length ? lines.join('\n') : 'No live run · projectors follow the normal schedule and mode.txt') +
+      `\n\nChannel: ${liveState} · clock ${clockState} · now ${clock(ms)} Central`;
+  }, 500);
+  syncClock(); listenLive();
+}
+if (win) {
+  listenLive();
+  syncClock().then(() => { pollControl(); syncVideo(true); }); setInterval(syncClock, 10 * 60 * 1000); setInterval(pollControl, 20000); wake(); loadVideo();
+  if (q.get('updates') === '1') { setTimeout(checkUpdate, 60 * 1000); setInterval(checkUpdate, 5 * 60 * 1000); setInterval(applyUpdate, 3000); }   // auto-updates: off unless &updates=1
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake(); });
+  const tap = document.getElementById('tap');
+  if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
+  const go = () => { window.__clicked = true; tap.style.display = 'none'; keepAwake(); if (!EMBED) document.documentElement.requestFullscreen?.().catch(() => {}); wake();
+                     if (win.kind === 'yard') { vid.muted = false; if (showOn) { svid.muted = false; svid.play().catch(() => {}); } } };
+  addEventListener('click', go, { once: true }); addEventListener('keydown', go, { once: true });
+  if (KEEPAWAKE) tap.textContent = 'Press OK once to start (keeps this screen awake)';
+  else setTimeout(() => { tap.style.display = 'none'; }, 8000);
+  if (CAL) startCalibration();
+  loop();
+  if (WATCH) { setInterval(watchCheck, 10000); setInterval(() => hcPing(wDown), 120000); setTimeout(() => hcPing(false), 90000); }
+}
 </script>
-
 </body>
 </html>
