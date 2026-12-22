@@ -24,6 +24,27 @@
   #dbg{position:fixed;left:10px;bottom:10px;font:600 clamp(12px,1.6vw,20px)/1.35 ui-monospace,Menlo,Consolas,monospace;background:rgba(0,0,0,.6);padding:8px 12px;border-radius:8px;display:none;white-space:pre}
   #next{position:fixed;right:2.5vw;top:2.5vh;display:none;background:rgba(200,16,46,.92);color:#fff;font:800 clamp(14px,2.6vw,34px)/1.2 system-ui,sans-serif;padding:.5em .9em;border-radius:.5em;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,.5)}
   #next b{color:#ffd75b}
+  #ann{position:absolute;inset:0;display:none;z-index:3;font-size:14px;color:#fff;text-align:center;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  #ann .bg{position:absolute;inset:0}
+  #ann .in{position:absolute;inset:5% 5%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6em}
+  #ann .pill{display:inline-block;padding:.45em 1.3em;border-radius:2em;background:#ffd75b;color:#2a1a00;font-weight:900;font-size:3.5em;letter-spacing:.08em}
+  #ann .ttl{font-weight:900;font-size:9.6em;line-height:1.02;text-shadow:0 .06em .12em rgba(0,0,0,.6)}
+  #ann .dsc{font-size:4.3em;line-height:1.25;opacity:.95;max-width:90%}
+  #ann .cnt{font-weight:900;font-size:6.6em;color:#ffd75b}
+  #ann .cnt small{display:block;font-size:.5em;color:#fff;font-weight:700;letter-spacing:.06em}
+  #ann .how{display:grid;gap:1.1em;width:92%;text-align:left}
+  #ann .how div{display:flex;gap:1em;align-items:center;font-size:3.7em;font-weight:700;background:rgba(0,0,0,.28);padding:.35em .7em;border-radius:.5em}
+  #ann .how b{flex:none;width:1.7em;height:1.7em;border-radius:50%;background:#ffd75b;color:#2a1a00;display:flex;align-items:center;justify-content:center}
+  #ann .big{font-weight:900;font-size:30em;line-height:.9;color:#ffd75b;text-shadow:0 0 .08em rgba(255,215,91,.7)}
+  #ann .eyes{font-weight:900;font-size:5.6em;white-space:nowrap}
+  #ann .dia{display:block;height:54%;width:auto;max-width:92%;border-radius:1.2em;border:.35em solid #ffd75b;box-shadow:0 .6em 2em rgba(0,0,0,.6)}
+  #ann .row{display:flex;gap:2em;align-items:center;width:96%}
+  #ann .row .dia{width:58%;height:auto;max-height:none;flex:none}
+  #ann .row .how{width:auto;flex:1}
+  #ann .row .how div{font-size:3.2em}
+  #cd{position:absolute;inset:0;display:none;z-index:3;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.55);color:#ffd75b;font-family:system-ui,sans-serif;font-weight:900;text-align:center}
+  #cd .n{font-size:min(70vw,48vh);line-height:.9;white-space:nowrap;text-shadow:0 0 .1em rgba(255,215,91,.8)}
+  #cd .l{font-size:.9em;color:#fff;letter-spacing:.06em}
   #tap{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7);font-size:clamp(18px,3vw,34px);color:#ffd75b;text-align:center;padding:20px}
 </style>
 </head>
@@ -32,6 +53,8 @@
 <video id="vid" muted playsinline preload="auto"></video>
 <video id="svid" playsinline preload="auto"></video>
 <canvas id="cv"></canvas>
+<div id="ann"></div>
+<div id="cd"><div class="n"></div><div class="l">SHOW STARTS SOON</div></div>
 </div>
 <div id="cal"></div>
 <div id="calhelp"></div>
@@ -72,11 +95,11 @@ const MEDIA_YARD = new URLSearchParams(location.search).get('lite') === '1' ? 'm
 const MEDIA = { 'closet-left': 'media/closet-left.mp4', 'closet-mid': 'media/closet-mid.mp4', 'closet-right': 'media/closet-right.mp4',
                 'attic-left': 'media/attic-left.mp4', 'attic-right': 'media/attic-right.mp4',
                 'yard': MEDIA_YARD };   // yard: copy tonight's countdown video here as yard.mp4 (optional)
-const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' }, { at: [19, 0, 0], len: 260, id: 'manger' } ];
-// 'manger' = the nativity show (7:00 PM, "Light of the World"). SHOWS[0] and SHOWS[1] must stay the 9:00 and 9:20 shows.
+const SHOWS = [ { at: [21, 0, 0], len: 196, id: 'arrive' }, { at: [21, 20, 0], len: 232, id: 'police' }, { at: [19, 0, 0], len: 260, id: 'manger' }, { at: [22, 0, 0], len: 260, id: 'manger' } ];
+// 'manger' = the nativity show (7:00 and 10:00 PM, "Light of the World"). SHOWS[0] and SHOWS[1] must stay the 9:00 and 9:20 shows.
 const SHOW_IDS = SHOWS.map(s => s.id);
 const TEST_CYCLE = 470, TEST_SHOWS = [ { at: 20, len: 196, id: 'arrive' }, { at: 225, len: 232, id: 'police' } ];
-let MEDIA_V = 26;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
+let MEDIA_V = 27;   // bump when you upload new videos so devices don't use an old copy (they load them on their next start/reload)
 // Parts of a show where a window keeps playing its own between-show video instead of the show video
 // 9:00 pre-show: each window keeps its own video for a moment, then switches off in turn (left, middle, right, attics)
 const PRE_OFF = { 'closet-left': 3.0, 'closet-mid': 4.5, 'closet-right': 6.0, 'attic-left': 7.5, 'attic-right': 9.0 };
@@ -575,6 +598,90 @@ function layer(which) {                             // 'vid' | 'svid' | 'cv'
 }
 const nx = document.getElementById('next');
 
+
+// ---------- show announcements ----------
+// Yard screen: at 15, 10, 5 and 1 minute before each show it breaks into the loop with a full-screen card and a spoken
+// announcement (media/ann/<show>-<15|10|5|1>.mp3); the loop keeps running quietly underneath. The 1-minute card stays
+// up with a big countdown until the show starts, and "3, 2, 1" (media/ann/countdown-321.mp3) lands on the start.
+// Closet and attic windows: a big glowing countdown over the silhouettes for the last 60 seconds.
+// Off with &ann=0. The grid page shows the cards without sound.
+const ANN = !!win && !CAL && q.get('ann') !== '0';
+const annEl = document.getElementById('ann'), cdEl = document.getElementById('cd'), cdN = cdEl.querySelector('.n');
+const ANN_SHOW = {
+  manger: { title: '⭐ The First Christmas ⭐', tag: 'The real reason we celebrate: the night a Savior was born, for all of us', desc: 'The story of the very first Christmas night, told in the windows of our house', bg: 'radial-gradient(ellipse at 50% 30%,#23407e,#0b1736 70%)' },
+  arrive: { title: '🏠 Kevin\'s Plan 🏠', desc: 'Kevin gets ready to defend the house, right in our windows', bg: 'radial-gradient(ellipse at 50% 30%,#23804a,#0b3019 70%)' },
+  police: { title: '🚨 The Battle 🚨', desc: 'The Wet Bandits are coming! Will Kevin\'s plan work?', bg: 'radial-gradient(ellipse at 50% 30%,#c21a30,#4a0710 70%)' },
+};
+const ANN_STEPS = [[900, 24], [600, 20], [300, 28], [60, 60]];     // [seconds before the show, seconds the card stays up]
+
+// "Where to watch": a simple drawing of the house with the three places marked (swap for a photo later)
+function houseSVG(here) {
+  const fig = (x, y, k) => `<g transform="translate(${x},${y}) scale(${k})" fill="#0b1020"><circle cx="0" cy="-34" r="7"/><path d="M-7,-26 L7,-26 L9,0 L4,0 L3,18 L-3,18 L-4,0 L-9,0 Z"/><path d="M-7,-24 L-19,-38 L-16,-40 L-5,-28 Z"/><path d="M7,-24 L17,-12 L14,-10 L5,-20 Z"/></g>`;
+  let w = '';
+  [[150, 200], [270, 200], [390, 200]].forEach(([x, y], i) => {
+    w += `<rect x="${x - 34}" y="${y - 52}" width="68" height="104" rx="4" fill="#ffe7a3" stroke="#ffd75b" stroke-width="4" filter="url(#gl)"/>` + fig(x, y + 22, i === 1 ? 1.25 : 1.15);
+  });
+  return `<svg viewBox="0 0 690 470" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:100%">
+  <defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <path d="M40,148 L270,20 L500,148 Z" fill="#2b1b16" stroke="#5a3a2c" stroke-width="3"/>
+  <rect x="60" y="146" width="420" height="200" fill="#4a2a20" stroke="#5a3a2c" stroke-width="3"/>
+  <rect x="210" y="70" width="38" height="46" rx="19" fill="#bfe3ff" stroke="#9fd0ff" stroke-width="4" filter="url(#gl)"/>
+  <rect x="292" y="70" width="38" height="46" rx="19" fill="#bfe3ff" stroke="#9fd0ff" stroke-width="4" filter="url(#gl)"/>
+  ${w}
+  <rect x="250" y="276" width="40" height="70" fill="#2a1712"/>
+  <line x1="10" y1="346" x2="630" y2="346" stroke="#3c6b45" stroke-width="5" stroke-linecap="round"/>
+  
+  <g transform="translate(560,300)"><rect x="-58" y="-40" width="116" height="76" rx="6" fill="#c8102e" stroke="#ffd75b" stroke-width="4" filter="url(#gl)"/><text x="0" y="-8" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">NAUGHTY</text><text x="0" y="16" text-anchor="middle" font-size="19" font-weight="900" fill="#fff" font-family="system-ui,sans-serif">&amp; NICE</text><rect x="-4" y="36" width="8" height="40" fill="#555"/></g>
+  <g font-family="system-ui,sans-serif" font-weight="900">
+    <circle cx="350" cy="52" r="17" fill="#ffd75b"/><text x="350" y="59" text-anchor="middle" font-size="20" fill="#2a1a00">1</text>
+    <text x="376" y="61" font-size="28" fill="#fff">ATTIC WINDOWS</text>
+    <circle cx="512" cy="182" r="17" fill="#ffd75b"/><text x="512" y="189" text-anchor="middle" font-size="20" fill="#2a1a00">2</text>
+    <text x="512" y="226" text-anchor="start" font-size="26" fill="#fff" dx="-14">SILHOUETTE</text><text x="512" y="254" text-anchor="start" font-size="26" fill="#fff" dx="-14">WINDOWS</text>
+    <circle cx="470" cy="300" r="17" fill="#ffd75b"/><text x="470" y="307" text-anchor="middle" font-size="20" fill="#2a1a00">3</text>
+  </g>
+  ${here ? `<g font-family="system-ui,sans-serif" font-weight="900"><path d="M560,410 l-12,-20 h24 z" fill="#ffd75b"/><text x="540" y="448" text-anchor="middle" font-size="28" fill="#ffd75b">★ YOU ARE HERE ★</text></g>` : `<text x="320" y="420" text-anchor="middle" font-size="30" font-weight="900" fill="#ffd75b" font-family="system-ui,sans-serif">ONE SHOW · THREE PLACES · ALL IN SYNC</text>`}
+</svg>`;
+}
+let annKey = '', annPlayed = {}, annAudio = null, annDuck = false;
+function annClock(ms) { const c = centralSeconds(ms), h = Math.floor(c / 3600) % 24, m = Math.floor(c / 60) % 60; return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} PM`; }
+function annPlay(file, key) {
+  if (annPlayed[key] || EMBED || win.kind !== 'yard' || vid.muted) return;
+  annPlayed[key] = 1;
+  try { annAudio = new Audio('media/ann/' + file + '.mp3?v=' + MEDIA_V); annAudio.volume = 1; annAudio.play().catch(() => {}); } catch (e) {}
+}
+function annTick(st, ms) {
+  let phase = 0;
+  if (ANN && st.mode === 'idle' && st.next != null && ANN_SHOW[st.nextId])
+    for (const [at, len] of ANN_STEPS) if (st.next <= at && st.next > at - len) { phase = at; break; }
+  const inst = st.nextId + '@' + Math.round((ms + (st.next || 0) * 1000) / 20000);   // this particular run of the show
+  // closets and attics: countdown for the last minute
+  const cdOn = win.kind !== 'yard' && phase === 60;
+  cdEl.style.display = cdOn ? 'flex' : 'none';
+  if (cdOn) { const [bw, bh] = boxSize(); cdEl.style.fontSize = Math.min(bw, bh) * .09 + 'px'; cdN.style.fontSize = Math.min(bw * .5, bh * .38) + 'px'; cdN.textContent = Math.ceil(st.next); }
+  if (win.kind !== 'yard') return;
+  const on = phase > 0;
+  annEl.style.display = on ? 'block' : 'none';
+  const duck = on && !EMBED;
+  if (duck !== annDuck) { annDuck = duck; try { vid.volume = duck ? 0.2 : 1; } catch (e) {} }
+  if (!on) { annKey = ''; return; }
+  nx.style.display = 'none';
+  const S = ANN_SHOW[st.nextId], key = inst + ':' + phase + ':' + (phase === 60 ? Math.ceil(st.next) : Math.ceil(st.next / 10));
+  if (st.next > phase - 3) annPlay(st.nextId + '-' + phase / 60, inst + ':' + phase);          // only when the card is fresh
+  if (phase === 60 && st.next <= 2.5 && st.next > 1.4) annPlay('countdown-321', inst + ':321');
+  const [bw] = boxSize(); annEl.style.fontSize = bw / 100 + 'px';
+  if (key === annKey) return; annKey = key;
+  const when = annClock(ms + st.next * 1000), mins = Math.max(1, Math.round(st.next / 60));
+  let html = `<div class="bg" style="background:${S.bg}"></div><div class="in">`;
+  if (phase === 60) html += `<div class="pill">TONIGHT · ${when}</div><div class="ttl">${S.title}</div><div class="big">${Math.ceil(st.next)}</div><div class="eyes">👀 Eyes on the windows! 👀</div>`;
+  else if (phase === 300) html += `<div class="pill">HOW TO WATCH · ${when}</div><div class="ttl" style="font-size:5.6em">${S.title}</div>` +
+    `<div class="row"><img class="dia" src="media/ann/where-here.jpg?v=${MEDIA_V}" alt=""><div class="how"><div><b>1</b>Stand here, by this screen</div><div><b>2</b>Look up at the attic and silhouette windows</div><div><b>3</b>Sound plays from this screen</div></div></div>` +
+    `<div class="cnt">Starts in ${mins} minutes</div>`;
+  else html += `<div class="pill">SHOW TIME AT ${when}</div><div class="ttl" style="font-size:6.6em;white-space:nowrap">${S.title}</div>` +
+    `${S.tag ? `<div class="dsc" style="font-size:3.6em;color:#ffe7a3">${S.tag}</div>` : ''}<img class="dia" src="media/ann/where.jpg?v=${MEDIA_V}" alt="">` +
+    `<div class="cnt">Starts in ${mins} minutes</div>`;
+  annEl.innerHTML = html + '</div>';
+}
+
 // ---------- debug overlay ----------
 const dbg = document.getElementById('dbg');
 function fmt(s) { s = Math.max(0, Math.round(s)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
@@ -623,6 +730,7 @@ function loop() {
       if (nx.dataset.show !== st.nextId) { nx.dataset.show = st.nextId; nx.style.background = NEXT[1]; nx.style.color = NEXT[2]; nx.style.border = st.nextId === 'manger' ? '3px solid #ffd75b' : ''; }
       nx.innerHTML = `<b style="color:${NEXT[3]}">${NEXT[0]}</b><br>next show in ${fmt(st.next)}`;
     } else nx.style.display = 'none';
+    annTick(st, ms);
     if (DEBUG) {
       dbg.style.display = 'block';
       const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
