@@ -51,6 +51,7 @@
 <body>
 <div id="stage">
 <video id="vid" muted playsinline preload="auto"></video>
+<audio id="annA" preload="auto"></audio>
 <video id="svid" playsinline preload="auto"></video>
 <canvas id="cv"></canvas>
 <div id="ann"></div>
@@ -644,10 +645,36 @@ function houseSVG(here) {
 }
 let annKey = '', annPlayed = {}, annAudio = null, annDuck = false;
 function annClock(ms) { const c = centralSeconds(ms), h = Math.floor(c / 3600) % 24, m = Math.floor(c / 60) % 60; return `${(h + 11) % 12 + 1}:${String(m).padStart(2, '0')} PM`; }
+// The voice plays on an <audio> element that the first tap unlocks (some TV browsers only allow sound on media
+// started after a tap). If that's refused it tries a fresh player, then the show player. The loop is muted while
+// the voice speaks and comes back right after. What happened shows on the debug screen ("ann:").
+const annA = document.getElementById('annA');
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+let annStat = 'waiting', annSpeak = 0, annLoopMuted = false;
+function annUnlock() { try { annA.src = SILENT; const p = annA.play(); if (p) p.then(() => annA.pause()).catch(() => {}); } catch (e) {} }
+function annSpeaking(on) {
+  if (on) { if (!annSpeak) { annLoopMuted = vid.muted; vid.muted = true; } annSpeak = Date.now(); }
+  else if (annSpeak) { annSpeak = 0; vid.muted = annLoopMuted; }
+}
 function annPlay(file, key) {
-  if (annPlayed[key] || EMBED || win.kind !== 'yard' || vid.muted) return;
+  if (annPlayed[key] || EMBED || win.kind !== 'yard') return;
   annPlayed[key] = 1;
-  try { annAudio = new Audio('media/ann/' + file + '.mp3?v=' + MEDIA_V); annAudio.volume = 1; annAudio.play().catch(() => {}); } catch (e) {}
+  const url = 'media/ann/' + file + '.mp3?v=' + MEDIA_V;
+  const done = el => { el.onended = el.onerror = null; annSpeaking(false); };
+  const tryEl = (el, tag) => new Promise((ok, bad) => {
+    try {
+      el.onended = () => done(el); el.onerror = () => { done(el); };
+      el.muted = false; el.volume = 1; el.src = url; el.load?.();
+      const p = el.play(); if (!p) { ok(tag); return; }
+      p.then(() => ok(tag), err => bad(err));
+    } catch (e) { bad(e); }
+  });
+  annSpeaking(true);
+  tryEl(annA, 'a')
+    .catch(() => tryEl(new Audio(), 'b'))
+    .catch(err => (file !== 'countdown-321' && !showOn && svid.paused) ? tryEl(svid, 'c') : Promise.reject(err))
+    .then(tag => { annStat = file + ' played (' + tag + ')'; }, err => { annStat = file + ' BLOCKED: ' + ((err && err.name) || err); annSpeaking(false); });
+  setTimeout(() => { if (annSpeak && Date.now() - annSpeak > 29000) annSpeaking(false); }, 30000);   // never leave the loop muted
 }
 function annTick(st, ms) {
   let phase = 0;
@@ -735,7 +762,7 @@ function loop() {
       dbg.style.display = 'block';
       const cs_ = centralSeconds(ms), ct = `Central ${Math.floor(cs_ / 3600)}:${String(Math.floor(cs_ / 60) % 60).padStart(2, '0')}:${String(Math.floor(cs_) % 60).padStart(2, '0')} · this device thinks ${new Date().toLocaleTimeString()}`;
       dbg.textContent = `${win.name}${TEST ? '  · TEST' : ''}${!URLTEST ? '  · switch: ' + remoteMode + (EXTRA.length ? ' +extra' : '') : ''}${LIVE.length ? ' +LIVE' : ''} · live: ${liveState}  · v${MEDIA_V}${pendingV ? ' (v' + pendingV + (newBlobs ? ' ready' : ' downloading') + ')' : ''}${newPlayer ? ' · NEW PLAYER: reload when convenient' : ''}\n${ct}  (clock fix ${(offset / 1000).toFixed(2)}s, ${clockState})\n${vidStatus}${ONEDEC ? ' · one-video' : ''}${loopOff ? ' (loop unloaded)' : ''}  · loop off by ${loopDrift.toFixed(2)}s · show off by ${showDrift.toFixed(2)}s, jump cost ${sSeekCost.toFixed(1)}s\n` +
-        `shows: 7:00 ${showStatus.manger || '-'} · 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() + watchLine() +
+        `shows: 7:00 ${showStatus.manger || '-'} · 9:00 ${showStatus.arrive || '-'} · 9:20 ${showStatus.police || '-'}\n` + healthLine() + watchLine() + (win && win.kind === 'yard' ? `ann: ${annStat}\n` : '') +
         (KEEPAWAKE ? `keep-awake: ${kaCtx ? kaCtx.state : 'press OK to start'}\n` : '') +
         (st.mode === 'idle' ? (NOSHOWS ? 'shows off · playing between-show video only' : st.next == null ? 'nightly shows OFF (mode.txt) · no shows scheduled' : `next: ${st.nextId} in ${fmt(st.next)}${NIGHTLY_OFF ? ' · nightly shows OFF' : ''}`) : `${st.mode.toUpperCase()}  ${fmt(st.t)} / ${fmt(st.len)}`);
     }
@@ -921,7 +948,7 @@ if (win) {
   const tap = document.getElementById('tap');
   if (!EMBED && !document.fullscreenElement && document.documentElement.requestFullscreen) tap.style.display = 'flex';
   const go = () => { window.__clicked = true; tap.style.display = 'none'; keepAwake(); if (!EMBED) document.documentElement.requestFullscreen?.().catch(() => {}); wake();
-                     if (win.kind === 'yard') { vid.muted = false; if (showOn) { svid.muted = false; svid.play().catch(() => {}); } } };
+                     if (win.kind === 'yard') { vid.muted = false; annUnlock(); if (showOn) { svid.muted = false; svid.play().catch(() => {}); } } };
   addEventListener('click', go, { once: true }); addEventListener('keydown', go, { once: true });
   if (KEEPAWAKE) tap.textContent = 'Press OK once to start (keeps this screen awake)';
   else setTimeout(() => { tap.style.display = 'none'; }, 8000);
