@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bay Hill sound test</title>
+<style>
+  html,body{margin:0;background:#0b1220;color:#f4ecd8;font-family:system-ui,sans-serif}
+  .wrap{max-width:1100px;margin:0 auto;padding:24px}
+  h1{margin:0 0 6px;font-size:34px}
+  p{margin:0 0 14px;font-size:20px;color:#c9d3df}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  button{font:inherit;font-size:24px;font-weight:800;text-align:left;padding:18px 20px;border-radius:14px;border:3px solid #34475f;background:#16243a;color:#f4ecd8;cursor:pointer}
+  button:focus{outline:none;border-color:#f2c45a;background:#22344f}
+  button small{display:block;font-size:17px;font-weight:600;color:#aebbc9;margin-top:4px}
+  .st{display:block;font-size:19px;font-weight:700;margin-top:8px;color:#f2c45a}
+  .ok{color:#7ddc8a!important}.bad{color:#ff7b7b!important}
+  #loopbox{margin-top:16px;display:flex;gap:14px;align-items:center}
+  video{width:280px;border-radius:10px;background:#000}
+  #ua{font-size:13px;color:#7f8ea0;margin-top:14px;word-break:break-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Bay Hill sound test</h1>
+  <p>Press each button with the remote (arrows + OK). Write down the letter of every test where you <b>hear Marley's voice</b>. The yellow line under each button says what the browser reported.</p>
+  <div class="grid">
+    <button id="bA">A · New audio player<small>Plays the voice in a brand-new audio player</small><span class="st" id="sA">not tried</span></button>
+    <button id="bB">B · Ready-made audio player<small>Uses an audio player warmed up by your first button press</small><span class="st" id="sB">not tried</span></button>
+    <button id="bC">C · Voice through the loop video<small>Pauses the loop and plays the voice in the same player as the loop</small><span class="st" id="sC">not tried</span></button>
+    <button id="bD">D · Web Audio<small>Plays the voice through the browser's sound mixer</small><span class="st" id="sD">not tried</span></button>
+    <button id="bE">E · Voice as a video clip<small>Plays a video file with the voice in a second video player</small><span class="st" id="sE">not tried</span></button>
+    <button id="bF">F · Voice over the loop<small>Keeps the loop playing and plays the voice on top (like the real break-in)</small><span class="st" id="sF">not tried</span></button>
+  </div>
+  <div id="loopbox">
+    <video id="loop" playsinline loop preload="auto"></video>
+    <div>
+      <button id="bL">Start / stop the loop<small>Turn this on first to test like show night</small><span class="st" id="sL">loop stopped</span></button>
+    </div>
+  </div>
+  <p style="margin-top:16px">Auto test: if nobody presses anything for 20 seconds after the page opens, test A runs by itself (like after an automatic reload). Result: <b id="auto">waiting…</b></p>
+  <div id="ua"></div>
+</div>
+<script>
+const CLIP = 'media/ann/manger-5.mp3';
+const VCLIP = 'media/ann/voicetest.mp4';
+const LOOP = 'media/yard-lite.mp4';
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+const $ = id => document.getElementById(id);
+$('ua').textContent = navigator.userAgent;
+const loop = $('loop');
+let touched = false, warm = null, actx = null, buf = null;
+function say(id, txt, good) { const el = $(id); el.textContent = txt; el.className = 'st ' + (good === true ? 'ok' : good === false ? 'bad' : ''); }
+function firstTouch() {
+  if (touched) return; touched = true;
+  try { warm = new Audio(); warm.src = SILENT; const p = warm.play(); if (p) p.then(() => warm.pause()).catch(() => {}); } catch (e) {}
+  try { const AC = window.AudioContext || window.webkitAudioContext; if (AC) { actx = new AC(); actx.resume && actx.resume(); } } catch (e) {}
+}
+['keydown', 'pointerdown', 'touchstart', 'mousedown'].forEach(ev => document.addEventListener(ev, firstTouch, true));
+function playEl(el, id, src) {
+  try {
+    el.muted = false; el.volume = 1; el.src = src + '?t=' + Date.now(); el.load && el.load();
+    el.onended = () => say(id, 'finished playing (did you hear it?)');
+    el.onerror = () => say(id, 'error loading the file', false);
+    const p = el.play();
+    if (!p) { say(id, 'started (no promise)'); return; }
+    p.then(() => say(id, 'browser says: PLAYING', true), err => say(id, 'BLOCKED: ' + (err && err.name || err), false));
+  } catch (e) { say(id, 'ERROR: ' + e.message, false); }
+}
+let loopSrcSet = false, loopWas = 0;
+function ensureLoop() { if (!loopSrcSet) { loop.src = LOOP; loopSrcSet = true; } }
+$('bL').onclick = () => {
+  ensureLoop();
+  if (loop.paused) { loop.muted = false; loop.volume = 1; loop.play().then(() => say('sL', 'loop playing with sound', true), e => say('sL', 'loop BLOCKED: ' + e.name, false)); }
+  else { loop.pause(); say('sL', 'loop stopped'); }
+};
+$('bA').onclick = () => playEl(new Audio(), 'sA', CLIP);
+$('bB').onclick = () => playEl(warm || new Audio(), 'sB', CLIP);
+$('bC').onclick = () => {
+  ensureLoop();
+  loop.loop = false;
+  playEl(loop, 'sC', CLIP);
+  loop.onended = () => { say('sC', 'finished (did you hear it?) — loop restored'); loop.loop = true; loop.src = LOOP; loop.play().catch(() => {}); };
+};
+$('bD').onclick = async () => {
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { say('sD', 'Web Audio not supported', false); return; }
+    actx = actx || new AC(); if (actx.resume) await actx.resume();
+    say('sD', 'loading… (state: ' + actx.state + ')');
+    if (!buf) { const r = await fetch(CLIP); const ab = await r.arrayBuffer(); buf = await new Promise((ok, bad) => actx.decodeAudioData(ab, ok, bad)); }
+    const s = actx.createBufferSource(); s.buffer = buf; s.connect(actx.destination); s.start(0);
+    s.onended = () => say('sD', 'finished (did you hear it?)');
+    say('sD', 'browser says: PLAYING (state: ' + actx.state + ')', actx.state === 'running');
+  } catch (e) { say('sD', 'ERROR: ' + (e && (e.name || e.message) || e), false); }
+};
+$('bE').onclick = () => { const v = document.createElement('video'); v.playsInline = true; v.style.display = 'none'; document.body.appendChild(v); playEl(v, 'sE', VCLIP); };
+$('bF').onclick = () => {
+  ensureLoop();
+  if (loop.paused) { loop.muted = false; loop.play().catch(() => {}); }
+  setTimeout(() => {
+    const a = new Audio(); playEl(a, 'sF', CLIP);
+    setTimeout(() => say('sF', $('sF').textContent + ' · loop is ' + (loop.paused ? 'PAUSED' : 'still playing')), 2500);
+  }, 600);
+};
+setTimeout(() => {
+  if (touched) { $('auto').textContent = 'skipped (a button was pressed)'; return; }
+  const a = new Audio(); a.src = CLIP; const p = a.play();
+  if (p) p.then(() => $('auto').textContent = 'PLAYING — did you hear it?', e => $('auto').textContent = 'BLOCKED: ' + e.name);
+}, 20000);
+setTimeout(() => $('bA').focus(), 300);
+</script>
+</body>
+</html>
